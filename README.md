@@ -19,6 +19,9 @@ Local setup creates an ignored `.env` with random admin/editor tokens and will n
 ## Implemented
 
 - Responsive white-and-green homepage with mint, blue, lavender and peach capability cards. Cards reveal once on scroll and provide hover/focus feedback. The approach is an interactive five-step tab interface with keyboard navigation and animated transitions. Motion respects the visitor's reduced-motion preference.
+- The audit-driven design system uses self-hosted variable Manrope, rem-based semantic typography, a shared spacing scale and semantic surface/text/action/focus tokens. Hero headings use 36px on standard phones and up to 64px on desktop; ordinary body text remains 16px. Compact phones use 16px gutters, standard phones 20px, tablets 32px, and desktops 48–80px. The font's OFL license is included under `public/licenses/`.
+- `index.css` owns the reset, `brand.css` owns tokens and shared components, `mobile.css` owns responsive adaptations, and `home-interactions.css` owns motion. Layout changes start at 600px and 900px; 1440px expands gutters and header spacing. Mobile navigation traps focus, restores focus on close, supports Escape and makes background content inert.
+- Phone image cards have one semantic title placed over gradient-backed media using layout, not duplicated text or rasterized lettering. Images preserve their natural proportions. Articles use explicit `##` / `###` section headings; the staff preview uses the same safe renderer as public content.
 - Service and solution listings/details, work concepts, searchable and filterable insights, About/approach, contact, policy drafts and a 404 page. Deep links and browser history use real paths. The shorter homepage focuses on the core offer, industry solutions, approach and consultation; duplicate captions, article previews, extra banners and demonstration sections have been removed. Articles remain available through Insights.
 - Accessible native consultation dialog and contact form. Required fields, consent, honeypot, request references, server validation, time zones, meeting requests, failure states and duplicate prevention. No simulated success or confirmed appointments.
 - Private persistent leads with default team assignment, administrator status/owner updates and audit records. No lead data is returned through public content APIs.
@@ -42,13 +45,18 @@ Consultations currently support **meeting requests**, including preferred date/t
 ```powershell
 npm run lint
 npm test
+npm run test:ui
 npm run build
 npm start
 ```
 
 Production serves the built frontend and API together on `API_PORT` (default 3001). Put it behind an HTTPS reverse proxy and persist `DATABASE_PATH` on durable disk. `npm run preview` only previews static assets and does not run the enquiry backend; use `npm start` for full production checks.
 
-Tests cover consent/validation, meeting status, idempotency, private staff data, roles, publication/archive privacy, revisions, origin checks, storage failures, rate limiting, invalid dates, analytics data minimization, database reopen/restore and rendering public routes. Browser automation was unavailable in this session; manual visual, keyboard, screen-reader and viewport checks remain required. Core Web Vitals and WCAG conformance have not been certified.
+Node tests cover consent/validation, meeting status, idempotency, private staff data, roles, publication/archive privacy, revisions, origin checks, storage failures, rate limiting, invalid dates, analytics data minimization, database reopen/restore and rendering public routes.
+
+The Playwright suite tests real browser layouts at 320, 360, 390, 430, 768, 1024 and 1440px across the major public pages and staff login. It checks horizontal overflow, clipped/skipped headings, the 36/64px hero and 28/40px H2 contracts, loaded Manrope, keyboard navigation and focus restoration, consultation validation, reduced motion, text/action/input-border contrast, and image-title/action overlap. It tests 200% root text sizing and 320px CSS-width reflow (the layout equivalent of a 1280px viewport at 400% zoom). Representative screenshots of home, services, service detail, solutions, work, insights, About and contact are saved in ignored `test-results/design-system/`.
+
+On Windows the suite uses the installed Microsoft Edge in an isolated headless test session; on Linux run `npx playwright install --with-deps chromium` first. Existing dev servers are reused locally; CI starts its own server and uploads browser results. Automated checks and screenshot review do not constitute a complete screen-reader audit, physical-device/network testing or Core Web Vitals certification.
 
 ## Backups and restoration
 
