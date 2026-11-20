@@ -2,13 +2,20 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import { DEFAULT_SITE_ORIGIN, getPageMetadata, injectMetadata } from './shared/metadata.mjs';
 const portArgument = process.argv.indexOf('--port');
 const devPort = Number(portArgument >= 0 ? process.argv[portArgument + 1] : process.env.DEV_PORT || 3002);
 
 export default defineConfig(() => {
   return {
     cacheDir: `node_modules/.vite-dev-${devPort}`,
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), {
+      name: 'route-sharing-metadata',
+      apply: 'serve',
+      transformIndexHtml(html, context) {
+        return injectMetadata(html, getPageMetadata(context.originalUrl || context.path, { origin: process.env.APP_URL || DEFAULT_SITE_ORIGIN }));
+      },
+    }],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

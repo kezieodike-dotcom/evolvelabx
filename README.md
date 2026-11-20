@@ -44,13 +44,35 @@ Consultations currently support **meeting requests**, including preferred date/t
 
 ```powershell
 npm run lint
+npm run build
 npm test
 npm run test:ui
-npm run build
+node scripts/smoke.mjs
 npm start
 ```
 
 Production serves the built frontend and API together on `API_PORT` (default 3001). Put it behind an HTTPS reverse proxy and persist `DATABASE_PATH` on durable disk. `npm run preview` only previews static assets and does not run the enquiry backend; use `npm start` for full production checks.
+
+Build before running the HTTP/static metadata tests: these inspect the actual files in `dist/`, not a mocked document.
+
+## Review and sharing images
+
+The November review improves service visibility, archive-aware home/footer links, contextual breadcrumbs and related reading, selected filter states/result announcements, keyboard focus retention and field-level server validation. Findings and verification are recorded in `docs/superpowers/plans/2026-11-20-site-review.md`.
+
+The approved public origin is `https://evolvelabx.vercel.app`; set `APP_URL` to override it when a custom domain is ready. Every public route gets a descriptive title/description, canonical URL, Open Graph and Twitter metadata, a JPEG preview with dimensions/alt text, and basic Organization/WebSite/breadcrumb structured data. Metadata is present in raw Node responses and updates after internal navigation. Staff pages, missing pages and the explicitly draft privacy/terms pages are marked noindex; review the policy text and `draftPolicyPaths` before approving those policies for indexing.
+
+`public/social/` contains 23 real public hero screenshots, each 1200×630. Regenerate them after hero changes with the dev server running:
+
+```powershell
+npm run capture:social
+npm run build
+```
+
+`capture:social` uses an isolated headless browser, waits for fonts, disables optional analytics and captures no staff pages or submitted enquiry data. `manifest.json` maps each image to its source route. New CMS routes use their collection's image until a dedicated capture is added.
+
+The build also exports HTML heads for all 28 bundled routes, plus a 404 document, sitemap and robots file. `vercel.json` enables clean URLs so Vercel can serve each route's metadata without JavaScript. This static export covers bundled content; it does not provision the Express/SQLite API. Enquiries, staff access and live CMS updates still require the persistent Node backend described above. No deployment is performed by these scripts.
+
+Metadata fields follow the [Open Graph protocol](https://ogp.me/). Static route configuration follows [Vercel's clean URL documentation](https://vercel.com/docs/project-configuration/vercel-json#cleanurls).
 
 Node tests cover consent/validation, meeting status, idempotency, private staff data, roles, publication/archive privacy, revisions, origin checks, storage failures, rate limiting, invalid dates, analytics data minimization, database reopen/restore and rendering public routes.
 

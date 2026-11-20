@@ -1,0 +1,186 @@
+[
+  {
+    "route": "/",
+    "title": "Technology consulting, software & AI automation",
+    "image": "/social/home-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/services",
+    "title": "Our services",
+    "image": "/social/services-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/solutions",
+    "title": "Industry solutions",
+    "image": "/social/solutions-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/work",
+    "title": "Concept demonstrations",
+    "image": "/social/work-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/insights",
+    "title": "Insights & resources",
+    "image": "/social/insights-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/about",
+    "title": "About Evolvelabx",
+    "image": "/social/about-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/contact",
+    "title": "Contact the team",
+    "image": "/social/contact-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/services/consulting",
+    "title": "Technology consulting",
+    "image": "/social/services-consulting-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/services/software",
+    "title": "Software engineering",
+    "image": "/social/services-software-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/services/automation",
+    "title": "AI & workflow automation",
+    "image": "/social/services-automation-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/services/websites",
+    "title": "Websites & e-commerce",
+    "image": "/social/services-websites-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/services/training",
+    "title": "Training & managed support",
+    "image": "/social/services-training-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/solutions/hospitality",
+    "title": "Hospitality technology",
+    "image": "/social/solutions-hospitality-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/solutions/retail",
+    "title": "Retail & commerce",
+    "image": "/social/solutions-retail-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/solutions/corporate",
+    "title": "Corporate operations",
+    "image": "/social/solutions-corporate-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/solutions/nonprofits",
+    "title": "Nonprofits & institutions",
+    "image": "/social/solutions-nonprofits-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/solutions/education",
+    "title": "Education",
+    "image": "/social/solutions-education-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/work/connected-hospitality",
+    "title": "A connected guest journey",
+    "image": "/social/work-connected-hospitality-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/work/workflow-orchestration",
+    "title": "From manual to connected",
+    "image": "/social/work-workflow-orchestration-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/work/team-enablement",
+    "title": "Technology your team can use",
+    "image": "/social/work-team-enablement-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/insights/start-with-the-workflow",
+    "title": "Before you automate, understand the workflow.",
+    "image": "/social/insights-start-with-the-workflow-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/insights/digital-roadmap",
+    "title": "A digital roadmap starts with a business question.",
+    "image": "/social/insights-digital-roadmap-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
+    "route": "/insights/training-that-sticks",
+    "title": "Make team training part of the implementation.",
+    "image": "/social/insights-training-that-sticks-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  }
+]

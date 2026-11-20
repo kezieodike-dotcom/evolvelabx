@@ -4,6 +4,7 @@ import { randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { catalog } from './catalog.mjs';
+import { DEFAULT_SITE_ORIGIN, draftPolicyPaths, getPageMetadata, injectMetadata } from '../shared/metadata.mjs';
 
 export function createApp({ database = process.env.DATABASE_PATH || 'data/evolvelabx.sqlite', adminToken = process.env.ADMIN_TOKEN, editorToken = process.env.EDITOR_TOKEN } = {}) {
   if (database !== ':memory:') mkdirSync(dirname(resolve(database)), { recursive: true });
@@ -22,7 +23,7 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
     if (process.env.NODE_ENV === 'production') res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin) {
-      const allowed = process.env.APP_URL ? new URL(process.env.APP_URL).origin : `http://${req.headers.host}`;
+      const allowed = new URL(process.env.APP_URL || DEFAULT_SITE_ORIGIN).origin;
       const dev = process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):300[0-9]$/.test(req.headers.origin);
       if (req.headers.origin !== allowed && !dev) return res.status(403).json({ error: 'This request origin is not allowed.' });
     }
@@ -117,27 +118,31 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
   });
   app.get('/api/admin/events', (_,res) => res.json(db.prepare('SELECT name,path,count(*) AS count FROM events GROUP BY name,path').all()));
   app.get('/sitemap.xml', (_,res) => {
-    if (!process.env.APP_URL) return res.status(503).type('text').send('Set APP_URL to generate canonical sitemap URLs.');
+    const origin=process.env.APP_URL || DEFAULT_SITE_ORIGIN;
     const prefix={service:'services',solution:'solutions',work:'work',insight:'insights'};
     const archived=db.prepare("SELECT kind,slug FROM content WHERE status='archived'").all().map(row=>`/${prefix[row.kind]}/${row.slug}`);
-    const routes = [...new Set([...Object.keys(catalog).filter(path=>path!='/admin'&&!archived.includes(path)),...db.prepare("SELECT kind,slug FROM content WHERE status='published'").all().map(row => `/${prefix[row.kind]}/${row.slug}`)])];
-    res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(path=>`<url><loc>${new URL(path,process.env.APP_URL).href.replaceAll('&','&amp;')}</loc></url>`).join('')}</urlset>`);
+    const routes = [...new Set([...Object.keys(catalog).filter(path=>path!='/admin'&&!draftPolicyPaths.has(path)&&!archived.includes(path)),...db.prepare("SELECT kind,slug FROM content WHERE status='published'").all().map(row => `/${prefix[row.kind]}/${row.slug}`)])];
+    res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(path=>`<url><loc>${new URL(path,origin).href.replaceAll('&','&amp;')}</loc></url>`).join('')}</urlset>`);
   });
-  app.get('/robots.txt', (_,res)=>res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\n${process.env.APP_URL ? `Sitemap: ${new URL('/sitemap.xml',process.env.APP_URL).href}` : ''}`));
+  app.get('/robots.txt', (_,res)=>res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${new URL('/sitemap.xml',process.env.APP_URL || DEFAULT_SITE_ORIGIN).href}`));
   app.use('/api', (_,res)=>res.status(404).json({error:'Endpoint not found.'}));
-  app.use(express.static(resolve('dist'), { maxAge: '1h', index:false }));
+  // Generated static heads are for clean-URL hosting; live CMS routes stay authoritative.
+  app.get('*.html', (req,res,next)=> {
+    const canonical=req.path==='/index.html'?'/':req.path.slice(0,-5);
+    if(!Object.hasOwn(catalog,canonical)&&canonical!=='/404')return next();
+    const query=req.originalUrl.includes('?')?req.originalUrl.slice(req.originalUrl.indexOf('?')):'';
+    res.redirect(308,canonical+query);
+  });
+  app.use(express.static(resolve('dist'), { maxAge: '1h', index:false, redirect:false }));
   app.get('*', (req,res)=> {
     const path=req.path.replace(/\/$/,'')||'/';
-    const [,section,slug]=path.split('/');
+    const [,section,slug,...extra]=path.split('/');
     const kind=({services:'service',solutions:'solution',work:'work',insights:'insight'})[section];
-    const stored=kind&&slug?db.prepare('SELECT * FROM content WHERE kind=? AND slug=?').get(kind,slug):null;
+    const stored=kind&&slug&&extra.length===0?db.prepare('SELECT * FROM content WHERE kind=? AND slug=?').get(kind,slug):null;
     const found=stored?.status==='archived'?false:!!catalog[path]||stored?.status==='published';
-    const title=`${found?(stored?.status==='published'?stored.title:catalog[path]):'Page not found'} | EVOLVELABX`;
-    const description=stored?.status==='published'?stored.summary:'We advise, build, automate and enable. Technology consulting, software engineering, AI automation and training for your business.';
-    const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-    let html=readFileSync(resolve('dist/index.html'),'utf8').replace(/<title>.*?<\/title>/,`<title>${escape(title)}</title>`).replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${escape(description)}" />`).replace(/<meta property="og:title"[^>]*>/,`<meta property="og:title" content="${escape(title)}" />`).replace(/<meta property="og:description"[^>]*>/,`<meta property="og:description" content="${escape(description)}" />`);
-    if(path==='/admin'||!found)res.set('X-Robots-Tag','noindex');
-    if(process.env.APP_URL)html=html.replace('</head>',`<link rel="canonical" href="${escape(new URL(path,process.env.APP_URL).href)}" /><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Organization',name:'EVOLVELABX',url:new URL('/',process.env.APP_URL).href}).replaceAll('<','\\u003c')}</script></head>`);
+    const metadata=getPageMetadata(path,{origin:process.env.APP_URL || DEFAULT_SITE_ORIGIN,item:stored?.status==='published'?stored:undefined,found});
+    const html=injectMetadata(readFileSync(resolve('dist/index.html'),'utf8'),metadata);
+    if(metadata.robots.startsWith('noindex'))res.set('X-Robots-Tag','noindex');
     res.status(found?200:404).type('html').send(html);
   });
   app.use((error,req,res,next)=> { console.error('Request failed:', error.code || error.type || 'internal'); res.status(error.type === 'entity.too.large' ? 413 : error instanceof SyntaxError ? 400 : 500).json({ error: 'Unable to process this request. Please try again.' }); });
