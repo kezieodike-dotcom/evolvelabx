@@ -28,7 +28,7 @@ Local setup creates an ignored `.env` with random admin/editor tokens and will n
 - Staff workspace at `/admin`: drafts, plain-text editing, previews, publication, archiving and revision history. Administrators publish/archive and manage leads; editors create drafts. Staff access tokens remain in memory and are cleared on sign-out/reload.
 - Opt-in aggregate analytics and campaign attribution. No form bodies in analytics. Preference controls are available in the footer.
 - Production response security headers, server-rendered route metadata, canonical URLs, Organization structured data, sitemap, robots and HTTP 404 status. Set `APP_URL` for canonical URLs and sitemap generation.
-- WebP images (about 101–146 KB each), lazy-loaded editorial images and staff workspace chunk.
+- Contextual editorial images on service details, industry solution cards/details and About. Three new generated scenes cover software design, retail/e-commerce and collaboration; imagery is labelled illustrative. WebP sources use correct intrinsic dimensions, 640px responsive variants (about 30–47 KB), lazy loading and asynchronous decoding. Asset placement and generation prompts are documented in `docs/image-placement.md`.
 
 Existing demo components remain in the source tree for reference but are not imported into the new application. Their invented proof, addresses and simulated portal are not part of the running site.
 

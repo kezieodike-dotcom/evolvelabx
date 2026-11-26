@@ -4,6 +4,7 @@ import type { EnquiryOptions } from './Enquiry';
 import { SiteLink as Link } from './SiteLink';
 import { ApproachExplorer } from './ApproachExplorer';
 import { useReveal } from './useReveal';
+import { EditorialImage } from './EditorialImage';
 
 const serviceIcons = { consulting: Compass, software: Code2, automation: Workflow, training: GraduationCap, websites: Globe2 };
 const industryIcons = { retail: ShoppingBag, corporate: BriefcaseBusiness, nonprofits: HeartHandshake, education: BookOpen };
@@ -50,7 +51,7 @@ export function HomePage({ open, content }: { open: (options?: EnquiryOptions) =
       <div className="section-top" data-reveal><div className="section-title"><span className="eyebrow">BUILT AROUND YOUR WORLD</span><h2>Your industry. A more connected future.</h2><p>Practical solutions shaped around the way you work.</p></div><Link to="/solutions" className="text-link">All solutions <ArrowUpRight size={18} /></Link></div>
       <div className={`solution-showcase${hospitality?'':' without-feature'}`}>
         {hospitality && <Link to="/solutions/hospitality" className="hospitality-feature" data-reveal>
-          <div className="hospitality-image"><img src={hospitality.image || images.hospitality} width={1200} height={670} loading="lazy" alt="Illustrative concept for connected hospitality systems"/><span className="image-caption">ILLUSTRATIVE CONCEPT</span></div>
+          <div className="hospitality-image"><EditorialImage src={hospitality.image || images.hospitality} sizes="(min-width: 900px) 45vw, calc(100vw - 40px)"/><span className="image-caption">ILLUSTRATIVE CONCEPT</span></div>
           <div className="hospitality-summary"><span className="eyebrow">FEATURED INDUSTRY</span><h3>{hospitality.title === 'Hospitality' ? 'A better journey for guests and your team.' : hospitality.title}</h3><p>{hospitality.summary}</p><span className="capability-arrow"><ArrowUpRight size={20}/></span></div>
         </Link>}
         <div className="industry-tiles">{industries.map(solution => {

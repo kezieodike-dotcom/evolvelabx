@@ -79,7 +79,7 @@ test('reduced motion keeps all content visible',async({page})=>{
 test('mobile image titles never overlap their action arrows',async({page})=>{
  for(const width of [320,390]) {
   await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
-  for(const route of ['/','/work','/insights']) {
+  for(const route of ['/','/solutions','/work','/insights']) {
    await page.goto(route);await page.evaluate(()=>document.fonts.ready);
    const intersections=await page.locator('.media-card,.hospitality-feature').evaluateAll(cards=>cards.map(card=>{
     const title=card.querySelector('.card-title,.hospitality-summary h3');const arrow=card.querySelector('.image-arrow,.capability-arrow');

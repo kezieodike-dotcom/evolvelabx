@@ -4,6 +4,7 @@ import type { EnquiryOptions } from './Enquiry';
 import { SiteLink as Link } from './SiteLink';
 import { ArticleBody } from './ArticleBody';
 import { ConsultationCTA } from './ConsultationCTA';
+import { EditorialImage } from './EditorialImage';
 const collectionNames = { service: 'Services', solution: 'Solutions', work: 'Concepts', insight: 'Insights' };
 export function ContentDetail({ item, content, open }: { item: Content; content: Content[]; open: (options?: EnquiryOptions) => void }) {
   const related = content.filter(other => other.kind === item.kind && other.slug !== item.slug).slice(0, 2);
@@ -20,7 +21,7 @@ export function ContentDetail({ item, content, open }: { item: Content; content:
     </section>
     <section className="container detail-body">
       <article>
-        {item.image && <figure><img src={item.image} width={1376} height={768} alt={`${item.title} — illustrative concept`}/><figcaption>Illustrative image. {item.kind === 'work' ? 'Concept demonstration, not a deployed client system.' : ''}</figcaption></figure>}
+        {item.image && <figure><EditorialImage src={item.image}/><figcaption>Illustrative image. {item.kind === 'work' ? 'Concept demonstration, not a deployed client system.' : ''}</figcaption></figure>}
         <ArticleBody body={item.body}/>
         {item.kind === 'service' && <>
           <h2>How we work together</h2><ol>{steps.map((step, index) => <li key={step}><strong>{step}.</strong> {stepDetails[index]}</li>)}</ol>

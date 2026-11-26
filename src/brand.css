@@ -219,6 +219,10 @@ details { padding-block:var(--space-5); border-bottom:1px solid var(--color-bord
 summary { font-weight:600; line-height:1.5; }
 details p { margin-top:var(--space-4); }
 .about-statement { display:grid; gap:var(--space-8); padding-block:var(--section-padding); }
+.about-statement figure { min-width:0; }
+.about-statement figure img { width:100%; height:auto; border-radius:var(--radius-card); }
+.about-statement figcaption { margin-top:var(--space-3); font-size:var(--font-meta); line-height:1.5; color:var(--color-muted); }
+.about-statement h2 { margin-top:var(--eyebrow-gap); }
 .about-statement p { max-width:65ch; margin-top:var(--space-5); }
 .steps,.values-grid { display:grid; gap:var(--card-gap); margin-top:var(--section-header-gap); }
 .steps>div,.values-grid>div { min-width:0; padding:var(--card-padding); border:1px solid var(--color-border); border-radius:var(--radius-card); background:#fff; }

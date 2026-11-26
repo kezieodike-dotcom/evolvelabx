@@ -77,7 +77,7 @@
   .home-cta { padding:var(--space-12); }
   .detail-body { grid-template-columns:minmax(0,1fr) minmax(16rem,.42fr); gap:var(--space-12); }
   .detail-body aside { position:sticky; top:var(--space-6); }
-  .about-statement { grid-template-columns:1fr 2fr; gap:var(--space-16); }
+  .about-statement { grid-template-columns:.95fr 1.05fr; align-items:center; gap:var(--space-16); }
   .contact-layout { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:var(--space-12); }
   .steps { grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); }
   .footer-grid { grid-template-columns:1.4fr .8fr 1.2fr .9fr; }

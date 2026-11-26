@@ -4,11 +4,12 @@ import { routeKind, type Content } from '../content';
 import type { EnquiryOptions } from './Enquiry';
 import { SiteLink as Link } from './SiteLink';
 import { ConsultationCTA } from './ConsultationCTA';
+import { EditorialImage } from './EditorialImage';
 
 function ContentCard({ item }: { item: Content }) {
   return <Link to={`/${routeKind[item.kind]}/${item.slug}`} className={`content-card tone-${item.slug} ${item.image ? 'media-card' : ''}`}>
     {item.image && <div className="content-image">
-      <img src={item.image} width={1200} height={670} loading="lazy" alt={`${item.title} — illustrative image`}/>
+      <EditorialImage src={item.image} sizes="(min-width: 1440px) 600px, (min-width: 600px) 45vw, calc(100vw - 40px)"/>
       {item.kind === 'work' && <span className="concept-tag">CONCEPT DEMONSTRATION</span>}
       <span className="image-arrow" aria-hidden="true"><ArrowUpRight size={20}/></span>
     </div>}
