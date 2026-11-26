@@ -1,0 +1,215 @@
+.software-spotlight {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(23rem, 38vw, 32rem);
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+  border-radius: var(--radius-card);
+  background: #102a21;
+  color: #fff;
+  --color-focus-ring: #c9ff99;
+}
+
+.software-spotlight .software-hero-media {
+  border-radius: inherit;
+}
+
+.software-spotlight .software-hero-media::after {
+  background: linear-gradient(90deg, #071f18f2, #071f18bc 43%, #071f181a 100%),
+    linear-gradient(0deg, #071f18d9, transparent 45%);
+}
+
+.software-spotlight-copy .eyebrow {
+  color: #d1f8ae;
+}
+
+.software-spotlight-copy h2 {
+  max-width: 16ch;
+  margin-block: var(--eyebrow-gap) var(--description-gap);
+  color: inherit;
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+  text-wrap: balance;
+}
+
+.software-spotlight-copy p {
+  max-width: 40ch;
+  color: #f0faf3;
+  text-wrap: pretty;
+}
+
+.software-industries-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.software-sector {
+  min-width: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--sector-border);
+  border-radius: var(--radius-card);
+  background: var(--sector-surface);
+}
+
+.software-sector-hospitality {
+  --sector-surface: #ffeddf;
+  --sector-border: #efd1ba;
+  --sector-accent: #8b4321;
+}
+
+.software-sector-retail {
+  --sector-surface: #dcf0e3;
+  --sector-border: #b4d9c2;
+  --sector-accent: #185f3e;
+}
+
+.software-sector-finance {
+  --sector-surface: #e7eeff;
+  --sector-border: #ccd9f6;
+  --sector-accent: #28539c;
+}
+
+.software-sector-business {
+  --sector-surface: #f1e8ff;
+  --sector-border: #dfcff2;
+  --sector-accent: #654090;
+}
+
+.software-sector > svg {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--sector-accent);
+}
+
+.software-hero.page-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  min-height: clamp(30rem, 48vw, 42rem);
+  padding-block: var(--section-padding) max(var(--section-padding), 5rem);
+  border: 0;
+  background: #102a21;
+  color: #fff;
+}
+
+.software-hero-media,
+.software-hero-media img,
+.software-hero-media video,
+.software-hero-media::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.software-hero-media {
+  z-index: -1;
+  overflow: hidden;
+}
+
+.software-hero-media img,
+.software-hero-media video {
+  object-fit: cover;
+  object-position: center;
+}
+
+.software-hero-media::after {
+  content: '';
+  background: linear-gradient(90deg, #071f18f7, #071f18d9 48%, #071f1866);
+}
+
+.software-hero-copy {
+  --color-focus-ring: #c9ff99;
+}
+
+.software-hero-copy .eyebrow {
+  color: #d1f8ae;
+  margin-bottom: var(--eyebrow-gap);
+}
+
+.software-hero-copy h1 {
+  max-width: 15ch;
+  color: inherit;
+  font-size: var(--font-display);
+  font-weight: 700;
+}
+
+.software-hero-copy p {
+  max-width: 44ch;
+  margin-top: var(--description-gap);
+  color: #f0faf3;
+  font-size: var(--font-lead);
+}
+
+.software-hero-cta {
+  margin-top: var(--cta-gap);
+  background: #dcf9ac;
+  color: #173528;
+}
+
+.software-hero-cta:hover {
+  background: #efffce;
+}
+
+.software-video-control {
+  position: absolute;
+  right: var(--page-gutter);
+  bottom: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #ffffffa0;
+  border-radius: 50%;
+  background: #09261de8;
+  color: #fff;
+  --color-focus-ring: #c9ff99;
+}
+
+.software-video-control:hover {
+  background: #1d4a3d;
+}
+
+.software-industries-grid {
+  margin-top: var(--section-header-gap);
+  gap: var(--card-gap);
+}
+
+.software-industries article > p {
+  margin-top: var(--space-2);
+  max-width: 54ch;
+}
+
+.software-industries article ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding-inline-start: 1.15em;
+}
+
+.software-industries article li::marker {
+  color: var(--sector-accent);
+}
+
+@media (max-width: 599px) {
+  .software-hero-media::after,
+  .software-spotlight .software-hero-media::after {
+    background: linear-gradient(90deg, #071f18ef, #071f18be);
+  }
+
+  .software-spotlight-copy {
+    text-align: center;
+  }
+
+  .software-spotlight-copy h2,
+  .software-spotlight-copy p {
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 600px) {
+  .software-industries-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

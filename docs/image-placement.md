@@ -1,6 +1,6 @@
 # Editorial image placement
 
-Add images where they explain an offering: all five service detail pages, the five industry solution cards/details, and the About page. Keep the homepage's interactive journey, compact service cards and enquiry form focused on their existing purpose.
+The five service detail pages, five industry detail pages and the homepage hospitality feature use contextual editorial images. Homepage capability cards use SVG illustrations. About contains the public enquiry form.
 
 Use the existing consulting/operations, hospitality, automation and training scenes where relevant. Create three matching editorial scenes for software design, retail/e-commerce and community collaboration. These are illustrations, not evidence of Evolvelabx's team, premises or customer projects.
 
@@ -12,7 +12,7 @@ Generated with the built-in image generation tool; no CLI/API-key fallback. Fina
 
 - `software-design.webp` and `software-640.webp`: software engineering.
 - `retail-commerce.webp` and `commerce-640.webp`: websites/e-commerce and retail.
-- `community-collaboration.webp` and `collaboration-640.webp`: consulting, nonprofit/institution services and About.
+- `community-collaboration.webp` and `collaboration-640.webp`: consulting and nonprofit/institution services.
 - Smaller variants of the four existing images support corporate operations, hospitality, automation, training and education.
 
 ### Software prompt

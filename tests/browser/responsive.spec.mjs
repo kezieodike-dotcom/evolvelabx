@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-const routes = ['/', '/services', '/services/consulting', '/solutions', '/solutions/hospitality', '/work', '/work/connected-hospitality', '/insights', '/insights/start-with-the-workflow', '/about', '/contact', '/privacy', '/admin'];
+const routes = ['/', '/services', '/services/consulting', '/solutions', '/software-solutions', '/solutions/hospitality', '/about', '/privacy', '/admin'];
 test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('evx-analytics','declined'));
 });
@@ -39,20 +39,18 @@ test('mobile navigation traps focus, closes with Escape and restores focus',asyn
   await page.setViewportSize({width:390,height:844});await page.goto('/');
   const toggle=page.getByRole('button',{name:'Open menu',exact:true});await toggle.click();
   const nav=page.getByRole('navigation',{name:'Main navigation'});
-  await expect(nav.getByRole('link',{name:'Home',exact:true})).toBeFocused();
+  await expect(nav.getByRole('link',{name:'Home',exact:true})).toHaveCount(0);
+  await expect(nav.getByRole('link',{name:'Programs & Projects',exact:true})).toBeFocused();
   await page.keyboard.press('Shift+Tab');await expect(page.getByRole('button',{name:'Close menu',exact:true})).toBeFocused();
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Open menu',exact:true})).toBeFocused();
   await expect(nav).toBeHidden();
   await page.getByRole('button',{name:'Open menu',exact:true}).click();
   await page.getByRole('link',{name:'Evolvelabx home',exact:true}).click();await expect(nav).toBeHidden();
   await page.getByRole('button',{name:'Open menu',exact:true}).click();
-  await nav.getByRole('link',{name:'Services',exact:true}).click();await expect(page).toHaveURL(/\/services$/);await expect(nav).toBeHidden();
+  await nav.getByRole('link',{name:'Programs & Projects',exact:true}).click();await expect(page).toHaveURL(/\/services$/);await expect(nav).toBeHidden();
 });
-test('process tabs and consultation remain keyboard usable on a phone',async({page})=>{
+test('the home consultation remains keyboard usable on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:780});await page.goto('/');
-  await page.getByRole('tab',{name:/Discover/}).focus();await page.keyboard.press('End');
-  await expect(page.getByRole('tab',{name:/Improve/})).toHaveAttribute('aria-selected','true');
-  await expect(page.getByRole('tabpanel')).toContainText('Keep moving forward.');
   await page.getByRole('button',{name:'Book a Consultation',exact:true}).first().click();
   const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
   const input=dialog.getByLabel('Full name',{exact:true});await expect(input).toBeVisible();
@@ -67,19 +65,18 @@ test('200% text and 400%-equivalent reflow retain content and controls',async({p
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await expect(page.getByRole('button',{name:'Book a Consultation'}).first()).toBeVisible();
   await page.setViewportSize({width:320,height:900});
-  for(const route of ['/','/services','/contact']) {await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
+  for(const route of ['/','/services','/about']) {await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
 });
 test('reduced motion keeps all content visible',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
   await page.locator('.home-services').scrollIntoViewIfNeeded();
   expect(await page.locator('.capability-card').first().evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
-  expect(await page.getByRole('tabpanel').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
 
 test('mobile image titles never overlap their action arrows',async({page})=>{
  for(const width of [320,390]) {
   await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
-  for(const route of ['/','/solutions','/work','/insights']) {
+  for(const route of ['/']) {
    await page.goto(route);await page.evaluate(()=>document.fonts.ready);
    const intersections=await page.locator('.media-card,.hospitality-feature').evaluateAll(cards=>cards.map(card=>{
     const title=card.querySelector('.card-title,.hospitality-summary h3');const arrow=card.querySelector('.image-arrow,.capability-arrow');
@@ -95,7 +92,7 @@ test('capture representative desktop and mobile views',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const width of [390,1440]) {
     await page.setViewportSize({width,height:900});
-    for(const [name,route] of [['home','/'],['services','/services'],['service-detail','/services/consulting'],['solutions','/solutions'],['work','/work'],['insights','/insights'],['about','/about'],['contact','/contact']]) {
+    for(const [name,route] of [['home','/'],['services','/services'],['service-detail','/services/consulting'],['solutions','/solutions'],['about','/about']]) {
       await page.goto(route);await page.evaluate(()=>document.fonts.ready);
       for(const img of await page.locator('img').all()) {await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);}
       await page.evaluate(()=>scrollTo(0,0));
@@ -106,7 +103,7 @@ test('capture representative desktop and mobile views',async({page})=>{
 });
 
 test('text, action and input colours meet the contrast contracts',async({page})=>{
- for(const route of ['/','/contact']) {
+ for(const route of ['/','/about']) {
   await page.goto(route);
   const checks=await page.evaluate(()=>{
     const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);

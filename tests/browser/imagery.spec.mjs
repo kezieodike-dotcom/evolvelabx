@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-const routes = ['/services/consulting','/services/software','/services/automation','/services/websites','/services/training','/solutions/hospitality','/solutions/retail','/solutions/corporate','/solutions/nonprofits','/solutions/education','/about'];
-test('service, industry and About imagery loads without distortion on phones and desktop', async ({page}) => {
+const routes = ['/services/consulting','/services/software','/services/automation','/services/websites','/services/training','/solutions/hospitality','/solutions/retail','/solutions/corporate','/solutions/nonprofits','/solutions/education'];
+test('service and industry imagery loads without distortion on phones and desktop', async ({page}) => {
   await page.addInitScript(()=>localStorage.setItem('evx-analytics','declined'));
   for(const width of [390,1440]) {
     await page.setViewportSize({width,height:900});

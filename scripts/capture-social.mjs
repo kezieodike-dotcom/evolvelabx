@@ -17,10 +17,10 @@ try {
     await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     await page.locator('h1').waitFor();
-    const hero = page.locator(route === '/' ? '.hero' : route === '/contact' ? '.contact-layout>div:first-child' : '.page-hero');
+    const hero = page.locator(route === '/' ? '.hero' : route === '/about' ? '.contact-layout>div:first-child' : '.page-hero');
     const box = await hero.boundingBox();
     if (!box) throw new Error(`Hero not found: ${route}`);
-    const lastIntro = route === '/contact' ? await hero.locator(':scope > :last-child').boundingBox() : null;
+    const lastIntro = route === '/about' ? await hero.locator(':scope > :last-child').boundingBox() : null;
     const height = Math.ceil(lastIntro ? lastIntro.y + lastIntro.height + 48 : box.y + box.height);
     const screenshot = await page.screenshot({ clip: { x: 0, y: 0, width: 1440, height } });
     const file = heroImagePath(route).split('/').at(-1);

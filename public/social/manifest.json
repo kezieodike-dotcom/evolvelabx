@@ -9,7 +9,7 @@
   },
   {
     "route": "/services",
-    "title": "Our services",
+    "title": "Programs & projects",
     "image": "/social/services-hero.jpg",
     "width": 1200,
     "height": 630,
@@ -17,40 +17,24 @@
   },
   {
     "route": "/solutions",
-    "title": "Industry solutions",
+    "title": "Training for organizations",
     "image": "/social/solutions-hero.jpg",
     "width": 1200,
     "height": 630,
     "source": "Public page header and hero screenshot"
   },
   {
-    "route": "/work",
-    "title": "Concept demonstrations",
-    "image": "/social/work-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/insights",
-    "title": "Insights & resources",
-    "image": "/social/insights-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
     "route": "/about",
-    "title": "About Evolvelabx",
+    "title": "About & contact Evolvelabx",
     "image": "/social/about-hero.jpg",
     "width": 1200,
     "height": 630,
     "source": "Public page header and hero screenshot"
   },
   {
-    "route": "/contact",
-    "title": "Contact the team",
-    "image": "/social/contact-hero.jpg",
+    "route": "/software-solutions",
+    "title": "Custom software for your industry",
+    "image": "/social/software-solutions-hero.jpg",
     "width": 1200,
     "height": 630,
     "source": "Public page header and hero screenshot"
@@ -131,54 +115,6 @@
     "route": "/solutions/education",
     "title": "Education",
     "image": "/social/solutions-education-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/work/connected-hospitality",
-    "title": "A connected guest journey",
-    "image": "/social/work-connected-hospitality-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/work/workflow-orchestration",
-    "title": "From manual to connected",
-    "image": "/social/work-workflow-orchestration-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/work/team-enablement",
-    "title": "Technology your team can use",
-    "image": "/social/work-team-enablement-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/insights/start-with-the-workflow",
-    "title": "Before you automate, understand the workflow.",
-    "image": "/social/insights-start-with-the-workflow-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/insights/digital-roadmap",
-    "title": "A digital roadmap starts with a business question.",
-    "image": "/social/insights-digital-roadmap-hero.jpg",
-    "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
-  },
-  {
-    "route": "/insights/training-that-sticks",
-    "title": "Make team training part of the implementation.",
-    "image": "/social/insights-training-that-sticks-hero.jpg",
     "width": 1200,
     "height": 630,
     "source": "Public page header and hero screenshot"

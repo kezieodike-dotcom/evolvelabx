@@ -1,24 +1,19 @@
 /* Motion only: component colours, dimensions and typography live in brand.css. */
 .button,.icon-button { transition:background-color .2s ease,transform .2s ease; }
 .button:active { transform:scale(.98); }
-.capability-card,.industry-tile,.content-card,.hospitality-feature,.service-row,.journey-card { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
-.capability-card:hover,.industry-tile:hover,.content-card:hover,.hospitality-feature:hover,.service-row:hover,
-.capability-card:focus-visible,.industry-tile:focus-visible,.content-card:focus-visible,.hospitality-feature:focus-visible,.service-row:focus-visible { transform:translateY(-3px); box-shadow:var(--shadow-raised); border-color:var(--card-accent,var(--color-primary)); }
-.journey-card:hover,.journey-card:focus-visible { transform:translateX(3px); box-shadow:var(--shadow-raised); }
-.text-link svg,.capability-link svg,.tile-arrow,.journey-card>svg { transition:transform .2s ease; }
+.capability-card,.industry-tile,.hospitality-feature { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+.capability-card:hover,.industry-tile:hover,.hospitality-feature:hover,
+.capability-card:focus-visible,.industry-tile:focus-visible,.hospitality-feature:focus-visible { transform:translateY(-3px); box-shadow:var(--shadow-raised); border-color:var(--card-accent,var(--color-primary)); }
+.text-link svg,.capability-link svg,.tile-arrow { transition:transform .2s ease; }
 .text-link:hover svg,.capability-card:hover .capability-link svg { transform:translateX(3px); }
-.industry-tile:hover .tile-arrow,.journey-card:hover>svg { transform:translate(2px,-2px); }
+.industry-tile:hover .tile-arrow { transform:translate(2px,-2px); }
 [data-reveal-ready] [data-reveal] { opacity:0; translate:0 1rem; transition:opacity .5s ease var(--reveal-delay,0ms),translate .5s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
 [data-reveal-ready] [data-reveal].is-visible,[data-reveal-ready] [data-reveal]:focus-visible { opacity:1; translate:0 0; }
 .home-service-grid>:nth-child(even) { --reveal-delay:60ms; }
 .industry-tiles>:nth-child(2) { --reveal-delay:50ms; }.industry-tiles>:nth-child(3) { --reveal-delay:90ms; }.industry-tiles>:nth-child(4) { --reveal-delay:120ms; }
-.approach-tabs>button { transition:background-color .2s ease,color .2s ease,border-color .2s ease; }
-.approach-progress>span { transition:transform .3s ease; }
-.approach-detail { animation:approach-enter .23s ease both; }
-@keyframes approach-enter { from { opacity:0; transform:translateY(.375rem); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation:none !important; transition:none !important; }
   [data-reveal-ready] [data-reveal] { opacity:1; translate:none; }
-  .button:active,.capability-card:hover,.industry-tile:hover,.content-card:hover,.hospitality-feature:hover,.service-row:hover,.journey-card:hover { transform:none; }
+  .button:active,.capability-card:hover,.industry-tile:hover,.hospitality-feature:hover { transform:none; }
 }

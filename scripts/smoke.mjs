@@ -5,7 +5,7 @@ const {app,db}=createApp({database:':memory:',adminToken:'smoke-only-token'});
 const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
 const base=`http://127.0.0.1:${server.address().port}`;
 try {
-  for(const path of ['/','/services/consulting','/solutions/hospitality','/contact','/admin']){
+  for(const path of ['/','/services/consulting','/solutions/hospitality','/about','/admin']){
     const response=await fetch(base+path);assert.equal(response.status,200,path);const html=await response.text();assert.match(html,/<title[^>]*>.+EVOLVELABX<\/title>/);assert.match(html,/rel="canonical"/);assert.match(html,/application\/ld\+json/);assert.equal(response.headers.get('x-frame-options'),'DENY');
     if(path==='/admin')assert.equal(response.headers.get('x-robots-tag'),'noindex');
     if(path==='/services/consulting')assert.match(html,/<title[^>]*>Technology consulting/);

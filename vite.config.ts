@@ -1,8 +1,9 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { readFile } from 'node:fs/promises';
 import {defineConfig} from 'vite';
-import { DEFAULT_SITE_ORIGIN, getPageMetadata, injectMetadata } from './shared/metadata.mjs';
+import { DEFAULT_SITE_ORIGIN, contactRedirect, getPageMetadata, injectMetadata, isRetiredPublicPath } from './shared/metadata.mjs';
 const portArgument = process.argv.indexOf('--port');
 const devPort = Number(portArgument >= 0 ? process.argv[portArgument + 1] : process.env.DEV_PORT || 3002);
 
@@ -12,6 +13,25 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss(), {
       name: 'route-sharing-metadata',
       apply: 'serve',
+      configureServer(server) {
+        server.middlewares.use(async (req, res, next) => {
+          if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) return next();
+          const redirect = contactRedirect(req.url);
+          if (redirect) {
+            res.writeHead(308, { Location: redirect });
+            return res.end();
+          }
+          if (!isRetiredPublicPath(req.url)) return next();
+          try {
+            const template = await readFile(path.join(server.config.root, 'index.html'), 'utf8');
+            const html = await server.transformIndexHtml('/index.html', template, req.url);
+            res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' });
+            res.end(req.method === 'HEAD' ? undefined : html);
+          } catch (error) {
+            next(error);
+          }
+        });
+      },
       transformIndexHtml(html, context) {
         return injectMetadata(html, getPageMetadata(context.originalUrl || context.path, { origin: process.env.APP_URL || DEFAULT_SITE_ORIGIN }));
       },

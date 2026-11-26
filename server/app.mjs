@@ -4,7 +4,7 @@ import { randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { catalog } from './catalog.mjs';
-import { DEFAULT_SITE_ORIGIN, draftPolicyPaths, getPageMetadata, injectMetadata } from '../shared/metadata.mjs';
+import { DEFAULT_SITE_ORIGIN, contactRedirect, draftPolicyPaths, getPageMetadata, injectMetadata, isRetiredPublicPath } from '../shared/metadata.mjs';
 
 export function createApp({ database = process.env.DATABASE_PATH || 'data/evolvelabx.sqlite', adminToken = process.env.ADMIN_TOKEN, editorToken = process.env.EDITOR_TOKEN } = {}) {
   if (database !== ':memory:') mkdirSync(dirname(resolve(database)), { recursive: true });
@@ -83,7 +83,7 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
     } catch (error) { db.exec('ROLLBACK'); throw error; }
     res.status(201).json({ id, bookingStatus: payload.bookingStatus });
   });
-  app.get('/api/content', (_, res) => res.json([...db.prepare("SELECT * FROM content WHERE status='published'").all(), ...db.prepare("SELECT slug,kind,status FROM content WHERE status='archived'").all()]));
+  app.get('/api/content', (_, res) => res.json([...db.prepare("SELECT * FROM content WHERE status='published' AND kind IN ('service','solution')").all(), ...db.prepare("SELECT slug,kind,status FROM content WHERE status='archived' AND kind IN ('service','solution')").all()]));
   app.get('/api/admin/content', (_, res) => res.json(db.prepare('SELECT * FROM content ORDER BY updated_at DESC').all()));
   app.get('/api/admin/revisions/:slug', (req, res) => res.json(db.prepare('SELECT * FROM revisions WHERE slug=? ORDER BY id DESC').all(req.params.slug)));
   app.post('/api/admin/content', (req, res) => {
@@ -119,13 +119,14 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
   app.get('/api/admin/events', (_,res) => res.json(db.prepare('SELECT name,path,count(*) AS count FROM events GROUP BY name,path').all()));
   app.get('/sitemap.xml', (_,res) => {
     const origin=process.env.APP_URL || DEFAULT_SITE_ORIGIN;
-    const prefix={service:'services',solution:'solutions',work:'work',insight:'insights'};
-    const archived=db.prepare("SELECT kind,slug FROM content WHERE status='archived'").all().map(row=>`/${prefix[row.kind]}/${row.slug}`);
-    const routes = [...new Set([...Object.keys(catalog).filter(path=>path!='/admin'&&!draftPolicyPaths.has(path)&&!archived.includes(path)),...db.prepare("SELECT kind,slug FROM content WHERE status='published'").all().map(row => `/${prefix[row.kind]}/${row.slug}`)])];
+    const prefix={service:'services',solution:'solutions'};
+    const archived=db.prepare("SELECT kind,slug FROM content WHERE status='archived' AND kind IN ('service','solution')").all().map(row=>`/${prefix[row.kind]}/${row.slug}`);
+    const routes = [...new Set([...Object.keys(catalog).filter(path=>path!='/admin'&&!draftPolicyPaths.has(path)&&!archived.includes(path)),...db.prepare("SELECT kind,slug FROM content WHERE status='published' AND kind IN ('service','solution')").all().map(row => `/${prefix[row.kind]}/${row.slug}`)])];
     res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(path=>`<url><loc>${new URL(path,origin).href.replaceAll('&','&amp;')}</loc></url>`).join('')}</urlset>`);
   });
   app.get('/robots.txt', (_,res)=>res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${new URL('/sitemap.xml',process.env.APP_URL || DEFAULT_SITE_ORIGIN).href}`));
   app.use('/api', (_,res)=>res.status(404).json({error:'Endpoint not found.'}));
+  app.get(/^\/contact(?:\.html)?\/?$/, (req,res) => res.redirect(308, contactRedirect(req.originalUrl)));
   // Generated static heads are for clean-URL hosting; live CMS routes stay authoritative.
   app.get('*.html', (req,res,next)=> {
     const canonical=req.path==='/index.html'?'/':req.path.slice(0,-5);
@@ -133,11 +134,12 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
     const query=req.originalUrl.includes('?')?req.originalUrl.slice(req.originalUrl.indexOf('?')):'';
     res.redirect(308,canonical+query);
   });
-  app.use(express.static(resolve('dist'), { maxAge: '1h', index:false, redirect:false }));
+  const staticFiles = express.static(resolve('dist'), { maxAge: '1h', index:false, redirect:false });
+  app.use((req,res,next) => isRetiredPublicPath(req.path) ? next() : staticFiles(req,res,next));
   app.get('*', (req,res)=> {
     const path=req.path.replace(/\/$/,'')||'/';
     const [,section,slug,...extra]=path.split('/');
-    const kind=({services:'service',solutions:'solution',work:'work',insights:'insight'})[section];
+    const kind=({services:'service',solutions:'solution'})[section];
     const stored=kind&&slug&&extra.length===0?db.prepare('SELECT * FROM content WHERE kind=? AND slug=?').get(kind,slug):null;
     const found=stored?.status==='archived'?false:!!catalog[path]||stored?.status==='published';
     const metadata=getPageMetadata(path,{origin:process.env.APP_URL || DEFAULT_SITE_ORIGIN,item:stored?.status==='published'?stored:undefined,found});

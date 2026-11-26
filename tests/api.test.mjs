@@ -23,13 +23,13 @@ test('lead validation, durable assignment, idempotency and private staff access'
     const leads = await (await request('/api/admin/leads', null, 'test-secret')).json();
     assert.equal(leads.length, 1);
     assert.equal(leads[0].owner, 'training');
-    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Draft', kind: 'insight', summary: 'Preview only', body: 'Draft content', status: 'draft' }, 'editor-secret')).status, 201);
+    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Draft', kind: 'solution', summary: 'Preview only', body: 'Draft content', status: 'draft' }, 'editor-secret')).status, 201);
     assert.equal((await (await request('/api/content')).json()).length, 0);
-    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Published', kind: 'insight', summary: 'Live', body: 'Published content', status: 'published' }, 'editor-secret')).status, 403);
-    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Published', kind: 'insight', summary: 'Live', body: 'Published content', status: 'published' }, 'test-secret')).status, 201);
+    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Published', kind: 'solution', summary: 'Live', body: 'Published content', status: 'published' }, 'editor-secret')).status, 403);
+    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Published', kind: 'solution', summary: 'Live', body: 'Published content', status: 'published' }, 'test-secret')).status, 201);
     assert.equal((await (await request('/api/content')).json())[0].title, 'Published');
     assert.equal((await (await request('/api/admin/revisions/example', null, 'test-secret')).json()).length, 2);
-    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Archived', kind: 'insight', summary: 'Removed', body: 'Private archived body', status: 'archived' }, 'test-secret')).status, 201);
+    assert.equal((await request('/api/admin/content', { slug: 'example', title: 'Archived', kind: 'solution', summary: 'Removed', body: 'Private archived body', status: 'archived' }, 'test-secret')).status, 201);
     const archived = await (await request('/api/content')).json();
     assert.equal(archived[0].status, 'archived');
     assert.equal(archived[0].body, undefined);

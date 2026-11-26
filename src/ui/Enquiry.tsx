@@ -54,13 +54,13 @@ export function Enquiry({ options = {}, onClose, serviceOptions = services }: { 
     {message(name)}
   </div>;
   const contents = <>
-    <div className="enquiry-heading"><div><span className="eyebrow">LET’S MOVE FORWARD</span><h2 id={titleId}>{options.intent === 'proposal' ? 'Tell us about your project.' : options.interest === 'training' ? 'Build your team’s confidence.' : 'A conversation is a good start.'}</h2></div>{onClose && <button type="button" className="icon-button" onClick={onClose} aria-label="Close consultation"><X/></button>}</div>
+    {onClose && <div className="enquiry-heading"><div><span className="eyebrow">LET’S MOVE FORWARD</span><h2 id={titleId}>{options.intent === 'proposal' ? 'Tell us about your project.' : options.interest === 'training' ? 'Build your team’s confidence.' : 'A conversation is a good start.'}</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label="Close consultation"><X/></button></div>}
     {receipt ? <div className="receipt" role="status" tabIndex={-1} ref={confirmation}>
       <CheckCircle2 size={42} aria-hidden="true"/><h3>Your request is recorded.</h3><p>Reference <strong>{receipt.id}</strong></p>
       <p>{receipt.bookingStatus === 'requested' ? 'Your preferred meeting time has been requested. An appointment is only confirmed after the team agrees availability with you.' : 'The team can review your brief and follow up using the email you provided.'}</p><p>Please keep your reference for follow-up.</p>
       {onClose && <button className="button primary" onClick={onClose}>Done <ArrowRight size={16}/></button>}
-    </div> : <form ref={form} onSubmit={submit} className="enquiry-form" aria-busy={busy}>
-      <p>Tell us what you want to improve. We’ll review your brief and follow up to discuss the scope and next steps.</p>
+    </div> : <form ref={form} onSubmit={submit} className="enquiry-form" aria-busy={busy} aria-label={onClose ? undefined : "Contact Evolvelabx"}>
+      {onClose && <p>Tell us what you want to improve. We’ll review your brief and follow up to discuss the scope and next steps.</p>}
       <div className="form-grid">
         {input('name', 'Full name')}{input('email', 'Business email', 'email')}{input('company', 'Company name')}{input('country', 'Country')}
         <div className="field"><label htmlFor={id('interest')}>Service of interest</label><select id={id('interest')} name="interest" defaultValue={options.interest || ''} required {...validation('interest')}><option value="" disabled>Select a service</option>{serviceOptions.map(service => <option key={service.slug} value={service.slug}>{service.title}</option>)}<option value="hospitality">Hospitality technology</option><option value="partnership">Partnership enquiry</option><option value="other">Help me find the right fit</option></select>{message('interest')}</div>

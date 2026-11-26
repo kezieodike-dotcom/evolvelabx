@@ -5,10 +5,10 @@ test.beforeEach(async ({ page }) => {
 test('sharing metadata stays complete and unique after internal navigation', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
-  await page.getByRole('link', { name: 'Explore our services', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Programs & Projects', exact: true }).click();
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://evolvelabx.vercel.app/services');
-  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', /services/i);
-  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /consulting/i);
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', /programs & projects/i);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /startup cohorts/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
   await page.goto('/admin');
@@ -24,19 +24,9 @@ test('content refresh preserves the visitor’s keyboard position', async ({ pag
   await expect(page.getByRole('heading', { name: 'Practical technology consulting', exact: true })).toBeVisible();
   await expect(action).toBeFocused();
 });
-test('filters expose selection and announce useful search results', async ({ page }) => {
-  await page.goto('/insights');
-  await page.getByRole('searchbox').fill('  workflow  ');
-  await expect(page.getByRole('status')).toContainText('1');
-  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { name: 'Before you automate, understand the workflow.', exact: true })).toBeVisible();
-  await page.getByRole('searchbox').fill('no-such-topic');
-  await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('3');
-});
 test('server validation is associated with controls and recovers focus', async ({ page }) => {
   await page.route('**/api/leads', route => route.fulfill({ status: 400, json: { error: 'Please check the highlighted fields.', fields: { interest: 'Select a listed service.', message: 'Please add more detail.' } } }));
-  await page.goto('/contact');
+  await page.goto('/about');
   await page.getByLabel('Full name', { exact: true }).fill('Browser test');
   await page.getByLabel('Business email', { exact: true }).fill('test@example.org');
   await page.getByLabel('Company name', { exact: true }).fill('Test company');
