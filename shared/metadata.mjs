@@ -64,7 +64,7 @@ export const escapeHtml = value => String(value).replaceAll('&','&amp;').replace
 export function renderMetadataHead(meta) {
   const tag = (key, value, property = false) => `<meta ${property ? 'property' : 'name'}="${key}" content="${escapeHtml(value)}" data-site-meta />`;
   const graph = [
-    { '@type':'Organization', '@id':`${meta.origin}/#organization`, name:'EVOLVELABX', url:`${meta.origin}/` },
+    { '@type':'Organization', '@id':`${meta.origin}/#organization`, name:'EVOLVELABX', url:`${meta.origin}/`, logo:new URL('/brand/evolve-on-light.webp', meta.origin).href },
     { '@type':'WebSite', '@id':`${meta.origin}/#website`, name:'EVOLVELABX', url:`${meta.origin}/`, publisher:{'@id':`${meta.origin}/#organization`} }
   ];
   if(meta.path !== '/' && !meta.robots.startsWith('noindex')) graph.push({

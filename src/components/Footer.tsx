@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, ShieldCheck, Mail, MapPin, Phone, Lock } from 'lucide-react';
+import { Brand } from '../ui/Brand';
 
 interface FooterProps {
   setActiveTab: (tab: string) => void;
@@ -36,12 +37,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="border-b border-emerald-900/30 py-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2.5 mb-1.5">
-                <div className="w-7 h-7 rounded bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
-                  EX
-                </div>
-                <span className="text-xl font-bold tracking-tight text-white">EVOLVELABX</span>
-              </div>
+              <div className="mb-1.5"><Brand surface="dark" /></div>
               <p className="text-sm text-emerald-200/70 max-w-xl">
                 Technology Consulting · Software Engineering · AI Automation · Corporate Training. We advise, build, automate and enable.
               </p>

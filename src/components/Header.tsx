@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Menu, X, Building2, Calendar, FileText } from 'lucide-react';
+import { Brand } from '../ui/Brand';
 
 interface HeaderProps {
   activeTab: string;
@@ -47,14 +48,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => handleNavClick('home')}
               className="flex items-center gap-2.5 text-left focus:outline-none group cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-md bg-[#083321] flex items-center justify-center text-emerald-400 font-bold text-lg tracking-wider border border-emerald-700/30 group-hover:bg-[#0c472f] transition-colors shadow-2xs">
-                <span className="text-white">E</span>
-                <span className="text-emerald-400 font-extrabold -ml-0.5">X</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-extrabold tracking-tight text-[#083321] whitespace-nowrap">
-                  EVOLVELABX
-                </span>
+              <div className="flex flex-col gap-1">
+                <Brand />
                 <span className="text-[10px] tracking-wider uppercase text-emerald-800 font-semibold -mt-1 hidden sm:block">
                   Technology That Moves Business Forward
                 </span>

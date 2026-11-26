@@ -48,9 +48,9 @@ test('clicking inside dialog padding does not discard the form', async ({ page }
 });
 
 test('archived offerings disappear from homepage, footer and enquiry options', async ({ page }) => {
-  await page.route('**/api/content', route => route.fulfill({ json: [{ kind: 'solution', slug: 'hospitality', status: 'archived' }, { kind: 'service', slug: 'websites', status: 'archived' }] }));
+  await page.route('**/api/content', route => route.fulfill({ json: [{ kind: 'solution', slug: 'retail', status: 'archived' }, { kind: 'service', slug: 'websites', status: 'archived' }] }));
   await page.goto('/');
-  await expect(page.locator('.hospitality-feature')).toHaveCount(0);
+  await expect(page.locator('a[href="/solutions/retail"]')).toHaveCount(0);
   await expect(page.locator('a[href="/services/websites"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Book a Consultation', exact: true }).first().click();
   await expect(page.getByRole('dialog').locator('option[value="websites"]')).toHaveCount(0);

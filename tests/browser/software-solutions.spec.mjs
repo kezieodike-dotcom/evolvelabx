@@ -40,21 +40,41 @@ test('the software page plays a pausable background and honors reduced motion', 
   await expect(video).toHaveCount(0);
 });
 
-test('the homepage preview plays briefly without controls and honors reduced motion', async ({ page }) => {
+test('the full-width spotlight plays each industry once and respects reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
   await page.goto('/');
   const feature = page.getByRole('region', { name: 'Custom software for your industry' });
+  const clients = page.getByRole('region', { name: 'Companies we have worked for' });
+  expect(await clients.evaluate(el => el.previousElementSibling?.classList.contains('hero'))).toBe(true);
+  expect(await clients.evaluate(el => el.nextElementSibling?.classList.contains('software-spotlight'))).toBe(true);
+  await clients.scrollIntoViewIfNeeded();
+  const logos = clients.getByRole('list').locator('img');
+  await expect(logos).toHaveCount(4);
+  expect(await logos.evaluateAll(async images => {
+    await Promise.all(images.map(image => image.decode()));
+    return images.every(image => image.naturalWidth > 0);
+  })).toBe(true);
   await feature.scrollIntoViewIfNeeded();
-  await expect(feature.getByRole('group', { name: 'Choose an industry' })).toHaveCount(0);
+  expect(await feature.evaluate(el => [el.getBoundingClientRect().left, el.getBoundingClientRect().right, innerWidth])).toEqual([0, 430, 430]);
   await expect(feature.getByRole('button')).toHaveCount(0);
+
   const video = feature.locator('video');
-  await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
-  await expect.poll(() => video.evaluate(el => el.paused)).toBe(true);
-  const stoppedAt = await video.evaluate(el => el.currentTime);
-  expect(stoppedAt).toBeGreaterThanOrEqual(3.9);
-  expect(stoppedAt).toBeLessThan(5);
-  await page.getByRole('heading', { level: 1 }).scrollIntoViewIfNeeded();
-  await feature.scrollIntoViewIfNeeded();
-  await expect(video).toHaveJSProperty('paused', true);
+  const headline = feature.locator('.software-spotlight-tail');
+  for (const [name, clip] of [['hotels', 'hospitality'], ['supermarkets', 'retail'], ['banks', 'finance'], ['companies', 'business']]) {
+    await expect(headline).toHaveText(name);
+    await expect(video).toHaveAttribute('src', `/media/software/spotlight/${clip}.mp4`);
+    await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+    if (name === 'hotels') {
+      await feature.getByRole('link', { name: 'Explore software solutions' }).focus();
+      await expect(video).toHaveJSProperty('paused', true);
+      await feature.getByRole('link', { name: 'Explore software solutions' }).blur();
+      await expect(video).toHaveJSProperty('paused', false);
+    }
+    await video.evaluate(el => { el.currentTime = el.duration - 0.15; });
+  }
+  await expect(video).toHaveJSProperty('ended', true);
+  await expect(headline).toHaveText('companies');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(video).toHaveCount(0);
+  await expect(headline).toHaveText('your industry');
 });

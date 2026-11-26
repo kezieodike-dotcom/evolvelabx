@@ -9,7 +9,8 @@ import { SoftwareSolutions, softwareSolutionsPath } from './ui/SoftwareSolutions
 import { SiteLink as Link } from './ui/SiteLink';
 import { Enquiry, EnquiryOptions, track } from './ui/Enquiry';
 const Admin = lazy(()=>import('./ui/Admin'));
-import { Brand, SiteHeader, siteNavigation as nav } from './ui/SiteHeader';
+import { SiteHeader, siteNavigation as nav } from './ui/SiteHeader';
+import { Brand } from './ui/Brand';
 import { ContentDetail as Detail } from './ui/ContentDetail';
 import { PageMetadata } from './ui/PageMetadata';
 const legal:Record<string,{title:string;paragraphs:string[]}>={privacy:{title:'Privacy notice',paragraphs:['Draft notice · pending company and legal review before public launch.','The enquiry form collects your name, business email, company, country, service interest, project summary, optional budget and meeting preference, consent acknowledgement and source campaign. This information is used to evaluate and respond to your request.','Enquiries are stored in the website’s private database and are accessible to authorized administrators. If an organization configures a CRM integration, enquiry details are also delivered to that provider.','Do not include passwords or sensitive personal or financial records in your enquiry. The production operator must confirm its identity, privacy contact, retention period, processors, international transfer arrangements and the process for access, correction and deletion requests before launch.','Optional aggregate analytics are disabled unless you accept them. Analytics events contain page paths, campaign labels and event types; they do not include enquiry form contents. Your choice can be changed in the footer.']},terms:{title:'Terms of use',paragraphs:['Draft terms · pending company and legal review before public launch.','This website introduces Evolvelabx’s proposed services and provides a way to submit an enquiry. A request does not create a service contract or confirm a meeting.','Project scope, fees, delivery milestones, responsibilities, ownership and support arrangements must be agreed in a separate written engagement. Illustrative demonstrations are not evidence of deployed client systems.','The production operator must confirm its legal entity, governing terms and contact details before publishing these terms.']},cookies:{title:'Cookies & analytics',paragraphs:['The site stores your analytics preference locally in your browser. Enquiry form contents and staff access tokens are not stored in browser storage.','Optional analytics are collected only after you choose to accept them. You can decline without affecting navigation or enquiry submission. No advertising tracker is included.']},accessibility:{title:'Accessibility',paragraphs:['We aim to make the website usable with a keyboard, clear labels, visible focus indicators and layouts that adapt to screen size.','Motion respects your device’s reduced-motion preference. Forms provide validation and submission feedback. Meeting preferences include time zones.','WCAG 2.2 AA is a target requiring a completed accessibility audit before launch. If you encounter a barrier, describe it in the contact form so the team can investigate.']}};
@@ -32,10 +33,7 @@ export default function App(){
             <Link to="/"><Brand/></Link>
             <span className="footer-region"><Globe2 size={15} aria-hidden="true"/>Nigeria &amp; international</span>
           </div>
-          <div className="footer-actions">
-            <a href="/company-profile.html" download="Evolvelabx-capabilities.html" className="text-link">Download capabilities <ArrowUpRight size={14} aria-hidden="true"/></a>
-            <button type="button" onClick={()=>open()} className="text-link footer-contact">Let’s talk <ArrowUpRight size={14} aria-hidden="true"/></button>
-          </div>
+          <button type="button" onClick={()=>open()} className="text-link footer-contact">Let’s talk <ArrowUpRight size={14} aria-hidden="true"/></button>
         </div>
         <div className="footer-links">
           <h2 className="footer-heading">Explore</h2>

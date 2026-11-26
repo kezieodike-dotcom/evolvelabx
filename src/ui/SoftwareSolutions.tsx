@@ -7,38 +7,42 @@ export const softwareSolutionsPath = '/software-solutions';
 
 const sectors = [
   {
-    id: 'hospitality', title: 'Hotels & hospitality', Icon: Hotel,
+    id: 'hospitality', headline: 'hotels', title: 'Hotels & hospitality', Icon: Hotel,
     description: 'Connect the front desk and back office so teams can see room availability, manage guest requests and coordinate handovers.',
     examples: ['Direct booking and reservations', 'Guest profiles and check-in', 'Housekeeping and property dashboards'],
   },
   {
-    id: 'retail', title: 'Supermarkets & retail', Icon: ShoppingBasket,
+    id: 'retail', headline: 'supermarkets', title: 'Supermarkets & retail', Icon: ShoppingBasket,
     description: 'Bring sales and stock records together so staff can track inventory, replenish shelves and compare performance across locations.',
     examples: ['Point-of-sale and payment integrations', 'Stock control and purchasing', 'Multi-store sales reporting'],
   },
   {
-    id: 'finance', title: 'Banks & financial services', Icon: Landmark,
+    id: 'finance', headline: 'banks', title: 'Banks & financial services', Icon: Landmark,
     description: 'Build customer-facing and internal tools that integrate with existing banking systems and support your access controls and audit requirements.',
     examples: ['Digital onboarding and document workflows', 'Role-based approvals and audit trails', 'Reconciliation and operational reporting'],
   },
   {
-    id: 'business', title: 'Companies & organizations', Icon: BriefcaseBusiness,
+    id: 'business', headline: 'companies', title: 'Companies & organizations', Icon: BriefcaseBusiness,
     description: 'Replace spreadsheet handoffs and repetitive tasks with tools that capture information once and give each team a clear view of its work.',
     examples: ['Staff and customer portals', 'Procurement and approval workflows', 'System integrations and dashboards'],
   },
 ];
 
-// Pexels 7820465. The homepage preview runs once and stops at four seconds.
-const previewMedia = '/media/software/spotlight/hospitality';
-const previewDuration = 4;
-
+// Spotlight clips are sourced from Pexels (7820465, 8420776, 6276983 and 7804844).
 export function SoftwareSpotlight() {
   const section = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const finished = useRef(false);
+  const [step, setStep] = useState(0);
   const [allowMotion, setAllowMotion] = useState(false);
   const [inView, setInView] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [failedStep, setFailedStep] = useState<number>();
+  const index = Math.min(step, sectors.length - 1);
+  const sector = sectors[index];
+  const media = `/media/software/spotlight/${allowMotion ? sector.id : sectors[0].id}`;
+  const failed = index === failedStep;
+  const running = allowMotion && inView && !hovered && !focused && step < sectors.length;
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,27 +58,35 @@ export function SoftwareSpotlight() {
   }, []);
 
   useEffect(() => {
+    if (!running || !failed) return;
+    const timer = window.setTimeout(() => setStep(current => current === step ? current + 1 : current), 4000);
+    return () => window.clearTimeout(timer);
+  }, [failed, running, step]);
+
+  useEffect(() => {
     const clip = video.current;
     if (!clip) return;
-    if (inView && !finished.current) void clip.play().catch(() => {});
+    if (running) void clip.play().catch(error => {
+      if (error.name === 'NotAllowedError') setFailedStep(step);
+    });
     else clip.pause();
-  }, [allowMotion, inView]);
+  }, [allowMotion, running, step]);
 
-  return <section ref={section} className="software-spotlight container" aria-labelledby="software-spotlight-title">
-    <div className="software-hero-media" aria-hidden="true">
-      <img src={`${previewMedia}.webp`} width={960} height={540} alt="" loading="lazy" />
-      {allowMotion && !failed && <video ref={video} src={`${previewMedia}.mp4#t=0,${previewDuration}`} poster={`${previewMedia}.webp`}
-        muted playsInline preload="none" onError={() => setFailed(true)}
-        onTimeUpdate={event => {
-          if (event.currentTarget.currentTime >= previewDuration) {
-            finished.current = true;
-            event.currentTarget.pause();
-          }
-        }} />}
+  return <section ref={section} className="software-spotlight" aria-labelledby="software-spotlight-title"
+    onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
+    onPointerLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+    <div className="software-hero-media" aria-hidden="true" key={media}>
+      <img src={`${media}.webp`} width={960} height={540} alt="" loading="lazy" />
+      {allowMotion && !failed && <video ref={video} src={`${media}.mp4`} poster={`${media}.webp`}
+        muted playsInline preload="none" onError={() => setFailedStep(step)}
+        onEnded={() => setStep(current => current === step && current < sectors.length ? current + 1 : current)} />}
     </div>
-    <div className="software-spotlight-copy">
+    <div className="container software-spotlight-copy">
       <span className="eyebrow">SOFTWARE SOLUTIONS</span>
-      <h2 id="software-spotlight-title">Custom software for your industry</h2>
+      <h2 id="software-spotlight-title" aria-label="Custom software for your industry">
+        Custom software for <span className="software-spotlight-tail">{allowMotion ? sector.headline : 'your industry'}</span>
+      </h2>
       <p>Connect bookings, inventory, onboarding and daily operations with software built for the way your team works.</p>
       <Link to={softwareSolutionsPath} className="button software-hero-cta">Explore software solutions <ArrowUpRight aria-hidden="true" /></Link>
     </div>

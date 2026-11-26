@@ -1,9 +1,9 @@
 /* Motion only: component colours, dimensions and typography live in brand.css. */
 .button,.icon-button { transition:background-color .2s ease,transform .2s ease; }
 .button:active { transform:scale(.98); }
-.capability-card,.industry-tile,.hospitality-feature { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
-.capability-card:hover,.industry-tile:hover,.hospitality-feature:hover,
-.capability-card:focus-visible,.industry-tile:focus-visible,.hospitality-feature:focus-visible { transform:translateY(-3px); box-shadow:var(--shadow-raised); border-color:var(--card-accent,var(--color-primary)); }
+.capability-card,.industry-tile { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+.capability-card:hover,.industry-tile:hover,
+.capability-card:focus-visible,.industry-tile:focus-visible { transform:translateY(-3px); box-shadow:var(--shadow-raised); border-color:var(--card-accent,var(--color-primary)); }
 .text-link svg,.capability-link svg,.tile-arrow { transition:transform .2s ease; }
 .text-link:hover svg,.capability-card:hover .capability-link svg { transform:translateX(3px); }
 .industry-tile:hover .tile-arrow { transform:translate(2px,-2px); }
@@ -15,5 +15,5 @@
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation:none !important; transition:none !important; }
   [data-reveal-ready] [data-reveal] { opacity:1; translate:none; }
-  .button:active,.capability-card:hover,.industry-tile:hover,.hospitality-feature:hover { transform:none; }
+  .button:active,.capability-card:hover,.industry-tile:hover { transform:none; }
 }

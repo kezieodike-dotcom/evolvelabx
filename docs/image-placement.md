@@ -1,6 +1,6 @@
 # Editorial image placement
 
-The five service detail pages, five industry detail pages and the homepage hospitality feature use contextual editorial images. Homepage capability cards use SVG illustrations. About contains the public enquiry form.
+The five service detail pages, five industry detail pages use contextual editorial images. Homepage capability cards use SVG illustrations. About contains the public enquiry form.
 
 Use the existing consulting/operations, hospitality, automation and training scenes where relevant. Create three matching editorial scenes for software design, retail/e-commerce and community collaboration. These are illustrations, not evidence of Evolvelabx's team, premises or customer projects.
 

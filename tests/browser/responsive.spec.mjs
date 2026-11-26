@@ -39,14 +39,23 @@ test('mobile navigation traps focus, closes with Escape and restores focus',asyn
   await page.setViewportSize({width:390,height:844});await page.goto('/');
   const toggle=page.getByRole('button',{name:'Open menu',exact:true});await toggle.click();
   const nav=page.getByRole('navigation',{name:'Main navigation'});
+  await expect.poll(async()=>Math.round((await nav.boundingBox()).x)).toBe(0);
+  const panel=await nav.boundingBox();
+  expect(panel.y).toBe(0);
+  expect(panel.height).toBe(844);
+  expect(panel.width).toBeLessThan(390);
   await expect(nav.getByRole('link',{name:'Home',exact:true})).toHaveCount(0);
   await expect(nav.getByRole('link',{name:'Programs & Projects',exact:true})).toBeFocused();
   await page.keyboard.press('Shift+Tab');await expect(page.getByRole('button',{name:'Close menu',exact:true})).toBeFocused();
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Open menu',exact:true})).toBeFocused();
   await expect(nav).toBeHidden();
   await page.getByRole('button',{name:'Open menu',exact:true}).click();
-  await page.getByRole('link',{name:'Evolvelabx home',exact:true}).click();await expect(nav).toBeHidden();
-  await page.getByRole('button',{name:'Open menu',exact:true}).click();
+  await nav.getByRole('link',{name:'Evolvelabx home',exact:true}).click();await expect(nav).toBeHidden();
+  await toggle.click();
+  await page.mouse.click(385, 500);
+  await expect(nav).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
   await nav.getByRole('link',{name:'Programs & Projects',exact:true}).click();await expect(page).toHaveURL(/\/services$/);await expect(nav).toBeHidden();
 });
 test('the home consultation remains keyboard usable on a phone',async({page})=>{
@@ -73,19 +82,28 @@ test('reduced motion keeps all content visible',async({page})=>{
   expect(await page.locator('.capability-card').first().evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
 });
 
-test('mobile image titles never overlap their action arrows',async({page})=>{
- for(const width of [320,390]) {
-  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
-  for(const route of ['/']) {
-   await page.goto(route);await page.evaluate(()=>document.fonts.ready);
-   const intersections=await page.locator('.media-card,.hospitality-feature').evaluateAll(cards=>cards.map(card=>{
-    const title=card.querySelector('.card-title,.hospitality-summary h3');const arrow=card.querySelector('.image-arrow,.capability-arrow');
-    const range=document.createRange();range.selectNodeContents(title);const button=arrow.getBoundingClientRect();
-    return {title:title.textContent,overlap:[...range.getClientRects()].some(text=>text.left<button.right&&text.right>button.left&&text.top<button.bottom&&text.bottom>button.top)};
-   }));
-   for(const item of intersections)expect(item.overlap,`${width}px ${item.title}`).toBe(false);
+test('mobile industry tile titles have room beside their action arrows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 430]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const solutions = page.locator('.home-solutions');
+    await expect(solutions.locator('a[href="/solutions/hospitality"]')).toHaveCount(0);
+    const tiles = solutions.locator('.industry-tile');
+    await expect(tiles).toHaveCount(4);
+    const intersections = await tiles.evaluateAll(cards => cards.map(card => {
+      const title = card.querySelector('h3');
+      const arrow = card.querySelector('.tile-arrow').getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      return {
+        title: title.textContent,
+        overlap: [...range.getClientRects()].some(text => text.left < arrow.right && text.right > arrow.left && text.top < arrow.bottom && text.bottom > arrow.top),
+      };
+    }));
+    for (const item of intersections) expect(item.overlap, `${width}px ${item.title}`).toBe(false);
   }
- }
 });
 test('capture representative desktop and mobile views',async({page})=>{
   await mkdir('test-results/design-system',{recursive:true});
@@ -94,7 +112,7 @@ test('capture representative desktop and mobile views',async({page})=>{
     await page.setViewportSize({width,height:900});
     for(const [name,route] of [['home','/'],['services','/services'],['service-detail','/services/consulting'],['solutions','/solutions'],['about','/about']]) {
       await page.goto(route);await page.evaluate(()=>document.fonts.ready);
-      for(const img of await page.locator('img').all()) {await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);}
+      for(const img of await page.locator('img:visible').all()) {await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);}
       await page.evaluate(()=>scrollTo(0,0));
       await page.screenshot({path:`test-results/design-system/${name}-${width}.png`,fullPage:true});
       if(name==='home')await page.screenshot({path:`test-results/design-system/home-${width}-viewport.png`});
@@ -116,4 +134,29 @@ test('text, action and input colours meet the contrast contracts',async({page})=
   });
   for(const check of checks)expect(check.ratio,check.text).toBeGreaterThanOrEqual(check.minimum);
  }
+});
+
+test('homepage sections link to training, programs and About and offer a keyboard-friendly FAQ', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto('/');
+  const destinations = [
+    ['Training for your team', 'Explore team training', '/solutions'],
+    ['Programs & projects', 'Explore our programs', '/services'],
+    ['About Evolvelabx', 'Get in touch', '/about'],
+  ];
+  for (const [section, action, path] of destinations) {
+    await page.getByRole('region', { name: section, exact: true }).getByRole('link', { name: action }).click();
+    await expect(page).toHaveURL(path);
+    await page.goBack();
+  }
+  const faq = page.getByRole('region', { name: 'Frequently asked questions' });
+  const first = faq.locator('details').first();
+  const second = faq.locator('details').nth(1);
+  await expect(first.locator('p')).toBeHidden();
+  await first.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(first.locator('p')).toBeVisible();
+  await second.locator('summary').click();
+  await expect(second.locator('p')).toBeVisible();
+  await expect(first.locator('p')).toBeHidden();
 });
