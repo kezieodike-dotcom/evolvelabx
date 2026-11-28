@@ -35,28 +35,29 @@ test('the semantic type scale is stable on phone and desktop',async({page})=>{
     expect(await page.evaluate(()=>[...document.fonts].some(face=>face.family.includes('Manrope')&&face.status==='loaded'))).toBe(true);
   }
 });
-test('mobile navigation traps focus, closes with Escape and restores focus',async({page})=>{
+test('the right-side mobile drawer traps focus, closes with Escape and restores focus',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/');
   const toggle=page.getByRole('button',{name:'Open menu',exact:true});await toggle.click();
   const nav=page.getByRole('navigation',{name:'Main navigation'});
-  await expect.poll(async()=>Math.round((await nav.boundingBox()).x)).toBe(0);
+  await expect.poll(async()=>{ const {x, width} = await nav.boundingBox(); return Math.round(x + width); }).toBe(390);
   const panel=await nav.boundingBox();
   expect(panel.y).toBe(0);
   expect(panel.height).toBe(844);
   expect(panel.width).toBeLessThan(390);
   await expect(nav.getByRole('link',{name:'Home',exact:true})).toHaveCount(0);
-  await expect(nav.getByRole('link',{name:'Programs & Projects',exact:true})).toBeFocused();
+  await expect(nav.getByRole('button',{name:'Apps',exact:true})).toBeFocused();
   await page.keyboard.press('Shift+Tab');await expect(page.getByRole('button',{name:'Close menu',exact:true})).toBeFocused();
   await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Open menu',exact:true})).toBeFocused();
   await expect(nav).toBeHidden();
   await page.getByRole('button',{name:'Open menu',exact:true}).click();
   await nav.getByRole('link',{name:'Evolvelabx home',exact:true}).click();await expect(nav).toBeHidden();
   await toggle.click();
-  await page.mouse.click(385, 500);
+  await page.mouse.click(5, 500);
   await expect(nav).toBeHidden();
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await nav.getByRole('link',{name:'Programs & Projects',exact:true}).click();await expect(page).toHaveURL(/\/services$/);await expect(nav).toBeHidden();
+  await nav.getByRole('button',{name:'Programs',exact:true}).click();
+  await nav.getByRole('link',{name:'All programs',exact:true}).click();await expect(page).toHaveURL(/\/services$/);await expect(nav).toBeHidden();
 });
 test('the home consultation remains keyboard usable on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:780});await page.goto('/');
@@ -159,4 +160,80 @@ test('homepage sections link to training, programs and About and offer a keyboar
   await second.locator('summary').click();
   await expect(second.locator('p')).toBeVisible();
   await expect(first.locator('p')).toBeHidden();
+});
+
+test('the separate home schedules refresh and match their dedicated pages', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 430, height: 932 });
+  const activity = (kind, slug, title, activity_date) => ({
+    kind, slug, title, activity_date, status: 'published', summary: 'A short overview.', body: 'Full activity details.',
+  });
+  const upcoming = activity('training', 'ai-training', 'AI training session', '2099-05-01');
+  const previous = activity('training', 'systems-training', 'Systems training session', '2020-05-01');
+  const program = activity('program', 'hotel-report-release', 'Hotel report release', '2099-05-02');
+  let entries = [previous, program];
+
+  await page.route('**/api/content', route => route.fulfill({ json: entries }));
+  await page.goto('/');
+  const training = page.getByRole('region', { name: 'Training for your team' });
+  const programs = page.getByRole('region', { name: 'Programs & projects' });
+  await expect(training.getByText('No upcoming dates announced.')).toBeVisible();
+  await expect(training.getByText(previous.title)).toBeVisible();
+  await expect(programs.getByText(program.title)).toBeVisible();
+  await expect(programs.getByText(previous.title)).toHaveCount(0);
+  await expect(training.getByText(program.title)).toHaveCount(0);
+
+  entries = [upcoming, program];
+  await page.clock.fastForward(30_000);
+  await expect(training.getByText(upcoming.title)).toBeVisible();
+  await expect(training.getByText(previous.title)).toHaveCount(0);
+
+  await training.getByRole('link', { name: 'Explore team training' }).click();
+  const schedule = page.getByRole('region', { name: 'Training schedule' });
+  await expect(schedule.getByText(upcoming.title)).toBeVisible();
+  await schedule.getByText('View details', { exact: true }).click();
+  await expect(schedule.getByText(upcoming.body)).toBeVisible();
+
+  await page.goBack();
+  await programs.getByRole('link', { name: 'Explore our programs' }).click();
+  await expect(page.getByRole('region', { name: 'Program updates' }).getByText(program.title)).toBeVisible();
+});
+
+test('mobile Apps and Programs dropdowns reach their sections and Blog opens articles', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto('/services');
+  const toggle = page.getByRole('button', { name: 'Open menu' });
+  const drawer = page.getByRole('navigation', { name: 'Main navigation' });
+  const apps = drawer.getByRole('button', { name: 'Apps', exact: true });
+  const programs = drawer.getByRole('button', { name: 'Programs', exact: true });
+
+  await toggle.click();
+  await expect(apps).toHaveAttribute('aria-expanded', 'false');
+  await expect(drawer.getByRole('link', { name: 'Hotels', exact: true })).toBeHidden();
+  await apps.click();
+  for (const label of ['Hotels', 'Schools', 'Organizations', 'Supermarkets', 'Banking', 'Crypto & investment', 'Inventory', 'Custom solutions']) {
+    await expect(drawer.getByRole('link', { name: label, exact: true })).toBeVisible();
+  }
+
+  await programs.click();
+  await expect(apps).toHaveAttribute('aria-expanded', 'false');
+  await drawer.getByRole('link', { name: 'Applied AI Lab', exact: true }).click();
+  await expect(page).toHaveURL('/services#applied-ai-lab');
+  await expect(page.locator('#applied-ai-lab')).toBeFocused();
+  await expect(drawer).toBeHidden();
+
+  await toggle.click();
+  await apps.click();
+  await drawer.getByRole('link', { name: 'Schools', exact: true }).click();
+  await expect(page).toHaveURL('/apps#school');
+  await expect(page.locator('#school')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'School management' })).toBeInViewport();
+
+  await toggle.click();
+  await drawer.getByRole('link', { name: 'Blog', exact: true }).click();
+  await expect(page).toHaveURL('/blog');
+  await expect(page.getByRole('heading', { name: 'Blog', exact: true })).toBeVisible();
+  const firstPost = page.getByRole('article').first();
+  await firstPost.getByText('Read article', { exact: true }).click();
+  await expect(firstPost.getByText(/Try to book a service/)).toBeVisible();
 });

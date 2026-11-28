@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { Pause, Play } from 'lucide-react';
 import edutu from '../assets/images/clients/edutu.webp';
 import cresciva from '../assets/images/clients/cresciva.svg';
 import top100 from '../assets/images/clients/top100-africa-future-leaders.webp';
@@ -13,16 +11,11 @@ const companies = [
 ];
 
 export function ClientLogos() {
-  const [paused, setPaused] = useState(false);
   return <section className="home-clients" aria-labelledby="home-clients-title">
     <div className="container home-clients-heading">
       <h2 id="home-clients-title">Companies we have worked for</h2>
-      <button type="button" className="icon-button client-marquee-toggle" aria-controls="client-marquee"
-        aria-label={paused ? 'Play logo animation' : 'Pause logo animation'} onClick={() => setPaused(!paused)}>
-        {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-      </button>
     </div>
-    <div id="client-marquee" className="client-marquee" data-paused={paused ? '' : undefined}>
+    <div className="client-marquee">
       <div className="client-marquee-track">
         {[false, true].map(duplicate => <ul className="home-client-logos" key={String(duplicate)} aria-hidden={duplicate || undefined}>
           {companies.map(({ name, image, width, height, href, wordmark }) => {

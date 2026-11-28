@@ -15,8 +15,10 @@ test('the home software feature opens the industry page and its prefilled consul
   const feature = page.getByRole('region', { name: 'Custom software for your industry' });
   expect(await feature.evaluate(el => el.nextElementSibling?.id)).toBe('capabilities');
   const cards = page.locator('#capabilities .capability-card');
-  await expect(cards).toHaveCount(5);
-  await expect(cards.locator('.capability-art svg')).toHaveCount(5);
+  await expect(cards).toHaveCount(4);
+  await expect(cards.locator('.capability-art svg')).toHaveCount(4);
+  await expect(cards.getByRole('heading', { name: 'Integrate AI into your workflow' })).toBeVisible();
+  await expect(page.locator('#capabilities a[href="/services/websites"]')).toHaveCount(0);
   await feature.getByRole('link', { name: 'Explore software solutions' }).click();
   await expect(page).toHaveURL('/software-solutions');
   await expect(navigation.getByRole('link', { name: 'Home', exact: true })).toBeVisible();

@@ -6,6 +6,7 @@ import profileThree from '../assets/images/portraits/profile-3.webp';
 import type { EnquiryOptions } from './Enquiry';
 import { SiteLink as Link } from './SiteLink';
 import { ClientLogos } from './ClientLogos';
+import type { ActivityFeed } from './ActivitySchedule';
 import { HomeExplore } from './HomeExplore';
 import { useReveal } from './useReveal';
 import { CapabilityIllustration, isCapabilitySlug, type CapabilitySlug } from './CapabilityIllustration';
@@ -21,22 +22,19 @@ const capabilityCopy: Record<CapabilitySlug, { title: string; summary: string }>
     summary: 'We build tools to track stock, take bookings, and send requests to the right person.',
   },
   automation: {
-    title: 'Spend less time on repeat work',
-    summary: 'We use AI and simple rules to sort requests, move data, and flag what needs a human check.',
+    title: 'Integrate AI into your workflow',
+    summary: 'We connect AI to the tools you use every day. It can sort requests, move data, and flag work for your team to check.',
   },
   training: {
     title: 'Teach your team to use new tools',
     summary: 'We show your team how to use AI, spreadsheets, and new software. They learn by doing real tasks.',
   },
-  websites: {
-    title: 'Build a website or online store',
-    summary: 'We build fast sites so people can find your business, book a service, or shop online.',
-  },
 };
 
 const industryIcons = { retail: ShoppingBag, corporate: BriefcaseBusiness, nonprofits: HeartHandshake, education: BookOpen };
 
-export function HomePage({ open, content }: { open: (options?: EnquiryOptions) => void; content: Content[] }) {
+export function HomePage({ open, activity }: { open: (options?: EnquiryOptions) => void; activity: ActivityFeed }) {
+  const { content } = activity;
   const services = content.filter((item): item is Content & { slug: CapabilitySlug } => item.kind === 'service' && isCapabilitySlug(item.slug));
   const industries = content.filter(item => item.kind === 'solution' && item.slug !== 'hospitality');
   const reveal = useReveal(content.map(item => `${item.kind}/${item.slug}`).join('|'));
@@ -66,9 +64,9 @@ export function HomePage({ open, content }: { open: (options?: EnquiryOptions) =
         <div className="section-title"><h2>What we do</h2></div>
       </div>
       <div className="home-service-grid">
-        {[...services].sort((a, b) => Number(a.slug === 'websites') - Number(b.slug === 'websites')).map(service => {
+        {services.map(service => {
           const { title, summary } = service.status === 'published' ? service : capabilityCopy[service.slug];
-          return <Link key={service.slug} to={`/services/${service.slug}`} className={`capability-card tone-${service.slug}${service.slug === 'websites' ? ' capability-wide' : ''}`} data-reveal>
+          return <Link key={service.slug} to={`/services/${service.slug}`} className={`capability-card tone-${service.slug}`} data-reveal>
             <CapabilityIllustration slug={service.slug} />
             <div>
               <h3>{title}</h3>
@@ -88,7 +86,7 @@ export function HomePage({ open, content }: { open: (options?: EnquiryOptions) =
       })}</div>
     </div></section>
 
-    <HomeExplore />
+    <HomeExplore activity={activity} />
 
     <section className="home-cta container"><div><span className="eyebrow">LET’S MOVE FORWARD</span><h2>What could work better in your business?</h2><p>Let’s find the right next step together.</p></div><button className="button white-button" onClick={() => open()}>Book a Consultation <ArrowUpRight size={18} /></button></section>
   </div>;

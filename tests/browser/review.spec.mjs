@@ -27,6 +27,7 @@ test('content refresh preserves the visitor’s keyboard position', async ({ pag
 test('server validation is associated with controls and recovers focus', async ({ page }) => {
   await page.route('**/api/leads', route => route.fulfill({ status: 400, json: { error: 'Please check the highlighted fields.', fields: { interest: 'Select a listed service.', message: 'Please add more detail.' } } }));
   await page.goto('/about');
+  await page.getByRole('button', { name: 'Request a Proposal' }).click();
   await page.getByLabel('Full name', { exact: true }).fill('Browser test');
   await page.getByLabel('Business email', { exact: true }).fill('test@example.org');
   await page.getByLabel('Company name', { exact: true }).fill('Test company');
@@ -48,10 +49,10 @@ test('clicking inside dialog padding does not discard the form', async ({ page }
 });
 
 test('archived offerings disappear from homepage, footer and enquiry options', async ({ page }) => {
-  await page.route('**/api/content', route => route.fulfill({ json: [{ kind: 'solution', slug: 'retail', status: 'archived' }, { kind: 'service', slug: 'websites', status: 'archived' }] }));
+  await page.route('**/api/content', route => route.fulfill({ json: [{ kind: 'solution', slug: 'retail', status: 'archived' }, { kind: 'service', slug: 'software', status: 'archived' }] }));
   await page.goto('/');
   await expect(page.locator('a[href="/solutions/retail"]')).toHaveCount(0);
-  await expect(page.locator('a[href="/services/websites"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/services/software"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Book a Consultation', exact: true }).first().click();
-  await expect(page.getByRole('dialog').locator('option[value="websites"]')).toHaveCount(0);
+  await expect(page.getByRole('dialog').locator('option[value="software"]')).toHaveCount(0);
 });

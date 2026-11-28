@@ -40,7 +40,7 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
       assert.equal(response.headers.get('x-robots-tag'), 'noindex');
       assert.match(await response.text(), /name="robots" content="noindex/);
     }
-    db.prepare('INSERT INTO content VALUES(?,?,?,?,?,?,?)').run('new-guide', 'solution', 'A "quoted" <guide>', 'An & honest guide.', 'Public body.', 'published', new Date().toISOString());
+    db.prepare('INSERT INTO content(slug,kind,title,summary,body,status,updated_at) VALUES(?,?,?,?,?,?,?)').run('new-guide', 'solution', 'A "quoted" <guide>', 'An & honest guide.', 'Public body.', 'published', new Date().toISOString());
     const guide = await (await fetch(base + '/solutions/new-guide')).text();
     assert.match(guide, /A &quot;quoted&quot; &lt;guide&gt;/);
     assert.match(guide, /An &amp; honest guide\./);
@@ -48,8 +48,8 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
     assert.equal((await fetch(base + '/solutions/new-guide/extra')).status, 404);
     db.prepare("UPDATE content SET status='archived' WHERE slug='new-guide'").run();
     assert.equal((await fetch(base + '/solutions/new-guide')).status, 404);
-    db.prepare('INSERT INTO content VALUES(?,?,?,?,?,?,?)').run('retired-guide', 'insight', 'An old insight', 'Old summary', 'Old body', 'published', new Date().toISOString());
-    db.prepare('INSERT INTO content VALUES(?,?,?,?,?,?,?)').run('old-project', 'work', 'Old project', 'Old summary', 'Old body', 'published', new Date().toISOString());
+    db.prepare('INSERT INTO content(slug,kind,title,summary,body,status,updated_at) VALUES(?,?,?,?,?,?,?)').run('retired-guide', 'insight', 'An old insight', 'Old summary', 'Old body', 'published', new Date().toISOString());
+    db.prepare('INSERT INTO content(slug,kind,title,summary,body,status,updated_at) VALUES(?,?,?,?,?,?,?)').run('old-project', 'work', 'Old project', 'Old summary', 'Old body', 'published', new Date().toISOString());
     for (const route of ['/insights', '/insights/retired-guide', '/insights.html', '/work', '/work/connected-hospitality', '/work/old-project', '/work.html']) {
       const response = await fetch(base + route);
       assert.equal(response.status, 404);
@@ -60,7 +60,7 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
     const contact = await fetch(base + '/contact?utm_campaign=example', { redirect: 'manual' });
     assert.equal(contact.status, 308);
     assert.equal(contact.headers.get('location'), '/about?utm_campaign=example');
-    db.prepare('INSERT INTO content VALUES(?,?,?,?,?,?,?)').run('consulting', 'service', 'Archived consulting', 'Removed.', 'Not public.', 'archived', new Date().toISOString());
+    db.prepare('INSERT INTO content(slug,kind,title,summary,body,status,updated_at) VALUES(?,?,?,?,?,?,?)').run('consulting', 'service', 'Archived consulting', 'Removed.', 'Not public.', 'archived', new Date().toISOString());
     const legacy = await fetch(base + '/services/consulting.html?utm_campaign=test', { redirect: 'manual' });
     assert.equal(legacy.status, 308);
     assert.equal(legacy.headers.get('location'), '/services/consulting?utm_campaign=test');

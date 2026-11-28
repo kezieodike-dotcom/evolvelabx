@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('client logos form an edge-to-edge loop that can be paused and read with reduced motion', async ({ page }) => {
+test('client logos form an edge-to-edge loop with keyboard access and reduced-motion support', async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 932 });
   await page.addInitScript(() => localStorage.setItem('evx-analytics', 'declined'));
   await page.goto('/');
@@ -20,12 +20,13 @@ test('client logos form an edge-to-edge loop that can be paused and read with re
   expect(first.width).toBeGreaterThanOrEqual(430);
   expect(new Set(first.tops).size).toBe(1);
 
-  const pause = section.getByRole('button', { name: 'Pause logo animation' });
-  await pause.click();
+  await expect(section.getByRole('button')).toHaveCount(0);
+  await viewport.hover();
   await expect(track).toHaveCSS('animation-play-state', 'paused');
-  await section.getByRole('button', { name: 'Play logo animation' }).click();
+  await page.mouse.move(0, 0);
   await expect(track).toHaveCSS('animation-play-state', 'running');
 
+  await page.getByRole('link', { name: 'Explore our capabilities' }).focus();
   await page.keyboard.press('Tab');
   const edutu = section.getByRole('link', { name: 'Edutu' });
   await expect(edutu).toBeFocused();
@@ -33,7 +34,6 @@ test('client logos form an edge-to-edge loop that can be paused and read with re
   await expect(track).toHaveCSS('animation-name', 'none');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(pause).toBeHidden();
   await expect(track).toHaveCSS('animation-name', 'none');
   await expect(viewport).toHaveCSS('overflow-x', 'auto');
 });

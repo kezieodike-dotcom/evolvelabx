@@ -1,4 +1,5 @@
 import { ArrowUpRight, MonitorCog, Sparkles, Waypoints } from 'lucide-react';
+import { ActivitySchedule, type ActivityFeed } from './ActivitySchedule';
 import workshop from '../assets/images/programs/training.webp';
 import type { EnquiryOptions } from './Enquiry';
 
@@ -23,7 +24,7 @@ const tracks = [
   },
 ];
 
-export function TrainingPage({ open }: { open: (options?: EnquiryOptions) => void }) {
+export function TrainingPage({ open, activity }: { open: (options?: EnquiryOptions) => void; activity: ActivityFeed }) {
   return <>
     <section className="page-hero training-hero">
       <div className="container training-hero-inner">
@@ -36,6 +37,10 @@ export function TrainingPage({ open }: { open: (options?: EnquiryOptions) => voi
         </div>
         <img src={workshop} width={1200} height={675} alt="A facilitator leading a team workshop beside a whiteboard" fetchPriority="high" />
       </div>
+    </section>
+    <section className="section container activity-page" aria-labelledby="training-schedule-title">
+      <h2 id="training-schedule-title">Training schedule</h2>
+      <ActivitySchedule feed={activity} kind="training" />
     </section>
     <section className="section container training-topics" aria-labelledby="training-topics-title">
       <div className="section-title">

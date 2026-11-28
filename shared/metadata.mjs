@@ -1,16 +1,18 @@
 export const DEFAULT_SITE_ORIGIN = 'https://evolvelabx.vercel.app';
 export const catalog = {
   '/': 'Technology consulting, software & AI automation', '/services':'Programs & projects', '/solutions':'Training for organizations', '/about':'About & contact Evolvelabx', '/privacy':'Privacy notice', '/terms':'Terms of use', '/cookies':'Cookies & analytics', '/accessibility':'Accessibility', '/admin':'Staff workspace',
-  '/software-solutions':'Custom software for your industry',
+  '/software-solutions':'Custom software for your industry', '/apps':'White-label apps', '/blog':'Blog',
   '/services/consulting':'Technology consulting', '/services/software':'Software engineering', '/services/automation':'AI & workflow automation', '/services/websites':'Websites & e-commerce', '/services/training':'Training & managed support',
   '/solutions/hospitality':'Hospitality technology', '/solutions/retail':'Retail & commerce', '/solutions/corporate':'Corporate operations', '/solutions/nonprofits':'Nonprofits & institutions', '/solutions/education':'Education',
 };
 const descriptions = {
+  '/apps':'Explore white-label software for hotels, schools, organizations, supermarkets, banking, investment and inventory.',
+  '/blog':'Practical guides on improving websites, using AI in your workflow and training your team.',
   '/software-solutions':'Custom software and systems integration for hotels, supermarkets, banks and organizations. Connect reservations, inventory, approvals and daily operations.',
   '/':'Technology consulting, custom software, AI automation and practical team training. Connect your systems and improve the way your business works with Evolvelabx.',
   '/services':'Explore Evolvelabx’s sample lineup of recurring startup cohorts, hands-on AI workshops, startup showcases and industry research projects.',
   '/solutions':'Evolvelabx delivers practical technology training for organizations. Plan team workshops on AI, digital productivity or onboarding for new business systems.',
-  '/about':'Get in touch with Evolvelabx about a software project, team training or a partnership. Share a brief or request a consultation.',
+  '/about':'Meet the owners of Evolvelabx, learn about our development team, and get in touch to hire a developer, request a proposal or discuss a partnership.',
   '/services/consulting':'Review your systems, understand process bottlenecks and plan your next technology investment with a practical roadmap for your business.',
   '/services/software':'Build custom web applications, internal tools and integrations around the way your business works, with testing, documentation and handover.',
   '/services/automation':'Connect your tools and reduce repetitive work with practical AI and workflow automation, human approval steps, monitoring and team training.',
@@ -38,7 +40,8 @@ export function contactRedirect(url) {
 export const isRetiredPublicPath = path => /^\/(?:insights|work)(?:\.html)?(?:\/|\?|$)/.test(path);
 export function heroImagePath(path) {
   const normalized = normalizePath(path);
-  const source = heroRoutes.includes(normalized) ? normalized : heroRoutes.includes(`/${normalized.split('/')[1]}`) ? `/${normalized.split('/')[1]}` : '/';
+  const reusedImage = { '/apps': '/software-solutions', '/blog': '/' }[normalized];
+  const source = reusedImage ?? (heroRoutes.includes(normalized) ? normalized : heroRoutes.includes(`/${normalized.split('/')[1]}`) ? `/${normalized.split('/')[1]}` : '/');
   return `/social/${source === '/' ? 'home' : source.slice(1).replaceAll('/', '-')}-hero.jpg`;
 }
 /**

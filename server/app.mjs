@@ -16,6 +16,9 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
     CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, actor TEXT, action TEXT, entity TEXT, created_at TEXT);
     CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, name TEXT, path TEXT, campaign TEXT, created_at TEXT);
     CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY, lead_id TEXT, attempts INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, next_attempt INTEGER DEFAULT 0);`);
+  if (!db.prepare('PRAGMA table_info(content)').all().some(column => column.name === 'activity_date')) {
+    db.exec('ALTER TABLE content ADD COLUMN activity_date TEXT');
+  }
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -56,9 +59,13 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
     const b = req.body || {};
     const data = Object.fromEntries(['name','email','company','country','interest','message','budget','date','time','timezone','intent','source','campaign'].map(key => [key, text(b[key], key === 'message' ? 5000 : 200)]));
     const errors = {};
-    for (const key of ['name','email','company','country','interest','message']) if (data[key].length < 2) errors[key] = 'Please complete this field.';
+    const quickMessage = data.interest === 'other' && ['contact', 'question'].includes(data.intent);
+    const requiredFields = ['name', 'email', 'interest', 'message'];
+    if (!quickMessage) requiredFields.push('company', 'country');
+    for (const key of requiredFields) if (data[key].length < 2) errors[key] = 'Please complete this field.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Enter a valid business email.';
-    if (data.message.length < 20) errors.message = 'Please describe your project in at least 20 characters.';
+    const messageMinimum = quickMessage ? 8 : 20;
+    if (data.message.length < messageMinimum) errors.message = `Please enter at least ${messageMinimum} characters.`;
     if (!['consulting','software','automation','websites','training','hospitality','partnership','other'].includes(data.interest)) errors.interest = 'Select a listed service.';
     if (b.consent !== true) errors.consent = 'Please acknowledge the privacy notice.';
     if (b.website) errors.website = 'Submission could not be accepted.';
@@ -83,18 +90,31 @@ export function createApp({ database = process.env.DATABASE_PATH || 'data/evolve
     } catch (error) { db.exec('ROLLBACK'); throw error; }
     res.status(201).json({ id, bookingStatus: payload.bookingStatus });
   });
-  app.get('/api/content', (_, res) => res.json([...db.prepare("SELECT * FROM content WHERE status='published' AND kind IN ('service','solution')").all(), ...db.prepare("SELECT slug,kind,status FROM content WHERE status='archived' AND kind IN ('service','solution')").all()]));
+  app.get('/api/content', (_, res) => res.json([...db.prepare("SELECT * FROM content WHERE status='published' AND kind IN ('service','solution','training','program')").all(), ...db.prepare("SELECT slug,kind,status FROM content WHERE status='archived' AND kind IN ('service','solution')").all()]));
   app.get('/api/admin/content', (_, res) => res.json(db.prepare('SELECT * FROM content ORDER BY updated_at DESC').all()));
   app.get('/api/admin/revisions/:slug', (req, res) => res.json(db.prepare('SELECT * FROM revisions WHERE slug=? ORDER BY id DESC').all(req.params.slug)));
   app.post('/api/admin/content', (req, res) => {
     const b = req.body || {};
-    if (!/^[a-z0-9-]{1,100}$/.test(b.slug) || !['service','solution','insight','work'].includes(b.kind) || !text(b.title) || !text(b.body,20000) || !['draft','published','archived'].includes(b.status)) return res.status(400).json({ error: 'Provide a valid slug, kind, title, body and status.' });
+    if (!/^[a-z0-9-]{1,100}$/.test(b.slug) || !['service','solution','insight','work','training','program'].includes(b.kind) || !text(b.title) || !text(b.body,20000) || !['draft','published','archived'].includes(b.status)) return res.status(400).json({ error: 'Provide a valid slug, kind, title, body and status.' });
     const previous = db.prepare('SELECT * FROM content WHERE slug=?').get(b.slug);
     if (req.role === 'editor' && (b.status !== 'draft' || previous?.status === 'published')) return res.status(403).json({ error: 'Only administrators can publish, archive or replace published content.' });
-    const item = { slug: b.slug, kind: b.kind, title: text(b.title), summary: text(b.summary,500), body: text(b.body,20000), status: b.status, updated_at: new Date().toISOString() };
+    const isActivity = b.kind === 'training' || b.kind === 'program';
+    const wasActivity = previous?.kind === 'training' || previous?.kind === 'program';
+    if ((previous && previous.kind !== b.kind && (isActivity || wasActivity)) ||
+        (isActivity && (catalog[`/services/${b.slug}`] || catalog[`/solutions/${b.slug}`]))) {
+      return res.status(409).json({ error: 'This slug belongs to other content. Choose a unique slug.' });
+    }
+    const activityDate = isActivity ? text(b.activity_date, 30) : '';
+    if (isActivity && (activityDate || b.status === 'published')) {
+      const parsed = new Date(activityDate);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(activityDate) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== activityDate) {
+        return res.status(400).json({ error: 'Provide a valid activity date before publishing.' });
+      }
+    }
+    const item = { slug: b.slug, kind: b.kind, title: text(b.title), summary: text(b.summary,500), body: text(b.body,20000), status: b.status, updated_at: new Date().toISOString(), activity_date: activityDate || null };
     db.exec('BEGIN');
     try {
-      db.prepare('INSERT OR REPLACE INTO content VALUES(?,?,?,?,?,?,?)').run(...Object.values(item));
+      db.prepare('INSERT OR REPLACE INTO content(slug,kind,title,summary,body,status,updated_at,activity_date) VALUES(?,?,?,?,?,?,?,?)').run(...Object.values(item));
       db.prepare('INSERT INTO revisions(slug,actor,payload,created_at) VALUES(?,?,?,?)').run(item.slug, req.role, JSON.stringify(item), item.updated_at);
       audit(req.role, `content.${item.status}`, item.slug);
       db.exec('COMMIT');

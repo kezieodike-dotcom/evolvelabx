@@ -1,32 +1,13 @@
 import { ArrowUpRight, Plus } from 'lucide-react';
-import workshop from '../assets/images/programs/training.webp';
-import founders from '../assets/images/programs/startup.webp';
 import { images } from '../media';
+import { ActivitySchedule, type ActivityFeed } from './ActivitySchedule';
 import { EditorialImage } from './EditorialImage';
 import { SiteLink as Link } from './SiteLink';
 
 const features = [
-  {
-    id: 'training',
-    title: 'Training for your team',
-    text: 'Learn to use AI, spreadsheets and new software through hands-on workshops. We use tasks your team does at work.',
-    image: workshop,
-    width: 1200,
-    height: 675,
-    link: '/solutions',
-    action: 'Explore team training',
-  },
-  {
-    id: 'programs',
-    title: 'Programs & projects',
-    text: 'Explore sample programs for founders, hands-on AI sessions and research on how businesses use technology.',
-    image: founders,
-    width: 960,
-    height: 540,
-    link: '/services',
-    action: 'Explore our programs',
-  },
-];
+  { kind: 'training', title: 'Training for your team', link: '/solutions', action: 'Explore team training' },
+  { kind: 'program', title: 'Programs & projects', link: '/services', action: 'Explore our programs' },
+] as const;
 
 const questions = [
   {
@@ -47,20 +28,20 @@ const questions = [
   },
 ];
 
-export function HomeExplore() {
+export function HomeExplore({ activity }: { activity: ActivityFeed }) {
   return <>
-    <div className="section container home-offerings">
-      {features.map(({ id, title, text, image, width, height, link, action }) =>
-        <section className="home-offering" id={`home-${id}`} aria-labelledby={`home-${id}-title`} key={id}>
-          <img src={image} alt="" width={width} height={height} loading="lazy" decoding="async" />
-          <div className="home-offering-copy">
-            <h2 id={`home-${id}-title`}>{title}</h2>
-            <p>{text}</p>
-            <Link to={link} className="button primary">{action} <ArrowUpRight aria-hidden="true" /></Link>
+    {features.map(({ kind, title, link, action }) => {
+      const id = kind === 'program' ? 'home-programs' : 'home-training';
+      return <section className="section home-activity" id={id} aria-labelledby={`${id}-title`} key={kind}>
+        <div className="container">
+          <div className="section-top">
+            <h2 id={`${id}-title`}>{title}</h2>
+            <Link to={link} className="text-link">{action} <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
-        </section>
-      )}
-    </div>
+          <ActivitySchedule feed={activity} kind={kind} preview />
+        </div>
+      </section>;
+    })}
 
     <section className="container home-about" id="home-about" aria-labelledby="home-about-title">
       <div className="home-about-copy">
@@ -73,7 +54,7 @@ export function HomeExplore() {
 
     <section className="section container home-faq" id="faq" aria-labelledby="home-faq-title">
       <h2 id="home-faq-title">Frequently asked questions</h2>
-      <div className="home-faq-items">
+      <div className="faq-items">
         {questions.map(({ question, answer }) => <details name="home-faq" key={question}>
           <summary><span>{question}</span><Plus size={20} aria-hidden="true" /></summary>
           <p>{answer}</p>

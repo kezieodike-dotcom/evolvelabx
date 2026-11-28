@@ -28,14 +28,6 @@ const illustrations = {
     <path d="M120 33v52m-38-42c9-1 17 0 26 4m-26 9c9-1 17 0 26 4m24-13c9-4 17-5 26-4m-26 17c9-4 17-5 26-4" />
     <path d="M62 37v48c20-4 38 0 58 11 20-11 38-15 58-11V37M46 26v14m-7-7h14m143 29v14m-7-7h14" opacity=".5" />
   </>,
-  websites: <>
-    <rect x="48" y="24" width="126" height="65" rx="8" fill="white" fillOpacity=".65" />
-    <path d="M48 40h126M57 32h1m6 0h1m6 0h1" />
-    <rect x="61" y="50" width="49" height="25" rx="3" fill="currentColor" fillOpacity=".15" />
-    <path d="M120 54h39m-39 8h25m-25 8h30" opacity=".6" />
-    <rect x="154" y="50" width="35" height="48" rx="6" fill="white" />
-    <path d="M155 59h33m-25 13h17m-17 6h12m-17 10h24" />
-  </>,
 };
 
 export type CapabilitySlug = keyof typeof illustrations;
