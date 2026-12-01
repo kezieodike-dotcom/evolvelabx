@@ -42,7 +42,7 @@
 
 @media (max-width:599px) {
   .service-carousel { --service-card-padding:var(--space-4); }
-  .service-card-media { aspect-ratio:16/9; }
+  .service-card-media { min-height:0; aspect-ratio:16/9; }
   .service-card-media .capability-icon { width:2.125rem; height:2.125rem; bottom:var(--space-2); left:var(--space-2); }
   .service-card-media .capability-icon svg { width:1.125rem; height:1.125rem; }
 }
