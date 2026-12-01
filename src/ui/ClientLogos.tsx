@@ -10,7 +10,9 @@ const companies = [
   { name: 'XUM AI', image: xum, width: 120, height: 120, href: 'https://www.xumai.app/' },
 ];
 
-export function ClientLogos() {
+export function ClientLogos({ selected }: { selected?: string[] } = {}) {
+  const visible = companies.filter(company => !selected || selected.includes(company.name));
+  if (!visible.length) return null;
   return <section className="home-clients" aria-labelledby="home-clients-title">
     <div className="container home-clients-heading">
       <h2 id="home-clients-title">Companies we have worked for</h2>
@@ -18,7 +20,7 @@ export function ClientLogos() {
     <div className="client-marquee">
       <div className="client-marquee-track">
         {[false, true].map(duplicate => <ul className="home-client-logos" key={String(duplicate)} aria-hidden={duplicate || undefined}>
-          {companies.map(({ name, image, width, height, href, wordmark }) => {
+          {visible.map(({ name, image, width, height, href, wordmark }) => {
             const logo = <>
               <img className={wordmark ? 'client-wordmark' : undefined} src={image} width={width} height={height}
                 alt={wordmark ? name : ''} loading="lazy" />

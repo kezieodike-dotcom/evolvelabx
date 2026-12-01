@@ -16,17 +16,25 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
       const response = await fetch(base + route);
       assert.equal(response.status, 200);
       const html = await response.text();
-      assert.match(html, /property="og:image" content="https:\/\/evolvelabx\.example\/social\/[^" ]+\.jpg"/);
+      const isArticle = route.startsWith('/blog/');
+      const expectedImageDirectory = isArticle ? '/media/blog/' : '/social/';
+      assert.match(html, /property="og:image" content="https:\/\/evolvelabx\.example\/[^" ]+\.jpg"/);
       assert.match(html, /property="og:image:width" content="1200"/);
       assert.match(html, /property="og:image:height" content="630"/);
       assert.match(html, /property="og:image:alt"/);
       const imageUrl = html.match(/property="og:image" content="([^"]+)"/)[1];
+      assert.ok(new URL(imageUrl).pathname.startsWith(expectedImageDirectory), route);
+      if (isArticle) {
+        assert.match(html, /property="og:type" content="article"/);
+        assert.match(html, /"@type":"BlogPosting"/);
+        assert.match(html, /<article><h1>/);
+      }
       const imageResponse = await fetch(base + new URL(imageUrl).pathname);
       assert.equal(imageResponse.status, 200, `${route} sharing image is served`);
       assert.match(imageResponse.headers.get('content-type'), /image\/jpeg/);
       const image = await sharp(Buffer.from(await imageResponse.arrayBuffer())).metadata();
       assert.equal(image.width, 1200); assert.equal(image.height, 630);
-      assert.match(html, /name="twitter:image" content="https:\/\/evolvelabx\.example\/social\//);
+      assert.ok(html.includes(`name="twitter:image" content="${imageUrl}"`));
       assert.match(html, /name="twitter:title"/);
       assert.match(html, /name="twitter:description"/);
       assert.match(html, /property="og:url" content="https:\/\/evolvelabx\.example/);

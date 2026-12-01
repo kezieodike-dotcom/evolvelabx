@@ -4,12 +4,13 @@ import { createServer } from 'vite';
 import { renderToString } from 'react-dom/server';
 import { createElement } from 'react';
 import { catalog } from '../server/catalog.mjs';
+import { isPortalPath } from '../shared/metadata.mjs';
 test('public routes render their page, meaningful heading, navigation and no invented proof',async()=>{
   const vite=await createServer({cacheDir:'node_modules/.vite-tests',server:{middlewareMode:true,hmr:false},appType:'custom'});
   const original=globalThis.location;
   try {
     const {default:App}=await vite.ssrLoadModule('/src/App.tsx');
-    for(const path of Object.keys(catalog).filter(p=>p!='/admin')) {
+    for(const path of Object.keys(catalog).filter(p=>p!='/admin'&&!isPortalPath(p))) {
       globalThis.location=new URL(`http://localhost:3002${path}`);
       const html=renderToString(createElement(App));
       assert.match(html,/<h1[ >]/,path);

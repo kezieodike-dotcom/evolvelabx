@@ -37,49 +37,6 @@
   text-wrap: pretty;
 }
 
-.software-industries-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.software-sector {
-  min-width: 0;
-  padding: var(--card-padding);
-  border: 1px solid var(--sector-border);
-  border-radius: var(--radius-card);
-  background: var(--sector-surface);
-}
-
-.software-sector-hospitality {
-  --sector-surface: #ffeddf;
-  --sector-border: #efd1ba;
-  --sector-accent: #8b4321;
-}
-
-.software-sector-retail {
-  --sector-surface: #dcf0e3;
-  --sector-border: #b4d9c2;
-  --sector-accent: #185f3e;
-}
-
-.software-sector-finance {
-  --sector-surface: #e7eeff;
-  --sector-border: #ccd9f6;
-  --sector-accent: #28539c;
-}
-
-.software-sector-business {
-  --sector-surface: #f1e8ff;
-  --sector-border: #dfcff2;
-  --sector-accent: #654090;
-}
-
-.software-sector > svg {
-  display: block;
-  margin-bottom: var(--space-3);
-  color: var(--sector-accent);
-}
-
 .software-hero.page-hero {
   position: relative;
   display: grid;
@@ -151,46 +108,6 @@
   background: #efffce;
 }
 
-.software-video-control {
-  position: absolute;
-  right: var(--page-gutter);
-  bottom: var(--space-4);
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #ffffffa0;
-  border-radius: 50%;
-  background: #09261de8;
-  color: #fff;
-  --color-focus-ring: #c9ff99;
-}
-
-.software-video-control:hover {
-  background: #1d4a3d;
-}
-
-.software-industries-grid {
-  margin-top: var(--section-header-gap);
-  gap: var(--card-gap);
-}
-
-.software-industries article > p {
-  margin-top: var(--space-2);
-  max-width: 54ch;
-}
-
-.software-industries article ul {
-  display: grid;
-  gap: var(--space-2);
-  margin: var(--space-5) 0 0;
-  padding-inline-start: 1.15em;
-}
-
-.software-industries article li::marker {
-  color: var(--sector-accent);
-}
-
 @media (max-width: 599px) {
   .software-hero-media::after {
     background: linear-gradient(90deg, #071f18ef, #071f18be);
@@ -210,8 +127,13 @@
   }
 }
 
-@media (min-width: 600px) {
-  .software-industries-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.software-hero-copy > .software-onboarding-cta {
+  margin-inline-start: .5rem;
+  color: #fff;
+  border: 1px solid #ffffff80;
+  background: #0d241dcc;
+}
+.software-hero-copy > .software-onboarding-cta:hover { color: #0d241d; background: #e6f6eb; }
+@media (max-width: 600px) {
+  .software-hero-copy > .software-onboarding-cta { margin: .5rem 0 0; }
 }

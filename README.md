@@ -14,7 +14,7 @@ Open http://127.0.0.1:3002. The frontend uses a fixed port and reports an error 
 
 If the page is blank, run `node scripts/check-dev.mjs`. This checks the actual browser module graph, styles and API, including React dependency URLs; an HTML-only health check cannot detect a broken JavaScript dependency cache.
 
-Local setup creates an ignored `.env` with random admin/editor tokens and will never replace an existing `.env`. Open that file locally to copy a token for `/admin`. A downloadable HTML capabilities overview is available in the footer; it is also printable from a browser.
+Local setup creates an ignored `.env` with random admin/editor tokens and will never replace an existing `.env`. Open that file locally to copy a token for `/admin`. To run an independent admin preview on port 3003 while the regular dev server and API are running, use `npm exec -- vite --port 3003 --strictPort` and open `http://127.0.0.1:3003/admin`. A downloadable HTML capabilities overview is available in the public site's footer and is also printable from a browser.
 
 ## Implemented
 
@@ -25,16 +25,38 @@ Local setup creates an ignored `.env` with random admin/editor tokens and will n
 - Programs & Projects presents an illustrative recurring lineup. Training explains organization workshops and team learning tracks. Software Solutions covers four industries with a video preview and example workflows. The homepage links to service and industry details. About includes the enquiry form and receives redirects from the former Contact URL.
 - Accessible native consultation dialog and contact form. Required fields, consent, honeypot, request references, server validation, time zones, meeting requests, failure states and duplicate prevention. No simulated success or confirmed appointments.
 - Private persistent leads with default team assignment, administrator status/owner updates and audit records. No lead data is returned through public content APIs.
-- Staff workspace at `/admin`: drafts, plain-text editing, previews, publication, archiving and revision history. Administrators publish/archive and manage leads; editors create drafts. Staff access tokens remain in memory and are cleared on sign-out/reload.
+- Staff workspace at `/admin` with a public page directory and editing controls for services, industry solutions, program updates, training, blog articles, project descriptions and app listings. Administrators publish, archive, manage enquiries and see opt-in analytics and in-app enquiry and publishing notifications. Editors create drafts. Hosted staff sign in through Cloudflare Access. Local development tokens remain in memory until sign-out or reload.
 - Opt-in aggregate analytics and campaign attribution. No form bodies in analytics. Preference controls are available in the footer.
 - Production response security headers, server-rendered route metadata, canonical URLs, Organization structured data, sitemap, robots and HTTP 404 status. Set `APP_URL` for canonical URLs and sitemap generation.
 - Contextual editorial images on service and industry details. The homepage capability cards use custom SVG illustrations. Three new generated scenes cover software design, retail/e-commerce and collaboration; imagery is labelled illustrative. WebP sources use correct intrinsic dimensions, 640px responsive variants (about 30–47 KB), lazy loading and asynchronous decoding. Asset placement and generation prompts are documented in `docs/image-placement.md`.
 
-Existing demo components remain in the source tree for reference but are not imported into the new application. Their invented proof, addresses and simulated portal are not part of the running site.
+## Client portal
+
+Open http://127.0.0.1:3002/portal after starting the development server. The preview workspace uses synthetic clients and projects. For a clean end-to-end test, open `/admin`, choose **Clients**, create a test organisation and generate a client invitation. Accept the invitation in another browser profile, then use the staff workspace to add a project, publish milestones and manage the client’s tickets.
+
+Client sessions, projects, decisions, tickets and private screenshot attachments use the Express application’s SQLite database. The staff queue is the ticket system of record for this build. The client and staff HTTPS hostnames must route shared API paths to the same persistent Express deployment and database. Set `APP_URL` to the public HTTPS origin so invitation and referral links use the right hostname. The static preview supports marketing pages and relies on Express for private client workflows.
+
+The staff Email screen stores outgoing drafts in SQLite. Staff can compose from an enquiry and track messages queued for delivery, accepted by the adapter or failed. Without an adapter, staff can open the draft in their email app.
+
+For transactional email, configure `PORTAL_NOTIFICATION_WEBHOOK_URL` and its optional bearer token. The HTTPS adapter receives a JSON payload with `to`, `subject` and `text`, plus an `Idempotency-Key` header. Automated invitation email also uses the `PORTAL_NOTIFICATION_INVITE_KEY` described in `.env.example`. Staff can copy an invitation link directly from the workspace. The adapter must deduplicate retries using the idempotency key. Provider acceptance records the first reply on a linked enquiry. Keep adapter credentials server-side. The worker retries temporary failures and shows permanent handoff failures to staff.
+
+Use approved client contacts, coverage hours and holidays, service scope and named escalation owners before onboarding a paid pilot. The live provider connection, staff rota, restore drill and witnessed pilot checks are operational launch work.
+
+Staff administrators assign delivery, support, service and finance access under **Clients → People → Staff access** using staff identities on the existing Access roster. Finance clears or rejects pilot payments under **Service plan**. Managed support opens once the payment is cleared and the service term starts.
+
+### Software project onboarding
+
+Open `/portal/start` to submit a brief, or start one from **Projects** as a workspace administrator. For local testing, enter any unused `.test` email address and open the local email preview. Staff review requests under **Enquiries → Software requests**, record versioned proposals and start approved work once the signed agreement and client authority are confirmed. Use **Clients → Projects** to publish progress and handover.
+
+For the hosted pilot, set `PORTAL_SOFTWARE_REQUESTS=1` and configure the HTTPS portal notification adapter, `APP_URL` and `PORTAL_NOTIFICATION_INVITE_KEY` for private verification and reset links. Set `PORTAL_SOFTWARE_PUBLIC_ENTRY=1` when the pilot is ready for links from public software pages. Staff can retry failed request emails in the software queue. An expired or failed verification link requires a fresh request.
 
 ## Staff and integrations
 
-Set independent `ADMIN_TOKEN` and `EDITOR_TOKEN` secrets in `.env`, then enter the corresponding token at `/admin`. Do not put these values in any `VITE_` variable. No default password is shipped. The local token interface is **not** a complete production identity system: deploy behind an MFA identity gateway and establish named staff identity and token rotation before launch.
+For hosted admin access, publish a dedicated HTTPS hostname such as `admin.example.com` to the persistent Express origin, for example through a Cloudflare Tunnel. Create a single Cloudflare Zero Trust self-hosted Access application protecting that hostname so the workspace and its same-origin API receive the same application audience. Select Cloudflare as the identity provider for staff who already have Cloudflare accounts, or select your organization's password-capable identity provider. Restrict the Access policy to named staff.
+
+Set `NODE_ENV=production` and the `CLOUDFLARE_ACCESS_*` variables from `.env.example` on the Express server. Use the HTTPS `/admin` URL, your team domain, the application's AUD tag, and comma-separated administrator and editor email lists. Keep `APP_URL` set to the public site. Express verifies Cloudflare's signed application token and resolves its verified email to a staff role. Cloudflare handles credentials and sign-out.
+
+For loopback development only, leave the Cloudflare variables unset and use independent `ADMIN_TOKEN` and `EDITOR_TOKEN` values. Keep these values out of all `VITE_` variables.
 
 Optional `CRM_WEBHOOK_URL` must be HTTPS. Every lead is first committed locally, then queued for delivery. The adapter receives the lead ID as `Idempotency-Key`, the submitted brief and assigned owner. Failed deliveries retry with exponential delay (up to one hour); the receiver must deduplicate on lead ID. `CRM_WEBHOOK_TOKEN` is optional bearer authentication. No provider is configured or contacted by default. Store provider secrets on the server only.
 
@@ -95,4 +117,10 @@ Confirm brand/legal entity, domain, official email/social channels, available of
 
 Choose and configure CRM, calendar and email delivery; set an HTTPS `APP_URL`; add MFA and individual staff identity; confirm durable hosting, encrypted backup storage, monitoring and rollback. Current rate limiting is process-local and keyed to the direct socket, so proxy trust and distributed rate limiting need configuration for scaled hosting. SQLite suits a single server; migration to PostgreSQL and a hosted CMS remains available if operational scale requires it.
 
-Public publishing and provider provisioning have not been performed. The future client portal, invoicing, support tickets and multilingual platform remain outside the MVP, as specified in the PRD.
+Public publishing and provider provisioning are pending. Invoicing and a multilingual platform remain future releases.
+
+### Blog publishing and Google Search Console
+
+The Blog workspace saves article drafts, working copies of live posts, and revision history in SQLite. Uploaded images are resized and stored with the site database. Direct image URLs become public when a published article references them. Back up the database to retain articles and uploads together.
+
+For live search metrics, enable the Search Console API in the Google Cloud project and add the service-account email to the verified property. Set `SEARCH_CONSOLE_PROPERTY`, `SEARCH_CONSOLE_CLIENT_EMAIL` and `SEARCH_CONSOLE_PRIVATE_KEY` on the Node server and set `APP_URL` to the canonical public origin. The SEO tab reads Google web search query data for the article’s canonical URL with the read-only scope. Keep the private key server-side.

@@ -1,13 +1,29 @@
+import { blogPath, blogPosts, blogPresentation } from './blog.mjs';
+import { projects } from './projects.mjs';
+import { resourceLibraryIntro, resourcePath, resourcesPath, starterResources } from './resources.mjs';
+
 export const DEFAULT_SITE_ORIGIN = 'https://evolvelabx.vercel.app';
 export const catalog = {
+  ...Object.fromEntries(blogPosts.map(post => [blogPath(post.slug), post.title])),
+  ...Object.fromEntries(starterResources.map(resource => [resourcePath(resource.slug), resource.title])),
+  ...Object.fromEntries(projects.map(project => [project.path, project.title])),
   '/': 'Technology consulting, software & AI automation', '/services':'Programs & projects', '/solutions':'Training for organizations', '/about':'About & contact Evolvelabx', '/privacy':'Privacy notice', '/terms':'Terms of use', '/cookies':'Cookies & analytics', '/accessibility':'Accessibility', '/admin':'Staff workspace',
-  '/software-solutions':'Custom software for your industry', '/apps':'White-label apps', '/blog':'Blog',
+  '/projects':'All project types',
+  [resourcesPath]:'Free resource library',
+  '/portal':'Client portal', '/refer':'Talk to Evolvelabx',
+  '/software-solutions':'Custom software for your industry', '/apps':'White-label apps', '/blog':'Blog', '/impact':'Our impact',
   '/services/consulting':'Technology consulting', '/services/software':'Software engineering', '/services/automation':'AI & workflow automation', '/services/websites':'Websites & e-commerce', '/services/training':'Training & managed support',
   '/solutions/hospitality':'Hospitality technology', '/solutions/retail':'Retail & commerce', '/solutions/corporate':'Corporate operations', '/solutions/nonprofits':'Nonprofits & institutions', '/solutions/education':'Education',
 };
 const descriptions = {
+  '/projects':'Browse website, software and infrastructure builds for hotels, schools, stores, companies and other organizations.',
+  ...Object.fromEntries(projects.map(project => [project.path, project.summary])),
   '/apps':'Explore white-label software for hotels, schools, organizations, supermarkets, banking, investment and inventory.',
   '/blog':'Practical guides on improving websites, using AI in your workflow and training your team.',
+  [resourcesPath]:resourceLibraryIntro,
+  ...Object.fromEntries(starterResources.map(resource => [resourcePath(resource.slug), resource.summary])),
+  '/impact':'Meet organizations Evolvelabx has worked with and see how we approach tracking the results of digital projects.',
+  ...Object.fromEntries(blogPosts.map(post => [blogPath(post.slug), post.summary])),
   '/software-solutions':'Custom software and systems integration for hotels, supermarkets, banks and organizations. Connect reservations, inventory, approvals and daily operations.',
   '/':'Technology consulting, custom software, AI automation and practical team training. Connect your systems and improve the way your business works with Evolvelabx.',
   '/services':'Explore Evolvelabx’s sample lineup of recurring startup cohorts, hands-on AI workshops, startup showcases and industry research projects.',
@@ -27,12 +43,21 @@ const descriptions = {
   '/terms':'Read the draft terms for using the Evolvelabx website and submitting enquiries. Project scope and appointments require separate agreement.',
   '/cookies':'Understand optional analytics, browser preference storage and how to change your choice without affecting navigation or enquiry submission.',
   '/accessibility':'Read the website’s accessibility approach, keyboard and reduced-motion support, and how to report a barrier through the contact form.',
-  '/admin':'Private Evolvelabx staff workspace. Authorized access is required.'
+  '/admin':'Private Evolvelabx staff workspace. Authorized access is required.',
+  '/portal':'Sign in to follow project milestones, requests and technical support.',
+  '/refer':'Talk to Evolvelabx about software projects and managed IT support.',
 };
-const privatePaths = new Set(['/admin','/privacy','/terms','/cookies','/accessibility']);
+const privatePaths = new Set(['/admin','/privacy','/terms','/cookies','/accessibility','/portal','/refer']);
 export const draftPolicyPaths = new Set(['/privacy','/terms']);
-export const heroRoutes = Object.keys(catalog).filter(path => !privatePaths.has(path));
+export const heroRoutes = Object.keys(catalog).filter(path => !privatePaths.has(path) && path !== '/projects' && !path.startsWith('/projects/') && !path.startsWith('/blog/') && !isResourcePath(path) && path !== '/impact');
+function isResourcePath(path) {
+  return path === resourcesPath || path.startsWith(`${resourcesPath}/`);
+}
 export const normalizePath = value => new URL(value, 'https://route.invalid').pathname.replace(/\/+$/, '') || '/';
+export const isPortalPath = path => /^\/portal(?:\/|$)/.test(path);
+export const referralCodeForPath = path => /^\/refer\/([A-Za-z0-9_-]{12,128})$/.exec(path)?.[1] || '';
+export const isReferralPath = path => path === '/refer' || Boolean(referralCodeForPath(path));
+export const isWorkspacePath = path => path === '/admin' || isPortalPath(path) || isReferralPath(path);
 export function contactRedirect(url) {
   const match = /^\/contact(?:\.html)?\/?(\?.*)?$/.exec(url);
   return match ? '/about' + (match[1] || '') : null;
@@ -40,27 +65,37 @@ export function contactRedirect(url) {
 export const isRetiredPublicPath = path => /^\/(?:insights|work)(?:\.html)?(?:\/|\?|$)/.test(path);
 export function heroImagePath(path) {
   const normalized = normalizePath(path);
-  const reusedImage = { '/apps': '/software-solutions', '/blog': '/' }[normalized];
+  const reusedImage = isResourcePath(normalized) ? '/' : (normalized === '/projects' || normalized.startsWith('/projects/')) ? '/software-solutions' : { '/apps': '/software-solutions', '/blog': '/', '/impact': '/about' }[normalized];
   const source = reusedImage ?? (heroRoutes.includes(normalized) ? normalized : heroRoutes.includes(`/${normalized.split('/')[1]}`) ? `/${normalized.split('/')[1]}` : '/');
   return `/social/${source === '/' ? 'home' : source.slice(1).replaceAll('/', '-')}-hero.jpg`;
 }
 /**
  * @param {string} path
- * @param {{origin?: string, item?: {title?: string, summary?: string, status?: string}, found?: boolean}} options
+ * @param {{origin?: string, item?: {title?: string, summary?: string, status?: string, updated_at?: string, fields?: {seoTitle?: string, seoDescription?: string, coverImage?: string, coverAlt?: string}}, found?: boolean}} options
  */
-export function getPageMetadata(path, { origin, item, found = Object.hasOwn(catalog, normalizePath(path)) || item?.status === 'published' } = {}) {
+export function getPageMetadata(path, { origin, item, found } = {}) {
   const normalized = normalizePath(path);
   const siteOrigin = new URL(origin || DEFAULT_SITE_ORIGIN).origin;
+  const basePath = isPortalPath(normalized) ? '/portal' : isReferralPath(normalized) ? '/refer' : normalized;
+  found ??= Object.hasOwn(catalog, basePath) || item?.status === 'published';
   const published = item?.status === 'published' ? item : undefined;
-  const title = `${found ? published?.title || catalog[normalized] || 'Evolvelabx' : 'Page not found'} | EVOLVELABX`;
-  const description = found ? published?.summary || descriptions[normalized] || descriptions[`/${normalized.split('/')[1]}`] || descriptions['/'] : 'This page could not be found. Explore Evolvelabx services or contact the team to find the right next step.';
+  const blogArticle = found && /^\/blog\/[^/]+$/.test(normalized);
+  const seo = blogArticle ? published?.fields : undefined;
+  const title = `${found ? seo?.seoTitle || published?.title || catalog[basePath] || 'Evolvelabx' : 'Page not found'} | EVOLVELABX`;
+  const articleSlug = blogArticle ? normalized.split('/').at(-1) : undefined;
+  const description = found ? seo?.seoDescription || published?.summary || descriptions[basePath] || descriptions[`/${normalized.split('/')[1]}`] || descriptions['/'] : 'This page could not be found. Explore Evolvelabx services or contact the team to find the right next step.';
   return {
-    path: normalized, origin: siteOrigin, title, description,
-    url: new URL(normalized, siteOrigin).href,
-    image: new URL(heroImagePath(found ? normalized : '/'), siteOrigin).href,
-    imageAlt: `Evolvelabx ${normalized === '/' ? 'homepage' : published?.title || catalog[normalized] || 'website'} hero screenshot`,
-    type: 'website',
-    robots: normalized === '/admin' ? 'noindex, nofollow' : !found || draftPolicyPaths.has(normalized) ? 'noindex, follow' : 'index, follow'
+    path: isWorkspacePath(basePath) ? basePath : normalized, origin: siteOrigin, title, description,
+    url: new URL(basePath, siteOrigin).href,
+    image: new URL(blogArticle ? seo?.coverImage || blogPresentation(articleSlug).photo : heroImagePath(found ? normalized : '/'), siteOrigin).href,
+    imageAlt: blogArticle ? seo?.coverAlt || `${published?.title || catalog[normalized] || 'Evolvelabx blog'} cover image` : (normalized === '/projects' || normalized.startsWith('/projects/')) && found
+      ? 'Evolvelabx software solutions page preview'
+      : `Evolvelabx ${normalized === '/' ? 'homepage' : published?.title || catalog[basePath] || 'website'} hero screenshot`,
+    headline: blogArticle ? published?.title || catalog[normalized] : undefined,
+    customImage: Boolean(seo?.coverImage),
+    type: blogArticle ? 'article' : 'website',
+    modified: blogArticle ? published?.updated_at : undefined,
+    robots: isWorkspacePath(basePath) ? 'noindex, nofollow' : !found || draftPolicyPaths.has(normalized) ? 'noindex, follow' : 'index, follow'
   };
 }
 export const escapeHtml = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -70,21 +105,28 @@ export function renderMetadataHead(meta) {
     { '@type':'Organization', '@id':`${meta.origin}/#organization`, name:'EVOLVELABX', url:`${meta.origin}/`, logo:new URL('/brand/evolve-on-light.webp', meta.origin).href },
     { '@type':'WebSite', '@id':`${meta.origin}/#website`, name:'EVOLVELABX', url:`${meta.origin}/`, publisher:{'@id':`${meta.origin}/#organization`} }
   ];
-  if(meta.path !== '/' && !meta.robots.startsWith('noindex')) graph.push({
-    '@type':'BreadcrumbList', itemListElement:[
-      { '@type':'ListItem', position:1, name:'Home', item:`${meta.origin}/` },
-      { '@type':'ListItem', position:2, name:meta.title.replace(' | EVOLVELABX',''), item:meta.url }
-    ]
-  });
+  if (meta.path !== '/' && !meta.robots.startsWith('noindex')) {
+    const crumbs = [{ '@type':'ListItem', position:1, name:'Home', item:`${meta.origin}/` }];
+    if (meta.type === 'article') crumbs.push({ '@type':'ListItem', position:2, name:'Blog', item:`${meta.origin}/blog` });
+    if (meta.path.startsWith(`${resourcesPath}/`)) crumbs.push({ '@type':'ListItem', position:2, name:'Resources', item:`${meta.origin}${resourcesPath}` });
+    const headline = meta.headline || meta.title.replace(' | EVOLVELABX','');
+    crumbs.push({ '@type':'ListItem', position:crumbs.length+1, name:headline, item:meta.url });
+    graph.push({ '@type':'BreadcrumbList', itemListElement:crumbs });
+    if (meta.type === 'article') graph.push({
+      '@type':'BlogPosting', headline, description:meta.description, image:[meta.image], url:meta.url,
+      mainEntityOfPage:meta.url, author:{ '@id':`${meta.origin}/#organization` }, publisher:{ '@id':`${meta.origin}/#organization` },
+      ...(meta.modified && {dateModified:meta.modified})
+    });
+  }
   return [
     `<title data-site-meta>${escapeHtml(meta.title)}</title>`,
     tag('description',meta.description), tag('robots',meta.robots), tag('site-origin',meta.origin),
     `<link rel="canonical" href="${escapeHtml(meta.url)}" data-site-meta />`,
-    ...[['title',meta.title],['description',meta.description],['type',meta.type],['url',meta.url],['site_name','EVOLVELABX'],['locale','en_GB'],['image',meta.image],['image:type','image/jpeg'],['image:width','1200'],['image:height','630'],['image:alt',meta.imageAlt]].map(([key,value])=>tag(`og:${key}`,value,true)),
+    ...[['title',meta.title],['description',meta.description],['type',meta.type],['url',meta.url],['site_name','EVOLVELABX'],['locale','en_GB'],['image',meta.image],['image:type','image/jpeg'],...(meta.customImage ? [] : [['image:width','1200'],['image:height','630']]),['image:alt',meta.imageAlt]].map(([key,value])=>tag(`og:${key}`,value,true)),
     ...[['card','summary_large_image'],['title',meta.title],['description',meta.description],['image',meta.image],['image:alt',meta.imageAlt]].map(([key,value])=>tag(`twitter:${key}`,value)),
     `<script type="application/ld+json" data-site-meta>${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>`
   ].join('\n');
 }
 export function injectMetadata(html, meta) {
-  return html.replace(/<!-- site-meta:start -->[\s\S]*?<!-- site-meta:end -->/, `<!-- site-meta:start -->\n${renderMetadataHead(meta)}\n<!-- site-meta:end -->`);
+  return html.replace(/<!-- site-meta:start -->[\s\S]*?<!-- site-meta:end -->/, () => `<!-- site-meta:start -->\n${renderMetadataHead(meta)}\n<!-- site-meta:end -->`);
 }

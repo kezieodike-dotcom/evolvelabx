@@ -1,0 +1,112 @@
+import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { exportPKCS8, generateKeyPair } from 'jose';
+import sharp from 'sharp';
+import { createApp } from '../../server/app.mjs';
+import { blogPosts } from '../../shared/blog.mjs';
+
+test('staff edit a blog with images and a table, publish SEO, then keep working changes private', async ({ page }) => {
+  page.setDefaultTimeout(8000);
+  const token = randomUUID();
+  const { privateKey } = await generateKeyPair('RS256',{extractable:true});
+  const property = 'sc-domain:example.org';
+  const publicPath = '/blog/studio-operations-guide';
+  const calls = [];
+  const { app, db } = createApp({ database:':memory:',production:false,cloudflare:{},adminToken:token, blogSearch:{
+    property,publicOrigin:'https://example.org',email:'fixture@example.org',privateKey:await exportPKCS8(privateKey),
+    request:async (url,options) => {
+      calls.push([url,options]);
+      return url.endsWith('/token') ? Response.json({access_token:'fixture-google-token',expires_in:3600})
+        : Response.json({rows:[{keys:['studio software'],clicks:5,impressions:100,ctr:0.05,position:12.3}]});
+    },
+  }});
+  const listener = app.listen(0,'127.0.0.1');
+  await new Promise(resolve=>listener.once('listening',resolve));
+  const origin = 'http://127.0.0.1:'+listener.address().port;
+  const previousOrigin = process.env.APP_URL;
+  process.env.APP_URL = origin;
+  const auth = {Authorization:'Bearer '+token};
+  try {
+    await page.setViewportSize({width:467,height:875});
+    await page.goto(origin+'/admin');
+    await page.getByLabel('Staff token',{exact:true}).fill(token);
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await page.getByRole('button',{name:'Toggle navigation'}).click();
+    await page.getByRole('dialog').getByRole('button',{name:'Blog',exact:true}).click();
+    const stats = page.getByRole('group',{name:'Article stats and filters'});
+    const allArticles = stats.getByRole('button',{name:/All articles/});
+    const drafts = stats.getByRole('button',{name:/Drafts/});
+    await expect(allArticles).toHaveText('All articles'+blogPosts.length);
+    await stats.getByRole('button',{name:/Archived/}).click();
+    await expect(page.getByText('No matching articles.')).toBeVisible();
+    await allArticles.click();
+    await expect(allArticles).toHaveAttribute('aria-pressed','true');
+    await page.getByRole('button',{name:'New article'}).click();
+    await page.getByLabel('Article title',{exact:true}).fill('Studio operations guide');
+    await page.getByLabel('Short description').fill('A hands-on guide for studio staff.');
+    const paragraph = page.getByRole('textbox',{name:'Paragraph 1',exact:true});
+    await paragraph.fill('Track deliveries');
+    await paragraph.selectText();
+    await page.getByRole('button',{name:'Bold text in block 1'}).click();
+    await page.getByLabel('New block format').selectOption('table');
+    await page.getByRole('button',{name:'Add block'}).click();
+    await page.getByLabel('Column 1 heading').fill('Task');
+    await page.getByLabel('Column 2 heading').fill('Owner');
+    await page.getByLabel('Row 1, column 1').fill('Intake');
+    await page.getByLabel('Row 1, column 2').fill('Operations');
+    await page.getByRole('button',{name:'Add row',exact:true}).click();
+    await page.getByLabel('Row 2, column 1').fill('Delivery');
+    const buffer = await sharp({create:{width:36,height:24,channels:3,background:'#126649'}}).png().toBuffer();
+    await page.getByLabel('Upload cover image').setInputFiles({name:'cover.png',mimeType:'image/png',buffer});
+    await page.getByLabel('Cover alt text').fill('A green square');
+    await page.getByLabel('Upload inline image').setInputFiles({name:'inline.png',mimeType:'image/png',buffer});
+    await page.getByLabel('Image alt text',{exact:true}).fill('Studio sample');
+    await page.getByRole('button',{name:'Preview',exact:true}).click();
+    await expect(page.getByRole('table').getByRole('cell',{name:'Delivery'})).toBeVisible();
+    await expect(page.getByRole('img',{name:'Studio sample'})).toBeVisible();
+    await expect.poll(()=>page.getByRole('img',{name:'Studio sample'}).evaluate(image=>image.naturalWidth)).toBe(36);
+    await expect(page.locator('.blog-formatted strong')).toHaveText('Track deliveries');
+    await page.getByRole('button',{name:'SEO',exact:true}).click();
+    await page.getByLabel('Search title').fill('Studio software operations guide');
+    await page.getByLabel('Meta description').fill('Build a clearer process for tracking studio deliveries and assigning work to an operations team.');
+    await page.getByLabel('Focus phrase').fill('Studio software');
+    await page.getByRole('button',{name:'Save draft'}).click();
+    await expect(page.getByText('Draft saved.',{exact:true})).toBeVisible();
+    const [entry] = await (await fetch(origin+'/api/admin/content',{headers:auth})).json();
+    expect((await fetch(origin+publicPath)).status).toBe(404);
+    expect((await fetch(origin+entry.fields.coverImage)).status).toBe(404);
+    expect((await fetch(origin+entry.fields.coverImage.replace('/media/blog-uploads/','/api/admin/blog-media/'),{headers:auth})).status).toBe(200);
+    await page.getByRole('button',{name:'Write',exact:true}).click();
+    await page.getByRole('combobox',{name:'Status',exact:true}).selectOption('published');
+    await page.getByRole('button',{name:'Publish changes'}).click();
+    await expect(page.getByText('Content published.',{exact:true})).toBeVisible();
+    const publicPost = await fetch(origin+publicPath);
+    expect(publicPost.status).toBe(200);
+    const html = await publicPost.text();
+    expect(html).toContain('<title data-site-meta>Studio software operations guide | EVOLVELABX</title>');
+    expect(html).toContain('<th scope="col">Task</th>');
+    expect(html).toContain('<strong>Track deliveries</strong>');
+    expect((await fetch(origin+entry.fields.coverImage)).headers.get('content-type')).toMatch(/image\/jpeg/);
+    await page.getByRole('button',{name:'SEO',exact:true}).click();
+    await page.getByRole('button',{name:'Load performance'}).click();
+    await expect(page.getByRole('cell',{name:'12.3'})).toBeVisible();
+    expect(JSON.parse(calls[1][1].body).dimensionFilterGroups[0].filters[0].expression).toBe('https://example.org'+publicPath);
+    await page.getByRole('button',{name:'Write',exact:true}).click();
+    await page.getByLabel('Article title',{exact:true}).fill('Revision in progress');
+    await page.getByRole('button',{name:'Save draft'}).click();
+    await expect(page.getByText('Draft saved. The published article is still live.')).toBeVisible();
+    expect(await (await fetch(origin+publicPath)).text()).not.toContain('Revision in progress');
+    await page.getByRole('button',{name:'Back to Blog'}).click();
+    await expect(drafts).toHaveText('Drafts1Includes saved revisions');
+    await drafts.click();
+    await expect(drafts).toHaveAttribute('aria-pressed','true');
+    await expect(page.getByRole('table').getByRole('row')).toHaveCount(2);
+    await expect(page.getByRole('cell',{name:'Live · draft saved'})).toBeVisible();
+    await page.setViewportSize({width:320,height:760});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    if (previousOrigin === undefined) delete process.env.APP_URL; else process.env.APP_URL = previousOrigin;
+    listener.closeAllConnections();
+    await new Promise(resolve=>listener.close(resolve)); db.close();
+  }
+});

@@ -1,18 +1,145 @@
-import { useState } from 'react';
-import { ArticleBody } from './ArticleBody';
-import { allContent, Content } from '../content';
-type Lead = Record<string,string>;
-const blank={slug:'',kind:'service',title:'',summary:'',body:'',status:'draft',activity_date:''};
-export default function Admin(){
-  const [token,setToken]=useState('');const [signedIn,setSignedIn]=useState(false);const [tab,setTab]=useState('content');
-  const [items,setItems]=useState<Content[]>([]);const [leads,setLeads]=useState<Lead[]>([]);const [draft,setDraft]=useState(blank);const [message,setMessage]=useState('');const [preview,setPreview]=useState(false);const [busy,setBusy]=useState(false);const [revisions,setRevisions]=useState<{id:number;actor:string;created_at:string;payload:string}[]>([]);
-  async function api(path:string,body?:unknown){const response=await fetch(`/api/admin/${path}`,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const data=await response.json();if(!response.ok)throw new Error(data.error);return data;}
-  async function login(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage('');try{setItems(await api('content'));setSignedIn(true);}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
-  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);try{await api('content',draft);setItems(await api('content'));setMessage('Content saved. Published changes appear on the public site automatically.');setRevisions(await api(`revisions/${draft.slug}`));}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
-  async function selectTab(value:string){setTab(value);setMessage('');if(value==='leads'){try{setLeads(await api('leads'));}catch(e){setMessage((e as Error).message);}}}
-  function edit(item:Content){setDraft({slug:item.slug,kind:item.kind,title:item.title,summary:item.summary,body:item.body,status:item.status||'draft',activity_date:item.activity_date||''});setPreview(false);api(`revisions/${item.slug}`).then(setRevisions).catch(()=>setRevisions([]));}
-  if(!signedIn)return <section className="container section admin-login"><span className="eyebrow">STAFF WORKSPACE</span><h1>Welcome back.</h1><p>Use your configured staff access token. Production access must sit behind your organization’s MFA identity gateway.</p><form onSubmit={login}><label className="field">Staff token<input type="password" value={token} onChange={e=>setToken(e.target.value)} required autoComplete="off"/></label><button className="button primary" disabled={busy}>{busy?'Checking…':'Sign in'}</button></form>{message&&<p role="alert">{message}</p>}</section>;
-  return <section className="container section admin"><div className="section-top"><h1>Staff workspace</h1><button className="button subtle" onClick={()=>{setToken('');setSignedIn(false);setLeads([]);}}>Sign out</button></div><div className="filter-options"><button className={tab==='content'?'selected':''} onClick={()=>selectTab('content')}>Content</button><button className={tab==='leads'?'selected':''} onClick={()=>selectTab('leads')}>Enquiries</button></div>{message&&<p className="admin-message" role="status">{message}</p>}
-    {tab==='content'?<div className="admin-grid"><aside><h2 className="admin-group-title">Saved content</h2><button className="button subtle" onClick={()=>{setDraft(blank);setRevisions([]);}}>New content</button>{items.map(i=><button className="admin-content-button" key={i.slug} onClick={()=>edit(i)}>{i.title}<small>{i.kind} / {i.status}</small></button>)}<h2 className="admin-group-title">Website content</h2><p>Select a page to create an editable override.</p>{allContent.filter(c=>!items.some(i=>i.slug===c.slug)).map(i=><button className="admin-content-button" key={i.slug} onClick={()=>edit(i)}>{i.title}</button>)}</aside><div><form onSubmit={save}><div className="form-grid"><label className="field">URL slug<input pattern="[a-z0-9-]+" required value={draft.slug} onChange={e=>setDraft({...draft,slug:e.target.value})}/></label><label className="field">Content type<select value={draft.kind} onChange={e=>setDraft({...draft,kind:e.target.value})}>{['service','solution','training','program'].map(k=><option key={k}>{k}</option>)}{(draft.kind==='insight'||draft.kind==='work')&&<option value={draft.kind}>{draft.kind} (retired)</option>}</select></label>{(draft.kind==='training'||draft.kind==='program')&&<label className="field">Activity date<input type="date" required={draft.status==='published'} value={draft.activity_date} onChange={e=>setDraft({...draft,activity_date:e.target.value})}/></label>}</div><label className="field">Title<input required value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label><label className="field">Summary<textarea required value={draft.summary} onChange={e=>setDraft({...draft,summary:e.target.value})}/></label><label className="field">Body (one paragraph per line; use ## for section headings)<textarea rows={12} required value={draft.body} onChange={e=>setDraft({...draft,body:e.target.value})}/></label><label className="field">Status<select value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value})}><option>draft</option><option>published</option><option>archived</option></select></label><p>Editors save drafts. Administrators publish and archive. Only approved evidence may be published as a client case study.</p><div className="hero-actions"><button className="button primary" disabled={busy}>{busy?'Saving…':'Save content'}</button><button className="button subtle" type="button" onClick={()=>setPreview(!preview)}>Toggle preview</button></div></form>{preview&&<article className="admin-preview"><span className="eyebrow">UNPUBLISHED PREVIEW</span><h2>{draft.title}</h2><p>{draft.summary}</p><ArticleBody body={draft.body}/></article>}{revisions.length>0&&<div className="revision-list"><h2 className="admin-group-title">Revision history</h2>{revisions.map(r=><div key={r.id}><span>{new Date(r.created_at).toLocaleString()} · {r.actor}</span><button className="text-link" onClick={()=>{const item=JSON.parse(r.payload);setDraft({slug:item.slug,kind:item.kind,title:item.title,summary:item.summary,body:item.body,status:'draft',activity_date:item.activity_date||''});}}>Load as draft</button></div>)}</div>}</div></div>:<div className="lead-list">{leads.length===0?<p>No enquiries to display. Administrator access is required.</p>:leads.map(lead=><article key={lead.id}><span className="eyebrow">{lead.id} / {new Date(lead.created_at).toLocaleString()}</span><h2>{lead.company || lead.name}</h2><p>{lead.name} · <a href={`mailto:${lead.email}`}>{lead.email}</a>{lead.country && ` · ${lead.country}`}</p><p><strong>{lead.interest}</strong> — {lead.message}</p><p>{lead.date?`Meeting requested: ${lead.date} at ${lead.time} (${lead.timezone}). Not confirmed.`:'No meeting time requested.'}</p><small>Source: {lead.source} · Campaign: {lead.campaign||'Direct'} · Consent acknowledged</small><form className="lead-actions" onSubmit={async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));try{await api(`leads/${lead.id}`,body);setMessage('Lead assignment updated.');}catch(error){setMessage((error as Error).message);}}}><label className="field">Owner<input name="owner" defaultValue={lead.owner} required/></label><label className="field">Status<select name="status" defaultValue={lead.status}>{['new','assigned','contacted','qualified','closed'].map(s=><option key={s}>{s}</option>)}</select></label><button className="button primary">Update</button></form></article>)}</div>}
-  </section>;
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { ArrowRight, Cloud, Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { Brand } from './Brand';
+import { AdminWorkspace } from './admin/AdminWorkspace';
+import { errorMessage, readStaffResponse, StaffApiError, staffRequest } from './admin/staffApi';
+import type { Staff, StaffAccess, StaffRequest } from './admin/staffApi';
+import './admin/admin.css';
+
+function AdminSignIn({ access, notice, busy, onSignIn, onRetry }: {
+  access: StaffAccess | null;
+  notice: string;
+  busy: boolean;
+  onSignIn: (token: string) => Promise<void>;
+  onRetry: () => void;
+}) {
+  const [token, setToken] = useState('');
+  const [tokenVisible, setTokenVisible] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await onSignIn(token);
+  }
+
+  return <div className="staff-login">
+    <header className="staff-login-brand">
+      <Brand />
+    </header>
+    <section className="staff-login-panel" aria-labelledby="staff-login-heading">
+      <div className="staff-login-inner">
+        <div className="staff-login-icon"><LockKeyhole size={22} aria-hidden="true" /></div>
+        <h1 id="staff-login-heading">Staff sign-in</h1>
+        {access?.mode === 'cloudflare' && !busy && <>
+          <p>Use your work account to open the admin workspace.</p>
+          <a className="button primary staff-login-action" href={access.signInUrl}>
+            <Cloud size={19} aria-hidden="true" /> Continue with Cloudflare <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </>}
+        {access?.mode === 'local' && <>
+          <p>Use the staff token from your local project setup.</p>
+          <form className="staff-login-form" onSubmit={submit}>
+            <div className="field staff-token-field">
+              <label htmlFor="staff-token">Staff token</label>
+              <div className="staff-token-control">
+                <input id="staff-token" required type={tokenVisible ? 'text' : 'password'} value={token}
+                  onChange={event => setToken(event.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+                <button type="button" className="staff-token-toggle" aria-label={tokenVisible ? 'Hide staff token' : 'Show staff token'}
+                  onClick={() => setTokenVisible(previous => !previous)}>
+                  {tokenVisible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+            {notice && <p role="alert" className="staff-feedback staff-feedback-error">{notice}</p>}
+            <button className="button primary staff-login-action" disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </form>
+        </>}
+        {access?.mode === 'unavailable' && <p>Staff sign-in is unavailable.</p>}
+        {access?.mode !== 'local' && busy && <p role="status">Checking sign-in options…</p>}
+        {access?.mode !== 'local' && notice && <p role="alert" className="staff-feedback staff-feedback-error">{notice}</p>}
+        {!access && !busy && <button className="button subtle staff-login-action" onClick={onRetry}>Try again</button>}
+      </div>
+    </section>
+  </div>;
+}
+
+export default function Admin() {
+  const [access, setAccess] = useState<StaffAccess | null>(null);
+  const [staff, setStaff] = useState<Staff | null>(null);
+  const [token, setToken] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const request = useMemo<StaffRequest>(() => {
+    const fetchStaff = staffRequest(token);
+    return async (path, options) => {
+      try {
+        return await fetchStaff(path, options);
+      } catch (error) {
+        if (!options?.signal?.aborted && error instanceof StaffApiError && (error.status === 401 || error.status === 503)) {
+          setStaff(null);
+          setToken('');
+          setNotice(error.message);
+        }
+        throw error;
+      }
+    };
+  }, [token]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function load() {
+      try {
+        const config = await readStaffResponse<StaffAccess>(await fetch('/api/staff-auth', { signal }));
+        if (signal.aborted) return;
+        setAccess(config);
+        if (config.mode === 'cloudflare' && location.origin === new URL(config.signInUrl).origin) {
+          try {
+            const session = await staffRequest('')<Staff>('session', { signal });
+            if (!signal.aborted) setStaff(session);
+          } catch (error) {
+            if (!(error instanceof StaffApiError && error.status === 401)) throw error;
+          }
+        }
+      } catch (error) {
+        if (!signal.aborted) setNotice(errorMessage(error));
+      } finally {
+        if (!signal.aborted) setBusy(false);
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [attempt]);
+
+  async function signIn(candidate: string) {
+    setBusy(true);
+    setNotice('');
+    try {
+      const session = await staffRequest(candidate)<Staff>('session');
+      setToken(candidate);
+      setStaff(session);
+    } catch (error) {
+      setNotice(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function signOut() {
+    setToken('');
+    setNotice('');
+    setStaff(null);
+  }
+
+  if (!staff) return <AdminSignIn access={access} notice={notice} busy={busy} onSignIn={signIn} onRetry={() => {
+    setNotice('');
+    setBusy(true);
+    setAttempt(previous => previous + 1);
+  }} />;
+  return <AdminWorkspace staff={staff} request={request} access={access} onSignOut={signOut} />;
 }

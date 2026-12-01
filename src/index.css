@@ -1,4 +1,9 @@
-/* Reset only. Tokens/components belong to brand.css; layouts to mobile.css. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "../components/ui";
+@source ".";
+
+/* Keep the site reset and brand styles independent from Tailwind Preflight. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; font-synthesis: none; }
 body { margin: 0; }

@@ -1,23 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, GraduationCap, House, Info, LayoutGrid, Menu, PanelsTopLeft, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, LogIn, Menu, PanelsTopLeft, X } from 'lucide-react';
 import { SiteLink as Link } from './SiteLink';
 import { Brand } from './Brand';
 import { appsPath, whiteLabelApps } from '../whiteLabelApps';
 import { programs } from '../programs';
 
-export const siteNavigation = [['Home','/'],['Programs & Projects','/services'],['Training','/solutions'],['About','/about']] as const;
-const destinationIcons = { '/': House, '/services': LayoutGrid, '/solutions': GraduationCap, '/about': Info };
-const appLinks = [
-  ['All apps', appsPath],
-  ...whiteLabelApps.map(({ id, label }) => [label, `${appsPath}#${id}`] as const),
-] as const;
+export const siteNavigation = [['Home','/'],['Programs & Projects','/services'],['Training','/solutions'],['Blog','/blog'],['Resources','/resources'],['Impact','/impact'],['About','/about']] as const;
+const destinationIcons = { '/': House, '/services': LayoutGrid, '/solutions': GraduationCap, '/blog': BookOpen, '/resources': Files, '/impact': HeartHandshake, '/about': Info, '/portal': LogIn };
 const programLinks = [
   ['All programs', '/services'],
   ['Program updates', '/services#program-updates'],
   ...programs.map(({ id, title }) => [title, `/services#${id}`] as const),
 ] as const;
 
-export function SiteHeader({ path, onConsultation }: { path: string; onConsultation: () => void }) {
+export function SiteHeader({ path, onConsultation, apps }: { path: string; onConsultation: () => void; apps: typeof whiteLabelApps }) {
   const [open,setOpen]=useState(false);
   const [expanded, setExpanded] = useState<'apps' | 'programs' | null>(null);
   const toggle=useRef<HTMLButtonElement>(null);
@@ -51,6 +47,7 @@ export function SiteHeader({ path, onConsultation }: { path: string; onConsultat
       if(restore.current)toggle.current?.focus();
     };
   },[open]);
+  const appLinks = [['All apps', appsPath], ...apps.map(({ id, label }) => [label, `${appsPath}#${id}`] as const)] as const;
   const links = path === '/' ? siteNavigation.slice(1) : siteNavigation;
   function renderGroup(id: 'apps' | 'programs') {
     const isApps = id === 'apps';
@@ -73,8 +70,8 @@ export function SiteHeader({ path, onConsultation }: { path: string; onConsultat
     </>;
   }
 
-  function renderDrawerLink(label: string, to: keyof typeof destinationIcons | '/blog') {
-    const Icon = to === '/blog' ? BookOpen : destinationIcons[to];
+  function renderDrawerLink(label: string, to: keyof typeof destinationIcons) {
+    const Icon = destinationIcons[to];
     return <Link to={to} className={`nav-destination drawer-destination${path === to ? ' active' : ''}`}
       onClick={() => close(path === to)} aria-current={path === to ? 'page' : undefined}>
       <Icon size={20} aria-hidden="true" />{label}
@@ -94,11 +91,15 @@ export function SiteHeader({ path, onConsultation }: { path: string; onConsultat
       {renderGroup('programs')}
       {renderDrawerLink('Training', '/solutions')}
       {renderDrawerLink('Blog', '/blog')}
+      {renderDrawerLink('Resources', '/resources')}
+      {renderDrawerLink('Impact', '/impact')}
       {renderDrawerLink('About', '/about')}
+      {renderDrawerLink('Client portal', '/portal')}
       {links.map(([label, to]) => <Link key={to} to={to}
         className={`nav-destination desktop-destination${path === to ? ' active' : ''}`} aria-current={path === to ? 'page' : undefined}>
         {label}
       </Link>)}
+      <Link to="/portal" className="nav-destination desktop-destination desktop-portal-link">Client portal</Link>
       <button type="button" className="button primary mobile-consult" onClick={()=>{close(false);toggle.current?.focus();onConsultation();}}>Book a Consultation <ArrowUpRight size={18} aria-hidden="true"/></button>
     </nav>
     <button className="button primary header-consult" aria-label="Book a Consultation" onClick={onConsultation}><span className="header-short">Let’s talk</span><span className="header-long">Book a Consultation</span><ArrowUpRight size={18}/></button>

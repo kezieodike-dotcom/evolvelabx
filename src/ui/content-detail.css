@@ -1,0 +1,36 @@
+.page-hero.software-hero.software-service-hero {
+  min-height:clamp(32rem,45vw,42rem);
+  padding-block:var(--section-padding);
+}
+
+.software-service-hero .software-hero-copy h1 { max-width:19ch; }
+.software-service-hero .software-hero-media::after {
+  background:linear-gradient(90deg,#102a21f5,#102a21d9 min(55%,38rem),#102a214d 77%,#102a2114);
+}
+
+.detail-body.detail-body--single {
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  padding-bottom:0;
+}
+.detail-body--single article { width:100%; max-width:46rem; }
+.home-cta.software-service-cta { background:#173c2c; }
+.software-service-cta h2 { margin-top:0; }
+.software-service-cta p { max-width:48ch; }
+.software-service-cta .button { flex-shrink:0; }
+
+@media (max-width:899px) {
+  .page-hero.software-hero.software-service-hero {
+    min-height:clamp(32rem,67svh,38rem);
+    align-items:end;
+    padding-block:16rem var(--space-8);
+  }
+  .software-service-hero .software-hero-media video { object-position:60% center; }
+  .software-service-hero .software-hero-media::after {
+    background:linear-gradient(180deg,#102a2114,#102a214d 27%,#102a21d9 53%,#102a21);
+  }
+}
+
+@media (max-width:599px) {
+  .software-service-hero .button,.software-service-cta .button { width:100%; }
+}

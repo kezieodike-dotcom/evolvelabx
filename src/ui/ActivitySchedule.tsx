@@ -5,6 +5,10 @@ export type ActivityFeed = { content: Content[]; status: 'loading' | 'ready' | '
 type ActivityKind = 'training' | 'program';
 type DatedActivity = Content & { activity_date: string };
 
+export function isPublishedActivity(item: Content, kind: ActivityKind): item is DatedActivity {
+  return item.kind === kind && item.status === 'published' && !!item.activity_date;
+}
+
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' });
 const displayDate = new Intl.DateTimeFormat('en-NG', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
 
@@ -14,7 +18,7 @@ export function ActivitySchedule({ feed, kind, preview = false }: { feed: Activi
 
   const today = calendar.format();
   const dated = feed.content
-    .filter((item): item is DatedActivity => item.kind === kind && item.status === 'published' && !!item.activity_date)
+    .filter(item => isPublishedActivity(item, kind))
     .sort((a, b) => a.activity_date.localeCompare(b.activity_date) || a.title.localeCompare(b.title));
   const groups = [
     { label: 'Upcoming', entries: dated.filter(item => item.activity_date >= today), empty: 'No upcoming dates announced.' },
@@ -22,7 +26,7 @@ export function ActivitySchedule({ feed, kind, preview = false }: { feed: Activi
   ];
 
   return <div className="activity-schedule">
-    {groups.map(({ label, entries, empty }) => <div className="activity-group" key={label}>
+    {groups.filter(group => !preview || group.entries.length > 0).map(({ label, entries, empty }) => <div className="activity-group" key={label}>
       <h3>{label}</h3>
       {entries.length === 0 ? <p className="activity-empty">{empty}</p> : <ul className="activity-list">
         {(preview ? entries.slice(0, 2) : entries).map(item => <li key={item.slug}>
@@ -32,6 +36,7 @@ export function ActivitySchedule({ feed, kind, preview = false }: { feed: Activi
           </div>
           <h4>{item.title}</h4>
           {item.summary && <p>{item.summary}</p>}
+          {item.fields?.registration && kind === 'training' && item.activity_date >= today && <a className="text-link" href={item.fields.registration}>Register for this session</a>}
           {!preview && <details className="activity-details">
             <summary>View details <ChevronDown size={16} aria-hidden="true" /></summary>
             {item.body.split(/\r?\n/).filter(line => line.trim()).map((line, index) =>

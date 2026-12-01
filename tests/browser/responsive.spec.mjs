@@ -83,7 +83,7 @@ test('reduced motion keeps all content visible',async({page})=>{
   expect(await page.locator('.capability-card').first().evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
 });
 
-test('mobile industry tile titles have room beside their action arrows', async ({ page }) => {
+test('the mobile industry carousel fits its cards and supports keyboard arrows', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 430]) {
     await page.setViewportSize({ width, height: 900 });
@@ -93,6 +93,9 @@ test('mobile industry tile titles have room beside their action arrows', async (
     await expect(solutions.locator('a[href="/solutions/hospitality"]')).toHaveCount(0);
     const tiles = solutions.locator('.industry-tile');
     await expect(tiles).toHaveCount(4);
+    const firstCard = await tiles.first().boundingBox();
+    expect(firstCard.width).toBeLessThanOrEqual(Math.min(width * 0.72, 288));
+    expect(firstCard.height).toBeLessThan(280);
     const intersections = await tiles.evaluateAll(cards => cards.map(card => {
       const title = card.querySelector('h3');
       const arrow = card.querySelector('.tile-arrow').getBoundingClientRect();
@@ -104,8 +107,48 @@ test('mobile industry tile titles have room beside their action arrows', async (
       };
     }));
     for (const item of intersections) expect(item.overlap, `${width}px ${item.title}`).toBe(false);
+    const carousel = solutions.getByRole('group', { name: 'Industry software' });
+    await carousel.focus();
+    await carousel.press('ArrowRight');
+    await expect(tiles.nth(1)).toBeInViewport({ ratio: 0.8 });
+    await carousel.press('ArrowRight');
+    await expect(tiles.nth(2)).toBeInViewport({ ratio: 0.8 });
+    await expect(carousel.getByRole('button')).toHaveCount(0);
   }
 });
+test('the industry carousel runs edge to edge, loops and can be paused', async ({ page }) => {
+  await page.setViewportSize({ width: 1006, height: 1000 });
+  await page.clock.install();
+  await page.goto('/');
+  const carousel = page.getByRole('group', { name: 'Industry software' });
+  const viewport = carousel.locator('.service-carousel-viewport');
+  await viewport.scrollIntoViewIfNeeded();
+  expect(await viewport.evaluate(el => [el.getBoundingClientRect().left, el.getBoundingClientRect().right])).toEqual([0, 1006]);
+
+  const leadingTitle = () => carousel.locator('.industry-tile').evaluateAll(cards =>
+    cards.find(card => Math.abs(card.getBoundingClientRect().left) < 3)?.querySelector('h3').textContent);
+  await expect(carousel.getByRole('button', { name: 'Previous slide' })).toHaveCount(0);
+  await expect(carousel.getByRole('button', { name: 'Next slide' })).toHaveCount(0);
+  const pause = carousel.getByRole('button', { name: 'Pause automatic scrolling' });
+  await expect(pause).toHaveCSS('clip-path', 'inset(50%)');
+  await viewport.hover();
+  await expect.poll(leadingTitle).toBe('Shops and online stores');
+  for (const title of ['Companies', 'Nonprofits', 'Schools and colleges', 'Shops and online stores']) {
+    await page.clock.runFor(4300);
+    await expect.poll(leadingTitle).toBe(title);
+  }
+
+  await pause.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(pause).toHaveCSS('clip-path', 'none');
+  await pause.press('Enter');
+  await page.mouse.move(0, 0);
+  await carousel.getByRole('button', { name: 'Play automatic scrolling' }).blur();
+  await page.clock.runFor(4500);
+  await expect.poll(leadingTitle).toBe('Shops and online stores');
+});
+
 test('capture representative desktop and mobile views',async({page})=>{
   await mkdir('test-results/design-system',{recursive:true});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -139,6 +182,9 @@ test('text, action and input colours meet the contrast contracts',async({page})=
 
 test('homepage sections link to training, programs and About and offer a keyboard-friendly FAQ', async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 932 });
+  await page.route('**/api/content', route => route.fulfill({ json: ['training', 'program'].map(kind => ({
+    kind, slug: `${kind}-example`, title: `${kind} example`, activity_date: '2099-05-01', status: 'published', summary: '', body: '',
+  })) }));
   await page.goto('/');
   const destinations = [
     ['Training for your team', 'Explore team training', '/solutions'],
@@ -171,13 +217,18 @@ test('the separate home schedules refresh and match their dedicated pages', asyn
   const upcoming = activity('training', 'ai-training', 'AI training session', '2099-05-01');
   const previous = activity('training', 'systems-training', 'Systems training session', '2020-05-01');
   const program = activity('program', 'hotel-report-release', 'Hotel report release', '2099-05-02');
-  let entries = [previous, program];
+  let entries = [];
 
   await page.route('**/api/content', route => route.fulfill({ json: entries }));
   await page.goto('/');
   const training = page.getByRole('region', { name: 'Training for your team' });
   const programs = page.getByRole('region', { name: 'Programs & projects' });
-  await expect(training.getByText('No upcoming dates announced.')).toBeVisible();
+  await expect(training).toHaveCount(0);
+  await expect(programs).toHaveCount(0);
+  entries = [previous, program];
+  await page.clock.fastForward(30_000);
+  await expect(training.getByRole('heading', { name: 'Previous', exact: true })).toBeVisible();
+  await expect(training.getByRole('heading', { name: 'Upcoming', exact: true })).toHaveCount(0);
   await expect(training.getByText(previous.title)).toBeVisible();
   await expect(programs.getByText(program.title)).toBeVisible();
   await expect(programs.getByText(previous.title)).toHaveCount(0);
@@ -187,6 +238,7 @@ test('the separate home schedules refresh and match their dedicated pages', asyn
   await page.clock.fastForward(30_000);
   await expect(training.getByText(upcoming.title)).toBeVisible();
   await expect(training.getByText(previous.title)).toHaveCount(0);
+  await expect(training.getByRole('heading', { name: 'Previous', exact: true })).toHaveCount(0);
 
   await training.getByRole('link', { name: 'Explore team training' }).click();
   const schedule = page.getByRole('region', { name: 'Training schedule' });
@@ -235,5 +287,6 @@ test('mobile Apps and Programs dropdowns reach their sections and Blog opens art
   await expect(page.getByRole('heading', { name: 'Blog', exact: true })).toBeVisible();
   const firstPost = page.getByRole('article').first();
   await firstPost.getByText('Read article', { exact: true }).click();
-  await expect(firstPost.getByText(/Try to book a service/)).toBeVisible();
+  await expect(page).toHaveURL(/\/blog\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: 'Start with one task visitors need to finish' })).toBeVisible();
 });

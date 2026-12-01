@@ -1,6 +1,12 @@
+import { HomeBlog } from './BlogPage';
+import { HomeImpact } from './ImpactPage';
+import { HomeResources } from './ResourcesPage';
+import { publicBlogPosts, publicProjects, publicResources } from '../siteContent';
 import { ArrowUpRight, Plus } from 'lucide-react';
+import { ProjectShowcase } from './ProjectShowcase';
+import type { EnquiryOptions } from './Enquiry';
 import { images } from '../media';
-import { ActivitySchedule, type ActivityFeed } from './ActivitySchedule';
+import { ActivitySchedule, isPublishedActivity, type ActivityFeed } from './ActivitySchedule';
 import { EditorialImage } from './EditorialImage';
 import { SiteLink as Link } from './SiteLink';
 
@@ -28,9 +34,10 @@ const questions = [
   },
 ];
 
-export function HomeExplore({ activity }: { activity: ActivityFeed }) {
+export function HomeExplore({ activity, open }: { activity: ActivityFeed; open: (options?: EnquiryOptions) => void }) {
   return <>
     {features.map(({ kind, title, link, action }) => {
+      if (activity.status !== 'ready' || !activity.content.some(item => isPublishedActivity(item, kind))) return null;
       const id = kind === 'program' ? 'home-programs' : 'home-training';
       return <section className="section home-activity" id={id} aria-labelledby={`${id}-title`} key={kind}>
         <div className="container">
@@ -43,6 +50,8 @@ export function HomeExplore({ activity }: { activity: ActivityFeed }) {
       </section>;
     })}
 
+    <ProjectShowcase featuredIds={activity.content.find(entry => entry.slug === 'page-home')?.fields?.featured} open={open} projects={publicProjects(activity.content)} />
+
     <section className="container home-about" id="home-about" aria-labelledby="home-about-title">
       <div className="home-about-copy">
         <h2 id="home-about-title">About Evolvelabx</h2>
@@ -51,6 +60,10 @@ export function HomeExplore({ activity }: { activity: ActivityFeed }) {
       </div>
       <EditorialImage src={images.collaboration} sizes="(min-width: 900px) 42vw, calc(100vw - 80px)" />
     </section>
+
+    <HomeImpact />
+    <HomeBlog posts={publicBlogPosts(activity.content)} />
+    <HomeResources resources={publicResources(activity.content)} />
 
     <section className="section container home-faq" id="faq" aria-labelledby="home-faq-title">
       <h2 id="home-faq-title">Frequently asked questions</h2>

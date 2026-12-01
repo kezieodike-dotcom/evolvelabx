@@ -1,0 +1,144 @@
+.home-resources { background:#f4f7f1; }
+
+.resource-section-top {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:var(--space-2) var(--space-6);
+  margin-bottom:var(--space-6);
+}
+.resource-section-top h2,.resource-page-hero h1 { max-width:24ch; }
+.resource-section-top p,.resource-page-hero p {
+  max-width:54ch;
+  margin-top:var(--space-3);
+  font-size:var(--font-lead);
+}
+.resource-section-top .text-link { flex-shrink:0; }
+
+.resource-cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));
+  gap:var(--space-5);
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.resource-cards.resource-rail {
+  grid-template-columns:none;
+  grid-auto-flow:column;
+  grid-auto-columns:min(84%,20rem);
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scroll-padding-left:.25rem;
+  padding:.25rem .25rem .875rem;
+  margin-inline:-.25rem;
+  scrollbar-width:thin;
+  scrollbar-color:var(--color-border-control) transparent;
+}
+.resource-rail > li { min-width:0; scroll-snap-align:start; }
+.resource-card {
+  display:flex;
+  height:100%;
+  flex-direction:column;
+  overflow:hidden;
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-card);
+  background:white;
+  box-shadow:var(--shadow-card);
+}
+.resource-card:focus-visible { outline-offset:-3px; }
+.resource-card:hover h3 { color:var(--color-primary); }
+
+.resource-cover {
+  --cover:#d4ebda;
+  --cover-ink:#26583b;
+  position:relative;
+  display:grid;
+  min-height:10.25rem;
+  place-items:end center;
+  overflow:hidden;
+  padding:1.15rem 2.35rem 0;
+  isolation:isolate;
+  color:var(--cover-ink);
+  background:var(--cover);
+}
+.resource-cover[data-tone="blue"] { --cover:#dce9f6; --cover-ink:#294f77; }
+.resource-cover[data-tone="peach"] { --cover:#f5e3d6; --cover-ink:#714634; }
+.resource-cover[data-tone="lavender"] { --cover:#e8e2f5; --cover-ink:#513b76; }
+.resource-cover[data-tone="gold"] { --cover:#faedce; --cover-ink:#6a501f; }
+.resource-sheet {
+  width:min(100%,13.75rem);
+  min-height:8rem;
+  padding:.875rem 1rem .65rem;
+  border-radius:.5rem .5rem 0 0;
+  border:1px solid #142e1f18;
+  border-bottom:0;
+  background:#fff;
+  color:var(--color-heading);
+  box-shadow:0 .5rem 1.35rem #18382522;
+  transform:rotate(-4deg) translateY(.4rem);
+}
+.resource-sheet-brand {
+  display:block;
+  margin-bottom:.35rem;
+  color:var(--cover-ink);
+  font-size:.625rem;
+  font-weight:800;
+}
+.resource-sheet strong {
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:.875rem;
+  line-height:1.24;
+}
+.resource-sheet-lines {
+  display:grid;
+  gap:.3rem;
+  margin-top:.6rem;
+  padding-top:.5rem;
+  border-top:1px solid var(--color-border);
+  font-size:.625rem;
+  line-height:1.4;
+}
+.resource-sheet-lines span { display:flex; align-items:center; gap:.35rem; }
+.resource-sheet-lines i { width:.45rem; height:.45rem; flex:none; border:1px solid var(--cover-ink); border-radius:.125rem; }
+.resource-cover-icon {
+  position:absolute;
+  z-index:1;
+  top:.9rem;
+  right:.9rem;
+  width:2.35rem;
+  height:2.35rem;
+  padding:.38rem;
+  border-radius:.55rem;
+  background:#ffffffda;
+}
+.resource-card-copy {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:.4rem;
+  padding:var(--space-4) var(--space-5);
+}
+.resource-type {
+  color:var(--color-muted);
+  font-size:var(--font-meta);
+  font-weight:750;
+  letter-spacing:.045em;
+}
+.resource-card-copy h3 { font-size:var(--font-card); text-wrap:wrap; }
+.resource-card-copy p { font-size:var(--font-small); }
+.resource-card-arrow { align-self:flex-end; margin-top:auto; color:var(--color-primary); }
+
+.resource-page-hero { background:var(--color-surface); }
+.resource-library-heading { margin-bottom:var(--space-6); }
+.resource-detail-heading,.resource-detail-body { max-width:46rem; }
+.resource-detail-heading .text-link { margin-bottom:var(--space-4); }
+.resource-detail-heading .button { margin-top:var(--space-5); }
+.resource-detail-body :is(h2,h3) { margin-block:var(--space-7) var(--space-3); }
+.resource-detail-body > :first-child { margin-top:0; }
+.resource-detail-body ul { padding-left:1.25rem; list-style:disc; }
+.resource-detail-body li+li,.resource-detail-body p+p { margin-top:var(--space-2); }

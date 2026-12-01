@@ -10,7 +10,8 @@
 [data-reveal-ready] [data-reveal] { opacity:0; translate:0 1rem; transition:opacity .5s ease var(--reveal-delay,0ms),translate .5s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
 [data-reveal-ready] [data-reveal].is-visible,[data-reveal-ready] [data-reveal]:focus-visible { opacity:1; translate:0 0; }
 .home-service-grid>:nth-child(even) { --reveal-delay:60ms; }
-.industry-tiles>:nth-child(2) { --reveal-delay:50ms; }.industry-tiles>:nth-child(3) { --reveal-delay:90ms; }.industry-tiles>:nth-child(4) { --reveal-delay:120ms; }
+.hero-heading-toggle .hero-heading-ending[data-active] { animation:hero-heading-in .24s ease-out; }
+@keyframes hero-heading-in { from { opacity:.45; } to { opacity:1; } }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation:none !important; transition:none !important; }

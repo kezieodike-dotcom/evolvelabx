@@ -4,6 +4,8 @@ import path from 'path';
 import { readFile } from 'node:fs/promises';
 import {defineConfig} from 'vite';
 import { DEFAULT_SITE_ORIGIN, contactRedirect, getPageMetadata, injectMetadata, isRetiredPublicPath } from './shared/metadata.mjs';
+import { injectBlogContent } from './shared/blog-html.mjs';
+import { injectResourceContent } from './shared/resource-html.mjs';
 const portArgument = process.argv.indexOf('--port');
 const devPort = Number(portArgument >= 0 ? process.argv[portArgument + 1] : process.env.DEV_PORT || 3002);
 
@@ -33,7 +35,9 @@ export default defineConfig(() => {
         });
       },
       transformIndexHtml(html, context) {
-        return injectMetadata(html, getPageMetadata(context.originalUrl || context.path, { origin: process.env.APP_URL || DEFAULT_SITE_ORIGIN }));
+        const route = context.originalUrl || context.path;
+        const page = injectMetadata(html, getPageMetadata(route, { origin: process.env.APP_URL || DEFAULT_SITE_ORIGIN }));
+        return injectResourceContent(injectBlogContent(page, route), route);
       },
     }],
     resolve: {
@@ -45,7 +49,7 @@ export default defineConfig(() => {
       port: devPort,
       strictPort: true,
       host: '127.0.0.1',
-      proxy: { '/api': 'http://127.0.0.1:3001', '/sitemap.xml': 'http://127.0.0.1:3001', '/robots.txt': 'http://127.0.0.1:3001' },
+      proxy: { '/api': 'http://127.0.0.1:3001', '/media/blog-uploads': 'http://127.0.0.1:3001', '/sitemap.xml': 'http://127.0.0.1:3001', '/robots.txt': 'http://127.0.0.1:3001' },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

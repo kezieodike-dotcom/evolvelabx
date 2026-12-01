@@ -1,0 +1,89 @@
+.capability-card {
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  padding:.5rem;
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-card);
+  background:#fff;
+  box-shadow:var(--shadow-card);
+}
+.capability-card-copy {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:clamp(.9rem,2.6vw,1.75rem);
+}
+.capability-card-copy .eyebrow { margin-bottom:var(--space-2); color:var(--card-accent); }
+.capability-card-copy :is(h2,h3) { font-size:var(--font-card); line-height:1.25; }
+.capability-card-copy p { margin-block:var(--space-2) var(--space-3); font-size:var(--font-small); line-height:1.55; }
+.capability-card .capability-link { margin-top:auto; color:var(--card-accent); }
+
+.capability-preview {
+  container-type:inline-size;
+  display:grid;
+  place-items:center;
+  min-width:0;
+  aspect-ratio:3/2;
+  max-height:21rem;
+  overflow:hidden;
+  border-radius:calc(var(--radius-card) - .45rem);
+  background:
+    radial-gradient(circle at 18% 13%, #ffffffa8, transparent 43%),
+    repeating-linear-gradient(135deg, transparent 0 10px, #ffffff42 10px 11px),
+    var(--preview-surface);
+}
+.tone-consulting { --preview-surface:#c7e8d5; --preview-soft:#ebf7f0; }
+.tone-software { --preview-surface:#cbdff9; --preview-soft:#edf5ff; }
+.tone-automation { --preview-surface:#e3d4fc; --preview-soft:#f4edff; }
+.tone-training { --preview-surface:#f9d8ba; --preview-soft:#fff1e4; }
+.capability-window {
+  width:min(81%,25rem);
+  overflow:hidden;
+  border:1px solid #fff;
+  border-radius:.65rem;
+  background:#fff;
+  box-shadow:0 .65rem 1.35rem #21362d28;
+  color:var(--color-heading);
+  font-size:clamp(.53rem,2.55cqw,.81rem);
+  line-height:1.25;
+}
+.capability-window-bar {
+  display:flex;
+  align-items:center;
+  gap:.37em;
+  padding:.65em 1.05em;
+  border-bottom:1px solid var(--color-border);
+  background:#f9fbfa;
+  color:var(--color-muted);
+}
+.capability-window-bar i { width:.47em; height:.47em; border-radius:50%; background:#a2b9ab; }
+.capability-window-bar span { margin-inline-start:.55em; font-weight:650; }
+.capability-window-content { display:grid; gap:.75em; padding:1.05em 1.15em; }
+.capability-preview-title { display:flex; align-items:center; gap:.8em; min-width:0; }
+.capability-preview-title>svg { box-sizing:content-box; width:1.35em; height:1.35em; padding:.5em; border-radius:.45em; background:var(--preview-soft); color:var(--card-accent); }
+.capability-preview-title strong,.capability-preview-heading { display:block; font-size:1.18em; }
+.capability-preview-title span,.capability-lesson span,.capability-workflow-step span { display:block; margin-top:.23em; color:var(--color-muted); }
+.capability-preview-list { display:grid; margin:0; padding:0; list-style:none; }
+.capability-preview-list li { display:flex; align-items:center; gap:.58em; padding:.54em 0; border-bottom:1px solid var(--color-border); }
+.capability-preview-list li>svg { width:1em; height:1em; color:var(--card-accent); }
+.capability-preview-list li>span { color:var(--color-muted); }
+.capability-state { margin-inline-start:auto; padding:.3em .55em; border-radius:1em; background:#e2f4e8; color:#185c38; font-size:.84em; white-space:nowrap; }
+.capability-state.is-pending { background:#fff0db; color:#844b1a; }
+.capability-preview-foot { display:flex; justify-content:space-between; gap:.45em; color:var(--color-muted); }
+.capability-preview-foot strong { display:flex; align-items:center; gap:.4em; color:var(--card-accent); }
+.capability-preview-foot svg { width:1em; height:1em; }
+.capability-preview-metrics { display:grid; grid-template-columns:1fr 1fr; gap:.6em; }
+.capability-preview-metrics div,.capability-lesson { display:grid; gap:.2em; padding:.65em .75em; border-radius:.45em; background:var(--preview-soft); }
+.capability-preview-metrics strong { color:var(--card-accent); font-size:1.5em; }
+.capability-window-workflow { width:min(72%,20rem); }
+.capability-window-workflow .capability-window-content { gap:.37em; }
+.capability-workflow-step { display:flex; align-items:center; gap:.7em; padding:.48em .62em; border-radius:.45em; background:var(--preview-soft); }
+.capability-workflow-step>svg { width:1.3em; height:1.3em; color:var(--card-accent); }
+.capability-flow-arrow { width:1em; height:1em; margin-left:.8em; color:var(--card-accent); }
+.capability-window-training .capability-preview-list li:last-child { border-bottom:0; }
+
+@media (max-width:359px) {
+  .capability-preview { aspect-ratio:7/5; }
+}

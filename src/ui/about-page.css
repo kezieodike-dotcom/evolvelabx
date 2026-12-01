@@ -1,0 +1,126 @@
+.page-hero.about-hero {
+  --color-focus-ring:#d9f4a8;
+  padding-block:clamp(2.75rem,6vw,5.5rem) clamp(1.75rem,4vw,3.75rem);
+  border:0;
+  background:#142f26;
+  color:#eef6f0;
+}
+
+.about-hero-inner,.about-section-grid,.about-team-layout {
+  display:grid;
+  gap:var(--space-8);
+}
+
+.about-hero-copy .eyebrow { color:#c9eb9f; }
+.about-hero-copy h1 {
+  max-width:17ch;
+  margin-top:var(--eyebrow-gap);
+  color:#fff;
+  font-size:var(--font-display);
+  text-wrap:balance;
+}
+.about-hero-copy p {
+  max-width:48ch;
+  margin-top:var(--description-gap);
+  font-size:var(--font-lead);
+  line-height:1.6;
+}
+.about-hero-copy .hero-actions { justify-content:flex-start; gap:var(--space-2) var(--space-5); }
+.about-hero-copy .text-link { color:#d4efae; }
+.about-hero-copy .text-link:hover { color:#fff; }
+.about-hero-action { background:#dcf9ac; color:#173528; }
+.about-hero-action:hover { background:#efffce; }
+.about-hero-photo img {
+  width:100%;
+  height:auto;
+  aspect-ratio:16/10;
+  object-fit:cover;
+  border-radius:var(--radius-card);
+}
+.about-hero-photo figcaption { margin-top:var(--space-2); color:#c2d3c9; font-size:var(--font-meta); }
+
+.about-team-layout { align-items:start; }
+.about-leadership h3,.about-developers h3 { font-size:var(--font-h3); }
+.about-owner-list {
+  display:grid;
+  gap:var(--space-3);
+  margin:var(--space-4) 0 0;
+  padding:0;
+  list-style:none;
+}
+.about-owner-list li {
+  display:flex;
+  align-items:center;
+  gap:var(--space-4);
+  min-width:0;
+  padding:var(--space-4);
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-card);
+}
+.about-owner-list h4 { font-size:var(--font-card-small); text-wrap:wrap; }
+.about-owner-list p,.about-work-grid p { color:var(--color-muted); }
+.about-owner-mark {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:3rem;
+  height:3rem;
+  border-radius:50%;
+  background:#d9ede1;
+  color:var(--color-heading);
+  font-size:var(--font-small);
+  font-weight:700;
+}
+.about-owner-list li:nth-child(2) .about-owner-mark { background:#ece9df; }
+.about-developers {
+  min-width:0;
+  padding:var(--card-padding);
+  border-radius:var(--radius-card);
+  background:var(--color-surface);
+  scroll-margin-block-start:var(--space-4);
+}
+.about-developers p { max-width:56ch; margin-top:var(--space-3); }
+.about-developers .button,.about-faq .text-link,.about-principles .text-link { margin-top:var(--space-4); }
+
+.about-principles { background:#edf5ed; }
+.about-principles-copy p { max-width:43ch; margin-top:var(--space-4); }
+.about-principles-list { margin:0; padding:0; list-style:none; }
+.about-principles-list li { padding:var(--space-4) 0; border-block-start:1px solid #ceded2; }
+.about-principles-list li:last-child { border-block-end:1px solid #ceded2; }
+.about-principles-list h3 { font-size:var(--font-card); }
+.about-principles-list p { max-width:56ch; margin-top:var(--space-2); }
+.about-impact {
+  display:flex;
+  align-items:flex-start;
+  flex-direction:column;
+  gap:var(--space-5);
+  margin-top:var(--section-padding);
+  padding:clamp(1.25rem,4vw,2.5rem);
+  border:1px solid #cfdfd2;
+  border-radius:var(--radius-card);
+  background:#f4f8f0;
+}
+.about-impact p { max-width:48ch; margin-top:var(--space-3); }
+.about-impact .button { flex:none; }
+.about-faq { gap:var(--space-6); }
+.about-work { padding-block:var(--section-padding); background:var(--color-surface); border-top:1px solid var(--color-border); }
+.about-work-grid { display:grid; gap:var(--card-gap); margin-top:var(--space-6); }
+.about-work-grid article {
+  padding:var(--card-padding);
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-card);
+  background:var(--color-background);
+}
+.about-work-grid article>svg { color:var(--color-primary); }
+.about-work-grid .text-link { font-size:var(--font-card-small); text-align:left; }
+
+@media (min-width:700px) {
+  .about-impact { align-items:center; flex-direction:row; justify-content:space-between; }
+}
+
+@media (min-width:900px) {
+  .about-hero-inner { align-items:center; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:var(--space-12); }
+  .about-team-layout,.about-section-grid { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:var(--space-8) var(--space-12); }
+  .about-team-layout>h2 { grid-column:1/-1; }
+  .about-work-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

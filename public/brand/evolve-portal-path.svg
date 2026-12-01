@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 208" fill="none">
+  <defs>
+    <clipPath id="plate">
+      <rect width="384" height="208" rx="28"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#plate)">
+    <path fill="#e7f2e8" d="M0 0h384v208H0z"/>
+    <path d="M0 156h384M0 104h384M0 52h384M64 0v208M128 0v208M192 0v208M256 0v208M320 0v208"
+      stroke="#c4ddcb" stroke-width="1"/>
+    <path d="M-24 205h108c40 0 72-32 72-72v-6c0-40 32-72 72-72h157"
+      stroke="#87ba9a" stroke-width="1.5"/>
+    <path d="M-24 170h108c21 0 38-17 38-38v-6c0-58 47-105 105-105h177"
+      stroke="#b5d6be" stroke-width="1.5"/>
+    <path d="M-48 188H85c31 0 56-25 56-56v-6c0-49 39-88 88-88h179"
+      stroke="#153c2c" stroke-width="22"/>
+    <path d="M-43 188H84c31 0 57-25 57-56v-6c0-49 39-88 88-88h79"
+      stroke="#087443" stroke-width="4"/>
+    <path d="M210 208v-15c0-30 24-54 54-54h144" stroke="#153c2c" stroke-width="1.5"/>
+    <path d="M232 208v-15c0-18 14-32 32-32h144" stroke="#87ba9a" stroke-width="1.5"/>
+    <circle cx="141" cy="132" r="17" fill="#c4f82a" stroke="#153c2c" stroke-width="2"/>
+    <circle cx="141" cy="132" r="4" fill="#153c2c"/>
+    <circle cx="264" cy="139" r="5" fill="#153c2c"/>
+    <circle cx="320" cy="38" r="5" fill="#c4f82a"/>
+  </g>
+</svg>

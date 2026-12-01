@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { services, type Content } from '../content';
+import { isReferralPath } from '../../shared/metadata.mjs';
 const enquiryTopics = {
   contact: { title: 'Contact the team', intro: 'Send us a message and we’ll follow up by email.', messageLabel: 'Your message' },
   question: { title: 'Ask a question', intro: 'Tell us what you’d like to know and we’ll reply by email.', messageLabel: 'Your question' },
@@ -8,10 +9,11 @@ const enquiryTopics = {
   proposal: { title: 'Tell us about your project.', intro: 'Share what you want to build or improve, along with any deadlines you have in mind.', messageLabel: 'What would you like to improve?' },
   partnership: { title: 'Discuss a partnership', intro: 'Tell us about your organization and what you’d like to work on together.', messageLabel: 'What kind of partnership do you have in mind?' },
 };
-export type EnquiryOptions = { interest?: string; intent?: keyof typeof enquiryTopics };
+export type EnquiryOptions = { interest?: string; intent?: keyof typeof enquiryTopics; project?: string; referralCode?: string };
+const attributionPath = () => isReferralPath(location.pathname.replace(/\/$/, '')) ? '/refer' : location.pathname;
 export function track(name: string) {
   try { if (localStorage.getItem('evx-analytics') !== 'accepted') return; } catch { return; }
-  void fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, path: location.pathname, campaign: new URLSearchParams(location.search).get('utm_campaign') || '', consent: true }) }).catch(() => {});
+  void fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, path: attributionPath(), campaign: new URLSearchParams(location.search).get('utm_campaign') || '', consent: true }) }).catch(() => {});
 }
 export function Enquiry({ options = {}, onClose, serviceOptions = services }: { options?: EnquiryOptions; onClose: () => void; serviceOptions?: Content[] }) {
   const titleId = useId();
@@ -46,7 +48,7 @@ export function Enquiry({ options = {}, onClose, serviceOptions = services }: { 
     if (busy) return;
     setBusy(true); setError(''); setFields({});
     const data = Object.fromEntries(new FormData(event.currentTarget));
-    const payload = { ...data, consent: data.consent === 'on', requestId: requestId.current, source: location.pathname, campaign: new URLSearchParams(location.search).get('utm_campaign') || '', intent: options.intent || 'consultation' };
+    const payload = { ...data, consent: data.consent === 'on', requestId: requestId.current, source: attributionPath(), campaign: new URLSearchParams(location.search).get('utm_campaign') || '', intent: options.intent || 'consultation', project: options.project || '', ...(options.referralCode && { referralCode: options.referralCode }) };
     try {
       const response = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) });
       const result = await response.json().catch(() => ({ error: 'The service is temporarily unavailable. Your request has not been confirmed. Please try again.' }));
@@ -66,7 +68,7 @@ export function Enquiry({ options = {}, onClose, serviceOptions = services }: { 
     {message(name)}
   </div>;
   const contents = <>
-    <div className="enquiry-heading"><div><h2 id={titleId}>{topic.title}</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label={options.intent ? "Close form" : "Close consultation"}><X aria-hidden="true"/></button></div>
+    <div className="enquiry-heading"><div><h2 id={titleId}>{options.project && options.intent === 'proposal' ? `Request a build for ${options.project.toLowerCase()}` : topic.title}</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label={options.intent ? "Close form" : "Close consultation"}><X aria-hidden="true"/></button></div>
     {receipt ? <div className="receipt" role="status" tabIndex={-1} ref={confirmation}>
       <CheckCircle2 size={42} aria-hidden="true"/><h3>Your request is recorded.</h3><p>Reference <strong>{receipt.id}</strong></p>
       <p>{receipt.bookingStatus === 'requested' ? 'Your preferred meeting time has been requested. An appointment is only confirmed after the team agrees availability with you.' : 'The team can follow up using the email you provided.'}</p><p>Please keep your reference for follow-up.</p>
