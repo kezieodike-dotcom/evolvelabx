@@ -44,7 +44,10 @@ async function portalFixture(run) {
     await staffAction({ action: 'submit_deliverable', orgId, milestoneId: milestone.id, version: 'v1', summary: 'Verify the totals and export controls.', url: 'https://example.org/report-review' });
     await run({ origin, orgId, token, password, project, milestone, staffAction, adminToken });
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    await new Promise(resolve => {
+      server.close(resolve);
+      server.closeAllConnections();
+    });
     db.close();
     if (previousOrigin === undefined) delete process.env.APP_URL; else process.env.APP_URL = previousOrigin;
   }
@@ -300,9 +303,13 @@ test('managed support works for a paid client with zero projects', async ({ page
     const drawer = page.getByRole('dialog', { name: 'Workspace menu' });
     await expect(drawer.getByText('Forest Partners', { exact: true })).toBeVisible();
     await expect(drawer.getByRole('combobox')).toHaveCount(0);
-    await drawer.getByRole('button', { name: 'Account & plan' }).click();
+    await expect(drawer.getByRole('button', { name: /^(Overview|Projects|Support|Account & plan)$/ })).toHaveCount(0);
+    await expect(page.locator('.portal-mobile-nav')).toHaveCount(0);
+    await expect(drawer.getByRole('button', { name: 'Report a project bug' })).toHaveCount(0);
+    await drawer.getByRole('button', { name: 'Workspace & plan' }).click();
     await expect(drawer).toBeHidden();
-    await page.getByRole('link', { name: 'Workspace & plan', exact: true }).click();
+    await expect(page.getByRole('navigation', { name: 'Mobile workspace navigation' })).toBeVisible();
+    await expect(page).toHaveURL(/\/portal\/account\/plan$/);
     await page.getByText('Switch workspace', { exact: true }).click();
     await page.getByRole('button', { name: 'Cedar Operations', exact: true }).click();
     await expect(page.getByText('A mailbox is unavailable', { exact: true })).toBeVisible();

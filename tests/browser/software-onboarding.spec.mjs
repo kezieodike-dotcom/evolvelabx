@@ -77,7 +77,7 @@ test('an organisation can submit a software brief and follow it from onboarding 
 
     await staff.getByRole('button', { name: 'Reload software requests' }).click();
     await expect(staff.getByText('Under review', { exact: true })).toBeVisible();
-    await staff.getByLabel('Request action', { exact: true }).selectOption('proposal');
+    await staff.getByRole('button', { name: 'Prepare proposal', exact: true }).click();
     await staff.getByLabel('Scope and deliverables').fill('Fleet tracking and inventory exports');
     await staff.getByLabel('Estimated timing').fill('Six weeks, subject to kickoff');
     await staff.getByLabel('Commercial terms or approved reference').fill('Shared proposal EVX-2026');
@@ -87,11 +87,15 @@ test('an organisation can submit a software brief and follow it from onboarding 
     await page.reload();
     await expect(page.getByText('Fleet tracking and inventory exports', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'I’d like to proceed' }).click();
-    await page.getByRole('button', { name: 'Confirm intent to proceed' }).click();
+    const proposalPanel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Build proposal' }) });
+    await proposalPanel.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'I’d like to proceed' })).toBeFocused();
+    await page.getByRole('button', { name: 'I’d like to proceed' }).click();
+    await proposalPanel.getByRole('button', { name: 'Confirm intent to proceed' }).click();
     await expect(page.getByText('Preparing kickoff', { exact: true })).toBeVisible();
     await staff.getByRole('button', { name: 'Reload software requests' }).click();
     await expect(staff.getByText('Preparing kickoff', { exact: true })).toBeVisible();
-    await staff.getByLabel('Request action', { exact: true }).selectOption('kickoff');
+    await staff.getByRole('button', { name: 'Prepare kickoff', exact: true }).click();
     await staff.getByLabel('Signed agreement reference').fill('SIGNED-2026');
     await staff.getByLabel('Delivery lead', { exact: true }).fill('Evolve Delivery');
     await staff.getByRole('checkbox', { name: /I have confirmed the signed agreement/ }).check();

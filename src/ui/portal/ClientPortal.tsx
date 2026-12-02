@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CheckCircle2, ChevronDown, CircleHelp, FileText, Headphones, Home as HomeIcon, Lightbulb, LoaderCircle, LogOut, Menu, Plus, Send, Settings2, Ticket as TicketIcon, Upload, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, FileText, Headphones, Home as HomeIcon, Lightbulb, LoaderCircle, LogOut, Menu, Plus, Send, Share2, Settings2, Ticket as TicketIcon, Upload, UserRound, X } from 'lucide-react';
 import { Brand } from '../Brand';
 import { SiteLink } from '../SiteLink';
 import { FeatureRequestEntry, FeatureRequestWizard, isFeatureRequestStep } from './FeatureRequest';
@@ -102,7 +102,7 @@ function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, 
 
   return (
     <div className="portal-auth" role="region" aria-label="Client workspace sign in">
-      <header className="portal-auth-header"><Brand /></header>
+      <header className="portal-auth-header"><Brand /><span className="portal-topbar-page">Client portal</span></header>
       <section className="portal-auth-layout">
         <div className="portal-auth-copy">
           <h2>Project delivery.<br />Managed support.</h2>
@@ -118,7 +118,9 @@ function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, 
           {error && <p className="portal-alert error" role="alert">{error}</p>}
           {!invitePage && googleFeedback && <p className="portal-alert error" role="alert">{googleFeedback}</p>}
           {!accepting && <Field label="Work email" value={email} onChange={setEmail} type="email" inputMode="email" autoComplete="username" />}
-          {(!accepting || !signedIn) && <Field label="Password" value={password} onChange={setPassword} type="password" minLength={accepting ? 10 : undefined} autoComplete={accepting ? 'new-password' : 'current-password'} />}
+          {(!accepting || !signedIn) && <div className="portal-auth-password"><Field label="Password" value={password} onChange={setPassword} type="password" minLength={accepting ? 10 : undefined} autoComplete={accepting ? 'new-password' : 'current-password'} />
+            {!invitePage && softwareRequests && <SiteLink to="/portal/recover">Forgot password?</SiteLink>}
+          </div>}
           <button className="portal-button primary full" disabled={busy || (accepting && !invite)}>
             {busy ? 'Opening workspace…' : accepting ? 'Accept invitation' : 'Open workspace'}
           </button>
@@ -128,20 +130,51 @@ function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, 
             setError('');
             setPassword('');
           }}>{useExisting ? 'Set up a new account' : 'Sign in with an existing account'}</button>}
-          {!invitePage && demoAvailable && <button className="portal-button secondary full" type="button" disabled={busy} onClick={() => void run(onDemo)}>Try the workspace preview</button>}
-          {!invitePage && softwareRequests && <div className="portal-login-alternatives">
-            <SiteLink to="/portal/start" className="portal-button secondary">Start a software project <ArrowRight size={16} aria-hidden="true" /></SiteLink>
-            <SiteLink to="/portal/recover">Forgot password?</SiteLink>
-          </div>}
+          {!invitePage && demoAvailable && <button className="portal-text-button portal-preview-link" type="button" disabled={busy} onClick={() => void run(onDemo)}>Try the workspace preview <ArrowRight size={15} aria-hidden="true" /></button>}
+          {!invitePage && softwareRequests && <SiteLink to="/portal/start" className="portal-login-project" aria-label="Start a software project">
+            <img src="/brand/portal-actions/software-project.svg" alt="" width="72" height="48" />
+            <span><strong>Start a software project</strong><small>Send your brief to Evolve</small></span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </SiteLink>}
         </form>
       </section>
     </div>
   );
 }
 
-function Sidebar({ active, navigate, logout, user, workspace, mobile, setMobile }: {
+function WorkspaceMenu({ workspace, softwareEnabled, canStart, projectId, path, navigate }: {
+  workspace?: Workspace; softwareEnabled: boolean; canStart: boolean; projectId?: string;
+  path: string; navigate: (route: string) => void;
+}) {
+  function shortcut(label: string, route: string, Glyph: typeof Plus) {
+    return <button type="button" onClick={() => navigate(route)} aria-current={path === route ? 'page' : undefined}>
+      <Glyph size={18} aria-hidden="true" /><span>{label}</span><ChevronRight size={15} aria-hidden="true" />
+    </button>;
+  }
+
+  const hasProjects = Boolean(workspace?.projects.length);
+  const targetProject = projectId || (workspace?.projects.length === 1 ? workspace.projects[0].id : '');
+  const projectQuery = targetProject ? '?project=' + encodeURIComponent(targetProject) : '';
+  return <nav className="portal-drawer-tasks" aria-label="Workspace shortcuts">
+    {((softwareEnabled && (canStart || workspace)) || hasProjects) && <section>
+      <h2>Project requests</h2>
+      {softwareEnabled && canStart && shortcut('Start a software project', '/portal/start', Plus)}
+      {softwareEnabled && workspace && shortcut('Track software requests', '/portal/requests', FileText)}
+      {hasProjects && shortcut('Feature requests', '/portal/features/new' + projectQuery, Lightbulb)}
+    </section>}
+    {workspace && <section>
+      <h2>Workspace tools</h2>
+      {managedSupportEnabled(workspace) && shortcut('Contact support', '/portal/support/new', Headphones)}
+      {hasProjects && shortcut('Report a project bug', '/portal/support/new?kind=bug' + (targetProject ? '&project=' + encodeURIComponent(targetProject) : ''), TicketIcon)}
+      {shortcut('Workspace & plan', '/portal/account/plan', Settings2)}
+      {shortcut('Recommend Evolve', '/portal/recommend', Share2)}
+    </section>}
+  </nav>;
+}
+
+function Sidebar({ active, navigate, logout, user, workspace, mobile, setMobile, shortcuts }: {
   active: string; navigate: (route: string) => void; logout: () => void; user: User;
-  workspace?: Org; mobile: boolean; setMobile: (open: boolean) => void;
+  workspace?: Org; shortcuts: ReactNode; mobile: boolean; setMobile: (open: boolean) => void;
 }) {
   const drawer = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -166,13 +199,13 @@ function Sidebar({ active, navigate, logout, user, workspace, mobile, setMobile 
         <button className="portal-icon-button portal-mobile-close" onClick={() => setMobile(false)} aria-label="Close menu" autoFocus><X size={19} aria-hidden="true" /></button>
       </div>}
       {workspace && <p className="portal-sidebar-workspace">{workspace.name}</p>}
-      <nav className="portal-nav" aria-label="Workspace navigation">
+      {inDrawer ? shortcuts : <nav className="portal-nav" aria-label="Workspace navigation">
         {nav.map(item => <button key={item.id} className={active === item.id ? 'active' : ''} aria-current={active === item.id ? 'page' : undefined} onClick={() => navigate(item.route)}>
           <item.icon size={18} aria-hidden="true" /><span>{item.label}</span>
         </button>)}
-      </nav>
+      </nav>}
       <div className="portal-sidebar-spacer" />
-      <button className={'portal-sidebar-link ' + (active === 'account' ? 'active' : '')} onClick={() => navigate('/portal/account')}><Settings2 size={18} aria-hidden="true" /> <span>Account & plan</span></button>
+      {!inDrawer && <button className={'portal-sidebar-link ' + (active === 'account' ? 'active' : '')} onClick={() => navigate('/portal/account')}><Settings2 size={18} aria-hidden="true" /> <span>Account & plan</span></button>}
       <div className="portal-user-chip">
         <div className="portal-avatar" aria-hidden="true">{value(user.name, 'C').slice(0, 1).toUpperCase()}</div>
         <div><strong>{value(user.name, 'Client')}</strong><small>{value(user.email)}</small></div>
@@ -197,7 +230,7 @@ function Topbar({ title, pageHeading, menu, navigate, user }: {
 }) {
   const Title = pageHeading ? 'h1' : 'span';
   return <header className="portal-topbar">
-    <button className="portal-icon-button portal-menu-button" type="button" onClick={menu} aria-label="Open menu">
+    <button className="portal-icon-button portal-menu-button" type="button" onClick={menu} aria-label="Open menu" aria-haspopup="dialog">
       <Menu size={21} aria-hidden="true" />
     </button>
     <div className="portal-topbar-title">
@@ -262,7 +295,7 @@ function QuickActionCard({ label, artwork, open }: { label: string; artwork: str
   </button>;
 }
 
-function Home({ ws, navigate }: { ws: Workspace; navigate: (r: string) => void }) {
+function Home({ ws, canStartProject, navigate }: { ws: Workspace; canStartProject: boolean; navigate: (r: string) => void }) {
   const projects = array<Project>(ws.projects).filter(project => !['closed', 'archived', 'completed'].includes(String(project.status).toLowerCase()));
   const tickets = array<TicketItem>(ws.tickets).slice().sort((left, right) =>
     Date.parse(right.updatedAt || right.createdAt || '') - Date.parse(left.updatedAt || left.createdAt || ''));
@@ -274,7 +307,7 @@ function Home({ ws, navigate }: { ws: Workspace; navigate: (r: string) => void }
   const actions = [
     ...projects.filter(project => project.canApprove).flatMap(project => array<Milestone>(project.milestones)
       .filter(milestone => String(milestone.status).toLowerCase() === 'awaiting client review')
-      .map(milestone => ({ id: milestone.id, title: 'Review ' + milestone.title, detail: projectName(project), href: '/portal/projects/' + project.id }))),
+      .map(milestone => ({ id: milestone.id, title: milestone.title, detail: 'Review milestone · ' + projectName(project), href: '/portal/projects/' + project.id }))),
     ...array<Feature>(ws.features).filter(feature => feature.status === 'Awaiting approval' && projects.some(project => project.id === feature.projectId && project.canApprove))
       .map(feature => ({ id: feature.id, title: 'Review ' + feature.title, detail: 'Feature scope', href: '/portal/features/' + feature.id })),
     ...tickets.filter(ticket => ticket.internalId && ['Waiting for you', 'Ready to verify'].includes(ticket.status || ''))
@@ -303,6 +336,8 @@ function Home({ ws, navigate }: { ws: Workspace; navigate: (r: string) => void }
       <section className="portal-section portal-home-actions">
         <div className="portal-section-heading"><h2>Quick actions</h2></div>
         <div className="portal-action-grid">
+          {canStartProject && <QuickActionCard label="Start a software project" artwork="/brand/portal-actions/software-project.svg"
+            open={() => navigate('/portal/start')} />}
           {supportEnabled && <QuickActionCard label="Get support" artwork="/brand/portal-actions/support.svg"
             open={() => navigate('/portal/support/new')} />}
           {projects.length > 0 && <QuickActionCard label="Report a project bug" artwork="/brand/portal-actions/project-bug.svg"
@@ -1201,7 +1236,9 @@ export default function ClientPortal({ path = '/portal' }: { path?: string }) {
   const featureDraftKey = ['evx.feature-draft', session.user.id, ws?.organization.id, featureProjectId || 'all'].join(':');
   return (
     <div className="portal-app">
-      <Sidebar active={active} navigate={navigate} logout={logout} user={session.user} workspace={currentOrg} mobile={mobile} setMobile={setMobile} />
+      <Sidebar active={active} navigate={navigate} logout={logout} user={session.user} workspace={currentOrg} mobile={mobile} setMobile={setMobile}
+        shortcuts={<WorkspaceMenu workspace={ws?.organization.id === orgId ? ws : undefined} softwareEnabled={softwareEnabled}
+          canStart={canStart} projectId={project?.id || ticket?.projectId || feature?.projectId || featureProjectId} path={path + window.location.search} navigate={navigate} />} />
       <div className="portal-content">
         <Topbar title={title} pageHeading={softwareContent ? section === 'account' : titleInHeader} menu={() => setMobile(true)} navigate={navigate} user={session.user} />
         <div className="portal-main" id="portal-main">
@@ -1213,7 +1250,7 @@ export default function ClientPortal({ path = '/portal' }: { path?: string }) {
           )}
           {softwareContent}
           {!softwareContent && ws && <>
-          {section === 'home' && <Home ws={ws} navigate={navigate} />}
+          {section === 'home' && <Home ws={ws} canStartProject={softwareEnabled && canStart} navigate={navigate} />}
           {section === 'projects' && !id && <Projects ws={ws} navigate={navigate} softwareRequests={softwareEnabled} canStart={canStart} />}
           {section === 'projects' && id && project && <Project key={project.id} project={project} ws={ws} navigate={navigate} action={(name, fields) => action(name, fields, false)} />}
           {section === 'support' && !id && <Support ws={ws} navigate={navigate} />}
@@ -1242,12 +1279,12 @@ export default function ClientPortal({ path = '/portal' }: { path?: string }) {
             <div className="portal-view"><Heading kicker="" title="Item unavailable" copy="This item is unavailable in the selected organisation." action={<button className="portal-button secondary" onClick={() => navigate('/portal')}>Back to overview</button>} /></div>}
           </>}
         </div>
-        <nav className={orgId ? "portal-mobile-nav" : "portal-mobile-nav portal-mobile-nav-requests"} aria-label="Mobile workspace navigation">
+        {!mobile && <nav className={orgId ? "portal-mobile-nav" : "portal-mobile-nav portal-mobile-nav-requests"} aria-label="Mobile workspace navigation">
           {orgId && <button className={active === 'home' ? 'active' : ''} onClick={() => navigate('/portal')}><HomeIcon size={19} /><span>Home</span></button>}
           <button className={active === 'projects' ? 'active' : ''} onClick={() => navigate(orgId ? '/portal/projects' : '/portal/requests')}><BriefcaseBusiness size={19} /><span>Projects</span></button>
           {orgId && <button className={active === 'support' ? 'active' : ''} onClick={() => navigate('/portal/support')}><Headphones size={19} /><span>Support</span></button>}
           <button className={active === 'account' ? 'active' : ''} onClick={() => navigate('/portal/account')}><UserRound size={19} /><span>Account</span></button>
-        </nav>
+        </nav>}
       </div>
     </div>
   );

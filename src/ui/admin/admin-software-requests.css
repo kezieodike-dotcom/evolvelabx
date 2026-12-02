@@ -21,3 +21,20 @@
 .staff-software-check input { margin-top: .2rem; flex: none; }
 .staff-software-mail { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem; font-size: .84rem; }
 .staff-software-mail small { flex-basis: 100%; color: #4a6556; }
+
+.staff-software-item .staff-queue-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .7rem; align-items: center; text-align: start; }
+.staff-software-item .staff-queue-row strong { overflow-wrap: anywhere; }
+.staff-request-chevron { color: #4a6556; }
+.staff-queue-row[aria-expanded="true"] .staff-request-chevron { transform: rotate(180deg); }
+.staff-software-item .staff-status[data-status="kickoff"],
+.staff-software-item .staff-status[data-status="submitted"] { color: #69470c; background: #fff1ca; }
+.staff-software-form { margin-top: .35rem; padding: clamp(.8rem, 3vw, 1.25rem); border-radius: .75rem; background: #f1f7f2; }
+.staff-software-form h4 { margin: 0; font-size: 1rem; }
+.staff-review-shortcuts { display: flex; flex-wrap: wrap; gap: .45rem; }
+.staff-review-shortcuts button { min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid #b1cabc; border-radius: .55rem; color: #153c2c; background: #fff; font: inherit; font-size: .82rem; font-weight: 700; }
+.staff-review-shortcuts button:hover, .staff-review-shortcuts button[aria-pressed="true"] { color: #fff; background: #18583a; }
+@media (max-width: 520px) {
+  .staff-software-item .staff-queue-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .staff-software-item .staff-status { grid-column: 1; justify-self: start; }
+  .staff-request-chevron { grid-column: 2; grid-row: 1 / 3; }
+}

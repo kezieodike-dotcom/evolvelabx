@@ -204,7 +204,10 @@ function SoftwareBriefForm({ api, navigate, draft, organizations, currentOrg, co
     <button className="portal-back" type="button" onClick={() => step > 1 ? edit(step - 1) : navigate('/portal/requests')}><ArrowLeft size={16} aria-hidden="true" /> {step > 1 ? 'Previous step' : 'Project requests'}</button>
     <div className="portal-software-step">
       <span>Step {step} of {heading.length}</span>
-      <progress value={step} max={heading.length} aria-label="Brief progress" />
+      <ol aria-label="Brief progress" className="portal-brief-stages">
+        {['Organisation', 'Project', 'Priorities', 'Review'].map((label, index) =>
+          <li key={label} aria-current={index + 1 === step ? 'step' : undefined} data-complete={index + 1 < step}>{label}</li>)}
+      </ol>
     </div>
     <h1 ref={top} tabIndex={-1}>{heading[step - 1]}</h1>
     <form className="portal-software-form" onSubmit={event => { event.preventDefault(); void update(step === 4 ? 'submit' : 'save', step === 4 ? step : step + 1); }}>
@@ -285,6 +288,40 @@ function SoftwareRequestDetail({ item, api, navigate, onProject, onUpdate }: {
     finally { setBusy(false); }
   }
 
+  const decisionForm = useRef<HTMLFormElement>(null);
+  const opener = useRef('');
+  useEffect(() => {
+    if (action) decisionForm.current?.querySelector<HTMLElement>('textarea, button')?.focus();
+  }, [action]);
+
+  function startDecision(name: string, trigger: HTMLElement) {
+    opener.current = trigger.id;
+    setMessage('');
+    setError('');
+    setAction(name);
+  }
+
+  function cancelDecision() {
+    setAction('');
+    setMessage('');
+    setError('');
+    // The trigger returns to the page after the form closes.
+    const id = opener.current;
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
+  const decision = canWrite && action && (
+    <form ref={decisionForm} className="portal-software-form" onSubmit={event => { event.preventDefault(); void run(action); }}>
+      {['reply', 'revise'].includes(action) && <PortalField label={action === 'reply' ? 'Your reply' : 'What should change in the proposal?'} area value={message} onChange={setMessage} maxLength={4000} />}
+      {action === 'proceed' && <p>Tell Evolve you want to proceed with version {proposal?.revision}. Evolve will confirm the agreement before work starts.</p>}
+      {action === 'withdraw' && <p>Withdraw this request? Evolve will stop reviewing it.</p>}
+      {error && <p className="portal-alert error" role="alert">{error}</p>}
+      <div className="portal-software-controls">
+        <button className="portal-button primary" disabled={busy}>{busy ? 'Saving…' : action === 'proceed' ? 'Confirm intent to proceed' : action === 'withdraw' ? 'Confirm withdrawal' : 'Send to Evolve'}</button>
+        <button type="button" className="portal-button secondary" onClick={cancelDecision} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
   return <div className="portal-view portal-software-view">
     <button className="portal-back" type="button" onClick={() => navigate('/portal/requests')}><ArrowLeft size={16} aria-hidden="true" /> Project requests</button>
     <h1>{title}</h1>
@@ -315,10 +352,11 @@ function SoftwareRequestDetail({ item, api, navigate, onProject, onUpdate }: {
           <div><dt>Estimated timing</dt><dd>{previous.timing}</dd></div><div><dt>Terms</dt><dd>{previous.terms}</dd></div>
         </dl>)}
       </details>}
-      {canWrite && item.status === 'proposal' && <div className="portal-software-controls">
-        <button type="button" className="portal-button primary" disabled={busy} onClick={() => setAction('proceed')}>I’d like to proceed</button>
-        <button type="button" className="portal-button secondary" disabled={busy} onClick={() => { setMessage(''); setAction('revise'); }}>Ask to revise proposal</button>
+      {canWrite && !action && item.status === 'proposal' && <div className="portal-software-controls">
+        <button type="button" className="portal-button primary" disabled={busy} id="proposal-proceed" onClick={event => startDecision('proceed', event.currentTarget)}>I’d like to proceed</button>
+        <button type="button" className="portal-button secondary" disabled={busy} id="proposal-revise" onClick={event => startDecision('revise', event.currentTarget)}>Ask to revise proposal</button>
       </div>}
+      {(action === 'proceed' || action === 'revise') && decision}
     </section>}
     <section className="portal-software-panel">
       <h2>Request history</h2>
@@ -326,20 +364,13 @@ function SoftwareRequestDetail({ item, api, navigate, onProject, onUpdate }: {
         <small>{entry.actor} · {projectDate(entry.createdAt)}{entry.proposalRevision > 0 && ' · Version ' + entry.proposalRevision}</small>
         <p>{entry.message}</p>
       </li>)}</ul>
-      {canWrite && !action && <button className={item.status === 'needs_input' ? 'portal-button primary' : 'portal-button secondary'} type="button" onClick={() => setAction('reply')}>Reply to Evolve</button>}
-      {canWrite && action && <form className="portal-software-form" onSubmit={event => { event.preventDefault(); void run(action); }}>
-        {['reply', 'revise'].includes(action) && <PortalField label={action === 'reply' ? 'Your reply' : 'What should change in the proposal?'} area value={message} onChange={setMessage} maxLength={4000} />}
-        {action === 'proceed' && <p>Tell Evolve you want to proceed with version {proposal?.revision}. Evolve will confirm the agreement before work starts.</p>}
-        {action === 'withdraw' && <p>Withdraw this request? Evolve will stop reviewing it.</p>}
-        <div className="portal-software-controls">
-          <button className="portal-button primary" disabled={busy}>{busy ? 'Saving…' : action === 'proceed' ? 'Confirm intent to proceed' : action === 'withdraw' ? 'Confirm withdrawal' : 'Send to Evolve'}</button>
-          <button type="button" className="portal-button secondary" onClick={() => { setAction(''); setMessage(''); }} disabled={busy}>Cancel</button>
-        </div>
-      </form>}
+      {canWrite && !action && <button className={item.status === 'needs_input' ? 'portal-button primary' : 'portal-button secondary'} type="button" id="request-reply" onClick={event => startDecision('reply', event.currentTarget)}>Reply to Evolve</button>}
+      {action === 'reply' && decision}
     </section>
-    {error && <p className="portal-alert error" role="alert">{error}</p>}
+    {!action && error && <p className="portal-alert error" role="alert">{error}</p>}
     <details className="portal-software-panel"><summary>Original brief</summary><BriefOverview brief={item.brief} /></details>
-    {canWrite && !action && <button type="button" className="portal-text-button" onClick={() => setAction('withdraw')}>Withdraw request</button>}
+    {canWrite && !action && <button type="button" className="portal-text-button" id="request-withdraw" onClick={event => startDecision('withdraw', event.currentTarget)}>Withdraw request</button>}
+    {action === 'withdraw' && decision}
   </div>;
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, Inbox } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Inbox } from 'lucide-react';
 import type { StaffRequest } from './staffApi';
 import { errorMessage } from './staffApi';
 import type { ClientTarget } from './AdminPortal';
@@ -10,6 +10,7 @@ import './admin-software-requests.css';
 
 type Workspace = { id: string; name: string };
 type EmailStatus = { pending: number; failed: number; failedPrivateLinks: number };
+const shortcutLabels = { ask: 'Ask a question', proposal: 'Prepare proposal', kickoff: 'Prepare kickoff', note: 'Write private note' };
 const path = 'portal/software-requests';
 const states = ['submitted', 'reviewing', 'needs_input', 'proposal', 'kickoff'];
 const labels = {
@@ -29,6 +30,14 @@ function RequestForm({ item, workspaces, mutate }: {
     ? ['assign', 'note', ...(['submitted', 'reviewing', 'needs_input'].includes(item.status) ? ['ask' as const] : []), 'update', 'proposal', 'close', ...(item.status === 'kickoff' ? ['kickoff' as const] : [])]
     : ['note'];
   const selection = actions.includes(action) ? action : actions[0];
+
+  const shortcuts: Array<keyof typeof shortcutLabels> = item.status === 'kickoff' ? ['kickoff', 'note']
+    : ['submitted', 'reviewing', 'needs_input'].includes(item.status) ? ['ask', 'proposal'] : [];
+
+  function chooseAction(next: Action) {
+    setAction(next);
+    setOrgId('');
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,10 +59,13 @@ function RequestForm({ item, workspaces, mutate }: {
   }
 
   return <form className="staff-software-form" onSubmit={submit} key={item.version}>
-    <label className="field"><span>Action</span><select aria-label="Request action" value={selection} onChange={event => {
-      setAction(event.target.value as Action);
-      setOrgId('');
-    }}>{actions.map(name => <option key={name} value={name}>{labels[name]}</option>)}</select></label>
+    <h4>Review actions</h4>
+    {shortcuts.length > 0 && <div className="staff-review-shortcuts" role="group" aria-label="Common review actions">
+      {shortcuts.map(name => <button key={name} type="button" aria-pressed={selection === name} disabled={busy}
+        onClick={() => chooseAction(name)}>{shortcutLabels[name]}</button>)}
+    </div>}
+    <label className="field"><span id="staff-request-action-label">Request action</span><select aria-labelledby="staff-request-action-label" value={selection} disabled={busy} onChange={event => chooseAction(event.target.value as Action)}>
+      {actions.map(name => <option key={name} value={name}>{labels[name]}</option>)}</select></label>
     {selection === 'assign' && <div className="staff-software-fields" key={selection}>
       <label className="field"><span>Owner or team</span><input name="owner" defaultValue={item.owner} required maxLength={160} /></label>
       <label className="field"><span>Follow-up date</span><input name="followUp" type="date" defaultValue={item.followUp} /></label>
@@ -207,7 +219,8 @@ export function AdminSoftwareRequests({ request, onClient }: {
         <span><strong>{item.title}</strong><small>{item.organizationName} · {item.reference}</small>
           <small>{item.owner || 'Unassigned'}{item.submittedAt && ' · Submitted ' + projectDate(item.submittedAt)}
             {item.followUp && (' · ' + (isOverdue(item) ? 'Overdue since ' : 'Follow up ') + projectDate(item.followUp))}</small></span>
-        <span className="staff-status">{item.statusLabel}</span>
+        <span className="staff-status" data-status={item.status}>{item.statusLabel}</span>
+        <ChevronDown size={17} className="staff-request-chevron" aria-hidden="true" />
       </button>
       {selected === item.id && (detail?.id === selected ? <StaffRequestDetail item={detail} workspaces={workspaces} mutate={mutate} onClient={onClient} />
         : !error && <p role="status">Loading request…</p>)}
