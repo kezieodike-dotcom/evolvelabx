@@ -1,0 +1,27 @@
+import { ArrowUpRight } from 'lucide-react';
+import type { publicApps } from '../siteContent';
+import { appsPath } from '../../shared/apps.mjs';
+import { SiteLink } from './SiteLink';
+import './home-mobile-apps.css';
+
+export function HomeMobileApps({ apps }: { apps: ReturnType<typeof publicApps> }) {
+  if (!apps.length) return null;
+
+  return <section className="section home-mobile-apps" id="home-mobile-apps" aria-labelledby="home-mobile-apps-title">
+    <div className="container home-mobile-apps-layout">
+      <div className="home-mobile-apps-intro">
+        <h2 id="home-mobile-apps-title">Mobile apps we build</h2>
+        <p>Manage bookings, stock, payments, and more from your phone.</p>
+        <SiteLink to={appsPath} className="text-link">Explore all apps <ArrowUpRight size={18} aria-hidden="true" /></SiteLink>
+      </div>
+      <ul className="home-mobile-apps-grid" role="list">
+        {apps.map(({ id, label, path, Icon }) => <li key={id}>
+          <SiteLink to={path} className="home-mobile-app-link" data-app={id}>
+            <span className="home-mobile-app-icon"><Icon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span>{label}</span>
+          </SiteLink>
+        </li>)}
+      </ul>
+    </div>
+  </section>;
+}

@@ -1,4 +1,5 @@
 import { ArrowUpRight, Download, Plus, Quote } from 'lucide-react';
+import { projectContact, projectPlans } from '../../shared/project-plans.mjs';
 import { hotelDepartmentPreviews, projects } from '../../shared/projects.mjs';
 import type { Content } from '../content';
 import { projectClientReview, projectQuestions, projectResources } from '../projectPageContent';
@@ -6,6 +7,9 @@ import { projectHeroClips, projectHeroScenes, projectPhotos } from '../projectVi
 import { BlogCards } from './BlogPage';
 import { HeroVideoBackground } from './HeroVideoBackground';
 import type { EnquiryOptions } from './Enquiry';
+import { OrganizationProjectGrowth } from './OrganizationProjectGrowth';
+import { ProjectBuildPlan } from './ProjectBuildPlan';
+import { SchoolProjectPreviews } from './SchoolProjectPreviews';
 import { SiteLink } from './SiteLink';
 import './projects.css';
 
@@ -17,7 +21,14 @@ function projectPreview(project: Project, kind: string, index: number) {
 export function ProjectPage({ project, open, relatedProjects, posts }: { project: Project; relatedProjects: Project[]; posts: Content[]; open: (options?: EnquiryOptions) => void }) {
   const photo = projectPhotos[project.id];
   const scene = projectHeroScenes[project.id] ?? 'business';
-  const proposal = `/proposals/${project.id}-proposal.docx`;
+  const plan = projectPlans[project.id];
+  const catalogProject = projects.find(item => item.id === project.id);
+  const pitch = project.summary === catalogProject?.summary ? plan.pitch : project.summary;
+  const proposal = `/proposals/${project.id}-proposal.pdf`;
+  const isSchool = project.id === 'school';
+  const isOrganization = project.id === 'organization';
+  const showBuiltInGallery = project.id === 'hotel';
+  const showImageGallery = showBuiltInGallery || project.fields?.screenshots?.some(Boolean);
   const previews = [
     { id: 'website', title: 'Customer website', description: project.website },
     { id: 'workspace', title: 'Staff workspace', description: project.workspace },
@@ -36,26 +47,31 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
       <div className="container">
         <div className="project-hero-copy">
           <h1 id="project-title">{project.title}</h1>
-          <p>{project.summary}</p>
+          <p>{pitch}</p>
           <div className="hero-actions project-hero-actions">
             <button type="button" className="button primary" onClick={requestBuild}>
-              Request this build <ArrowUpRight size={18} aria-hidden="true" />
+              {isOrganization ? 'Plan your growth project' : 'Discuss this project'} <ArrowUpRight size={18} aria-hidden="true" />
             </button>
-            <a href={proposal} download className="button subtle">Download proposal <Download size={17} aria-hidden="true" /></a>
+            <a href={proposal} download className="button subtle">Download PDF proposal <Download size={17} aria-hidden="true" /></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section className="section container project-preview-section" aria-labelledby="project-previews">
+    <ProjectBuildPlan projectId={project.id} photoCredit={photo.credit} />
+
+    {(isSchool || isOrganization || showImageGallery) && <section className="section container project-preview-section project-extra-previews" aria-labelledby="project-previews">
       <div className="section-top">
         <div className="section-title">
-          <h2 id="project-previews">See what it could look like</h2>
-          <p>Sample screens for your customers and staff.</p>
+          <h2 id="project-previews">{isOrganization ? 'What we can build for your business' : isSchool ? 'How your school could run' : 'See what it could look like'}</h2>
+          {!isOrganization && <p>{isSchool ? 'Explore sample screens for parents, teachers, and the school office.' : 'Sample screens for your customers and staff.'}</p>}
         </div>
       </div>
-      <div className="project-preview-grid" key={project.id}>
+      {isSchool && <SchoolProjectPreviews />}
+      {isOrganization && <OrganizationProjectGrowth />}
+      {showImageGallery && <div className="project-preview-grid" key={project.id}>
         {previews.map(({ id, title, description }, index) => {
+          if (!showBuiltInGallery && !project.fields?.screenshots?.[index]) return null;
           const src = projectPreview(project, id, index);
           return <figure className="project-preview" key={id}>
             <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${title.toLowerCase()} preview in a new tab`}>
@@ -65,13 +81,8 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
             <figcaption><h3>{title}</h3><p>{description}</p></figcaption>
           </figure>;
         })}
-      </div>
-      {photo.credit && <p className="project-photo-credit">
-        <a href={photo.credit.url} target="_blank" rel="noreferrer">
-          {photo.credit.by === 'Unsplash' ? 'Hero photo from Unsplash' : `Hero photo by ${photo.credit.by} on Unsplash`}
-        </a>
-      </p>}
-    </section>
+      </div>}
+    </section>}
 
     {project.fields?.caseStudy && <section className="container section"><h2>Case study</h2>{project.fields.caseStudy.split(/\n+/).map((line,index) => <p key={index}>{line}</p>)}</section>}
     <section className="container" aria-labelledby="project-client-review">
@@ -120,10 +131,14 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
       <div className="container project-launch-inner">
         <div>
           <h2 id="project-launch">From the first brief to launch</h2>
-          <p>Start with one request for the whole project. We’ll agree what to build, what to connect, and how to set up hosting, staff access and handover.</p>
+          <p>{plan.prepare} We’ll use the consultation to agree what to build first, what needs to connect, and how your team will take it over.</p>
+          <div className="project-launch-contact">
+            <a href={`mailto:${projectContact.email}`}>{projectContact.email}</a>
+            <a href={`tel:${projectContact.phone}`}>{projectContact.phone}</a>
+          </div>
         </div>
         <button type="button" className="button primary" onClick={requestBuild}>
-          Start this project <ArrowUpRight size={18} aria-hidden="true" />
+          Request a consultation <ArrowUpRight size={18} aria-hidden="true" />
         </button>
       </div>
     </section>

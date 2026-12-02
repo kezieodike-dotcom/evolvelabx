@@ -4,6 +4,7 @@ import { DEFAULT_SITE_ORIGIN, catalog, draftPolicyPaths, escapeHtml, getPageMeta
 
 import { injectBlogContent } from '../shared/blog-html.mjs';
 import { injectResourceContent } from '../shared/resource-html.mjs';
+import { injectSitemapContent } from '../shared/sitemap-html.mjs';
 
 const origin = process.env.APP_URL || DEFAULT_SITE_ORIGIN;
 const template = await readFile(resolve('dist/index.html'), 'utf8');
@@ -11,7 +12,7 @@ for (const route of [...Object.keys(catalog), '/404']) {
   const target = resolve('dist', route === '/' ? 'index.html' : `${route.slice(1)}.html`);
   await mkdir(dirname(target), { recursive: true });
   const html = injectMetadata(template, getPageMetadata(route, { origin, found: route !== '/404' }));
-  await writeFile(target, injectResourceContent(injectBlogContent(html, route), route));
+  await writeFile(target, injectSitemapContent(injectResourceContent(injectBlogContent(html, route), route), route));
 }
 const routes = Object.keys(catalog).filter(route => !isWorkspacePath(route) && !draftPolicyPaths.has(route));
 await writeFile(resolve('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(route=>`<url><loc>${escapeHtml(new URL(route,origin).href)}</loc></url>`).join('')}</urlset>\n`);

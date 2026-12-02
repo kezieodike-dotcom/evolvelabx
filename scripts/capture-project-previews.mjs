@@ -2,14 +2,17 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { hotelDepartmentPreviews, projects } from '../shared/projects.mjs';
+import { hotelDepartmentPreviews, projects, schoolProjectPreviews } from '../shared/projects.mjs';
 import { escapeHtml } from '../shared/metadata.mjs';
+import { schoolPreviewScreen } from './school-preview-screens.mjs';
 
 const site = process.env.PROJECT_PREVIEW_URL || 'http://127.0.0.1:3002';
 const output = resolve('public/media/project-previews');
 const width = 960;
 const height = 560;
 const departmentsOnly = process.argv.includes('--hotel-departments');
+const schoolModulesOnly = process.argv.includes('--school-modules');
+const moduleOnly = departmentsOnly || schoolModulesOnly;
 const baseScreens = ['website', 'workspace', 'connections'];
 const screens = {
   hotel: ['Find a room', 'Front desk', 'Booking updates'],
@@ -168,11 +171,11 @@ const browser = await chromium.launch({ channel: process.env.PROJECT_PREVIEW_BRO
 try {
   const source = await browser.newPage();
   const preview = await browser.newPage({ viewport: { width, height } });
-  const selected = departmentsOnly ? projects.filter(project => project.id === 'hotel') : projects;
+  const selected = moduleOnly ? projects.filter(project => project.id === (departmentsOnly ? 'hotel' : 'school')) : projects;
   let written = 0;
   for (const project of selected) {
     let photo = '';
-    if (!departmentsOnly) {
+    if (!moduleOnly) {
       await source.goto(new URL(project.path, site).href, { waitUntil: 'domcontentloaded' });
       const image = await source.locator('.project-hero-photo').evaluate(img => img.currentSrc || img.src);
       const result = await source.request.get(image);
@@ -181,10 +184,12 @@ try {
     }
     const folder = resolve(output, project.id);
     await mkdir(folder, { recursive: true });
-    const projectScreens = departmentsOnly ? [] : [...baseScreens];
+    const projectScreens = moduleOnly ? [] : [...baseScreens];
     if (project.id === 'hotel') projectScreens.push(...hotelDepartmentPreviews.map(({ id }) => id));
+    if (project.id === 'school') projectScreens.push(...schoolProjectPreviews.map(({ id }) => id));
     for (const screen of projectScreens) {
-      await preview.setContent(frame(project, photo, screen), { waitUntil: 'load' });
+      const schoolModule = project.id === 'school' && !baseScreens.includes(screen);
+      await preview.setContent(schoolModule ? schoolPreviewScreen(screen) : frame(project, photo, screen), { waitUntil: 'load' });
       const screenshot = await preview.screenshot();
       await sharp(screenshot).webp({ quality: 82 }).toFile(resolve(folder, `${screen}.webp`));
       written++;

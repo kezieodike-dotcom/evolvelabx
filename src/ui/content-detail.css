@@ -8,6 +8,19 @@
   background:linear-gradient(90deg,#102a21f5,#102a21d9 min(55%,38rem),#102a214d 77%,#102a2114);
 }
 
+.training-service-hero .breadcrumbs { margin-bottom:var(--space-4); }
+.training-service-hero .breadcrumbs a { color:#dbf5af; }
+.training-service-hero .breadcrumbs [aria-current],.training-service-hero .breadcrumbs li+li::before { color:#e1efe8; }
+.training-service-hero .training-hero-back { display:none; }
+
+.training-related-services { margin-top:var(--space-8); border-top:1px solid var(--color-border); }
+.detail-body aside .training-related-services ul { grid-auto-columns:min(84%,16rem); margin:0; padding-bottom:var(--space-2); }
+.detail-body aside .training-related-services li { display:block; margin:0; }
+.training-related-services .editorial-card a:focus-visible { outline-offset:-3px; }
+.training-related-services .editorial-card-copy { padding:var(--space-4); }
+.training-related-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-2); }
+.training-related-heading svg { color:var(--color-primary); }
+
 .detail-body.detail-body--single {
   grid-template-columns:minmax(0,1fr);
   justify-items:center;
@@ -29,6 +42,20 @@
   .software-service-hero .software-hero-media::after {
     background:linear-gradient(180deg,#102a2114,#102a214d 27%,#102a21d9 53%,#102a21);
   }
+  .training-service-hero .breadcrumbs { display:none; }
+  .training-service-hero .software-hero-media video { object-position:47% center; }
+  .training-service-hero .training-hero-back {
+    position:absolute;
+    top:var(--space-4);
+    inset-inline-start:var(--page-gutter);
+    display:inline-flex;
+    gap:var(--space-2);
+    padding-inline:var(--space-3);
+    border-radius:var(--radius-button);
+    background:#102a21eb;
+    color:#fff;
+  }
+  .training-service-hero .training-hero-back:hover { background:#1a3c32; color:#fff; }
 }
 
 @media (max-width:599px) {

@@ -18,6 +18,8 @@ import { createPortalAttachments } from './portal-attachments.mjs';
 import { blogPosts, mergeBlogPosts } from '../shared/blog.mjs';
 import { injectBlogContent } from '../shared/blog-html.mjs';
 import { injectResourceContent } from '../shared/resource-html.mjs';
+import { getSitemapEntries, sitemapPath } from '../shared/sitemap.mjs';
+import { injectSitemapContent } from '../shared/sitemap-html.mjs';
 import { mergeResources, resourceBlocks, resourcesPath, starterResources } from '../shared/resources.mjs';
 import { pageDefinitions, logoNames } from '../shared/site-pages.mjs';
 import { projects } from '../shared/projects.mjs';
@@ -40,6 +42,7 @@ export function createApp({
   editorToken = process.env.EDITOR_TOKEN,
   production = process.env.NODE_ENV === 'production',
   portalNotifications = {},
+  portalGoogle = {},
   softwareRequests = process.env.PORTAL_SOFTWARE_REQUESTS ? process.env.PORTAL_SOFTWARE_REQUESTS === '1' : !production,
   softwarePublicEntry = process.env.PORTAL_SOFTWARE_PUBLIC_ENTRY ? process.env.PORTAL_SOFTWARE_PUBLIC_ENTRY === '1' : !production,
   blogSearch = {},
@@ -99,7 +102,7 @@ export function createApp({
     isChallengeActive: (...args) => portal.softwareRequests.isChallengeActive(...args),
     ...portalNotifications,
   });
-  const portal = createPortal({ db, production, notifications, softwareRequests, softwarePublicEntry, staffAccess: portalStaffAccess, staffRoster: staffAuth.roster, notifyStaff: (...args) => audit(...args) });
+  const portal = createPortal({ db, production, notifications, softwareRequests, softwarePublicEntry, google: portalGoogle, staffAccess: portalStaffAccess, staffRoster: staffAuth.roster, notifyStaff: (...args) => audit(...args) });
   const files = createPortalAttachments(db);
   const attachmentRoutes = files.router({ authorize: (...args) => portal.authorizeAttachment(...args) });
   const app = express();
@@ -121,10 +124,11 @@ export function createApp({
   app.use((req,res,next) => (/^\/api\/admin\/content\/?$/i.test(req.path) ? contentJson : apiJson)(req,res,next));
   const limits = new Map();
   app.use('/api', (req, res, next) => {
-    if (req.method === 'GET' && !req.path.startsWith('/admin')) return next();
+    const googleEntry = ['/portal/auth/google', '/portal/auth/google/'].includes(req.path.toLowerCase());
+    if (req.method === 'GET' && !req.path.startsWith('/admin') && !googleEntry) return next();
     const surface = /^\/admin\/portal(?:\/|$)/.test(req.path) ? 'portal-staff' :
       /^\/portal(?:\/|$)/.test(req.path) ? 'portal-client' : 'website';
-    const key = `${req.socket.remoteAddress}:${surface}`;
+    const key = `${req.socket.remoteAddress}:${googleEntry ? 'portal-google' : surface}`;
     const now = Date.now();
     for (const [ip, value] of limits) if (now > value.until) limits.delete(ip);
     const entry = limits.get(key) || { count: 0, until: now + 60000 };
@@ -200,7 +204,7 @@ export function createApp({
   app.get('/api/content', (_, res) => res.json([
     ...db.prepare(`SELECT * FROM content WHERE status='published' AND kind IN (${publicKinds}) ORDER BY updated_at DESC`).all().map(publicContent),
     ...db.prepare("SELECT slug,kind,status FROM content WHERE status='archived' AND kind IN ('service','solution','blog','resource','project','app')").all(),
-  ]));
+  ].filter(item => item.kind !== 'app' || fixedCatalogSlugs.app.has(item.slug))));
   const getBlogDraft = db.prepare('SELECT payload,updated_at FROM blog_drafts WHERE slug=?');
   const withBlogDraft = item => {
     const draft = item.kind === 'blog' && getBlogDraft.get(item.slug);
@@ -355,12 +359,11 @@ export function createApp({
     }
     res.json({ ok:true });
   });
+  const sitemapRecords = db.prepare("SELECT kind, slug, title, status FROM content WHERE status IN ('published','archived') AND kind IN ('service','solution','project','blog','resource','app') ORDER BY updated_at DESC");
+  const sitemapEntries = () => getSitemapEntries(catalog, sitemapRecords.all());
   app.get('/sitemap.xml', (_,res) => {
     const origin=process.env.APP_URL || DEFAULT_SITE_ORIGIN;
-    const prefix={service:'services',solution:'solutions',project:'projects',blog:'blog',resource:'resources'};
-    const contentPath = row => `/${prefix[row.kind]}/${row.kind === 'project' ? row.slug.slice(8) : row.slug}`;
-    const archived=db.prepare("SELECT kind,slug FROM content WHERE status='archived' AND kind IN ('service','solution','project','blog','resource')").all().map(contentPath);
-    const routes = [...new Set([...Object.keys(catalog).filter(path=>!isWorkspacePath(path)&&!draftPolicyPaths.has(path)&&!archived.includes(path)),...db.prepare("SELECT kind,slug FROM content WHERE status='published' AND kind IN ('service','solution','blog','resource')").all().map(contentPath)])];
+    const routes = [...sitemapEntries().keys()].filter(path => !isWorkspacePath(path) && !draftPolicyPaths.has(path));
     res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(path=>`<url><loc>${new URL(path,origin).href.replaceAll('&','&amp;')}</loc></url>`).join('')}</urlset>`);
   });
   app.get('/robots.txt', (_,res)=>res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${new URL('/sitemap.xml',process.env.APP_URL || DEFAULT_SITE_ORIGIN).href}`));
@@ -378,13 +381,17 @@ export function createApp({
   app.get('*', (req,res)=> {
     const path=req.path.replace(/\/$/,'')||'/';
     const [,section,slug,...extra]=path.split('/');
-    const kind=({services:'service',solutions:'solution',projects:'project',blog:'blog',resources:'resource'})[section];
-    const stored=kind&&slug&&extra.length===0?db.prepare('SELECT * FROM content WHERE kind=? AND slug=?').get(kind,kind === 'project' ? `project-${slug}` : slug):null;
+    const kind=({services:'service',solutions:'solution',projects:'project',apps:'app',blog:'blog',resources:'resource'})[section];
+    const contentSlug = kind === 'project' || kind === 'app' ? `${kind}-${slug}` : slug;
+    const stored = kind && slug && extra.length === 0 && (kind !== 'app' || fixedCatalogSlugs.app.has(contentSlug))
+      ? db.prepare('SELECT * FROM content WHERE kind=? AND slug=?').get(kind,contentSlug) : null;
     const found=stored?.status==='archived'?false:!!catalog[path]||isWorkspacePath(path)||stored?.status==='published';
     const metadata=getPageMetadata(path,{origin:process.env.APP_URL || DEFAULT_SITE_ORIGIN,item:stored?.status==='published'?decodeContent(stored):undefined,found});
     const template=readFileSync(resolve('dist/index.html'),'utf8');
     let html=injectMetadata(template,metadata);
-    if (found && path === '/blog') {
+    if (path === sitemapPath) {
+      html = injectSitemapContent(html, path, sitemapEntries());
+    } else if (found && path === '/blog') {
       const entries = db.prepare("SELECT * FROM content WHERE kind='blog' AND status IN ('published','archived') ORDER BY updated_at DESC").all();
       html = injectBlogContent(html, path, { posts: mergeBlogPosts(entries) });
     } else if (found && kind === 'blog') {

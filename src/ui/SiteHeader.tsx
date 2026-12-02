@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, LogIn, Menu, PanelsTopLeft, X } from 'lucide-react';
 import { SiteLink as Link } from './SiteLink';
 import { Brand } from './Brand';
-import { appsPath, whiteLabelApps } from '../whiteLabelApps';
+import { appsPath } from '../../shared/apps.mjs';
 import { programs } from '../programs';
 
 export const siteNavigation = [['Home','/'],['Programs & Projects','/services'],['Training','/solutions'],['Blog','/blog'],['Resources','/resources'],['Impact','/impact'],['About','/about']] as const;
@@ -13,7 +13,7 @@ const programLinks = [
   ...programs.map(({ id, title }) => [title, `/services#${id}`] as const),
 ] as const;
 
-export function SiteHeader({ path, onConsultation, apps }: { path: string; onConsultation: () => void; apps: typeof whiteLabelApps }) {
+export function SiteHeader({ path, onConsultation, apps }: { path: string; onConsultation: () => void; apps: { path: string; label: string }[] }) {
   const [open,setOpen]=useState(false);
   const [expanded, setExpanded] = useState<'apps' | 'programs' | null>(null);
   const toggle=useRef<HTMLButtonElement>(null);
@@ -47,13 +47,13 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
       if(restore.current)toggle.current?.focus();
     };
   },[open]);
-  const appLinks = [['All apps', appsPath], ...apps.map(({ id, label }) => [label, `${appsPath}#${id}`] as const)] as const;
+  const appLinks = [['All apps', appsPath], ...apps.map(({ path, label }) => [label, path] as const)] as const;
   const links = path === '/' ? siteNavigation.slice(1) : siteNavigation;
   function renderGroup(id: 'apps' | 'programs') {
     const isApps = id === 'apps';
     const Icon = isApps ? PanelsTopLeft : LayoutGrid;
     const isExpanded = expanded === id;
-    const isActive = path === (isApps ? appsPath : '/services');
+    const isActive = isApps ? path === appsPath || path.startsWith(`${appsPath}/`) : path === '/services';
 
     return <>
       <button type="button" className={`nav-destination drawer-destination drawer-disclosure${isActive ? ' active' : ''}`}

@@ -1,4 +1,5 @@
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
+import { sitemapPath } from '../../shared/sitemap.mjs';
 import type { Content } from '../content';
 import { Brand } from './Brand';
 import { siteNavigation } from './SiteHeader';
@@ -71,7 +72,7 @@ export function SiteFooter({ content, policies, onConsultation, onCookieSettings
         <span>© {new Date().getFullYear()} Evolvelabx</span>
         <div className="footer-policies">
           {policies.map(([key, policy]) => <SiteLink key={key} to={`/${key}`}>{key === 'cookies' ? 'Cookies' : policy.title}</SiteLink>)}
-          <a href="/sitemap.xml">Sitemap</a>
+          <SiteLink to={sitemapPath}>Sitemap</SiteLink>
           <button type="button" onClick={onCookieSettings}>Cookie settings</button>
         </div>
       </div>

@@ -40,6 +40,14 @@
     "source": "Public page header and hero screenshot"
   },
   {
+    "route": "/tech-team",
+    "title": "Your tech team for software and managed IT",
+    "image": "/social/tech-team-hero.jpg",
+    "width": 1200,
+    "height": 630,
+    "source": "Public page header and hero screenshot"
+  },
+  {
     "route": "/services/consulting",
     "title": "Technology consulting",
     "image": "/social/services-consulting-hero.jpg",

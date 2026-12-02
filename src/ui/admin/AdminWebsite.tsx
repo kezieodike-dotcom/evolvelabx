@@ -4,7 +4,7 @@ import type { ContentTarget } from './AdminContent';
 
 const collections = [
   { kind: 'service', label: 'Services', action: 'Edit services', url: '/#capabilities', icon: Layers3, tone: 'mint' },
-  { kind: 'solution', label: 'Industry solutions', action: 'Edit industry solutions', url: '/#home-industries-title', icon: Layers3, tone: 'blue' },
+  { kind: 'solution', label: 'Industry solutions', action: 'Edit industry solutions', url: '/software-solutions', icon: Layers3, tone: 'blue' },
   { kind: 'program', label: 'Program updates', action: 'Edit program updates', url: '/services#program-updates', icon: CalendarDays, tone: 'lavender' },
   { kind: 'training', label: 'Training schedule', action: 'Edit training schedule', url: '/solutions#training-schedule-title', icon: GraduationCap, tone: 'butter' },
   { kind: 'blog', label: 'Blog', action: 'Edit articles', url: '/blog', icon: BookOpen, tone: 'peach' },

@@ -64,6 +64,9 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
       assert.equal(response.headers.get('x-robots-tag'), 'noindex');
     }
     assert.doesNotMatch(await (await fetch(base + '/api/content')).text(), /retired-guide|old-project/);
+    db.prepare('INSERT INTO content(slug,kind,title,summary,body,status,updated_at) VALUES(?,?,?,?,?,?,?)').run('app-hotel', 'app', 'Retired hotel app', 'An old listing.', '', 'published', new Date().toISOString());
+    assert.equal((await fetch(base + '/apps/hotel')).status, 404);
+    assert.doesNotMatch(await (await fetch(base + '/api/content')).text(), /app-hotel/);
     assert.doesNotMatch(await (await fetch(base + '/sitemap.xml')).text(), /\/(insights|contact|work)[</]/);
     const contact = await fetch(base + '/contact?utm_campaign=example', { redirect: 'manual' });
     assert.equal(contact.status, 308);

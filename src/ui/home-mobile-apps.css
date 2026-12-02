@@ -1,0 +1,75 @@
+.home-mobile-apps {
+  --color-focus-ring:#e1f9b7;
+  color:#fff;
+  background:#124b3b radial-gradient(ellipse at 72% 8%,#23644e,transparent 70%);
+}
+
+.home-mobile-apps-layout { display:grid; align-items:center; gap:clamp(1.75rem,5vw,4.5rem); }
+.home-mobile-apps-intro h2 { color:#fff; }
+.home-mobile-apps-intro p { max-width:37ch; margin-block:var(--space-3) var(--space-2); color:#d8ece3; font-size:var(--font-lead); }
+.home-mobile-apps-intro .text-link { color:#e1f9b7; }
+.home-mobile-apps-intro .text-link:hover { text-decoration:underline; }
+
+.home-mobile-apps-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-4) var(--space-2);
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.home-mobile-app-link {
+  display:flex;
+  min-height:100%;
+  flex-direction:column;
+  align-items:center;
+  gap:.55rem;
+  padding:.4rem 0;
+  border-radius:.75rem;
+  color:#f6fff9;
+  font-size:var(--font-small);
+  font-weight:650;
+  line-height:1.35;
+  text-align:center;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+
+.home-mobile-app-link:hover { background-color:#ffffff10; }
+.home-mobile-app-icon {
+  display:grid;
+  width:min(100%,clamp(3.5rem,7vw,4.5rem));
+  aspect-ratio:1;
+  place-items:center;
+  border:1px solid #ffffff52;
+  border-radius:27%;
+  color:var(--app-icon-ink,#123e2b);
+  background:radial-gradient(ellipse at 15% 0%,#ffffff50,transparent 65%),
+    linear-gradient(155deg,var(--app-icon-light,#91efbf),var(--app-icon-dark,#50d99a));
+  box-shadow:inset 0 1px #ffffff45, 0 .35rem .8rem #09251c60;
+}
+
+.home-mobile-app-link[data-app="banking"] { --app-icon-light:#b0c5ff; --app-icon-dark:#7a9bff; --app-icon-ink:#1d306d; }
+.home-mobile-app-link[data-app="crypto-investment"] { --app-icon-light:#ffb1e2; --app-icon-dark:#f079bb; --app-icon-ink:#66214a; }
+.home-mobile-app-link[data-app="shopping"] { --app-icon-light:#ffc0a2; --app-icon-dark:#fa8d70; --app-icon-ink:#6a2f20; }
+.home-mobile-app-link[data-app="delivery"] { --app-icon-light:#91efbf; --app-icon-dark:#50d99a; --app-icon-ink:#123e2b; }
+.home-mobile-app-link[data-app="marketplace"] { --app-icon-light:#dec2ff; --app-icon-dark:#b795f8; --app-icon-ink:#44216d; }
+.home-mobile-app-link[data-app="booking"] { --app-icon-light:#a9efff; --app-icon-dark:#62cff0; --app-icon-ink:#16475b; }
+.home-mobile-app-link[data-app="inventory"] { --app-icon-light:#ffeb9e; --app-icon-dark:#ffd063; --app-icon-ink:#67400d; }
+.home-mobile-app-link[data-app="custom"] { --app-icon-light:#ebffae; --app-icon-dark:#bdea62; --app-icon-ink:#294b17; }
+
+@media (min-width:420px) {
+  .home-mobile-apps-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (min-width:420px) and (max-width:599px) {
+  .home-mobile-app-link { font-size:.8125rem; }
+}
+@media (min-width:960px) {
+  .home-mobile-apps-layout { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+  .home-mobile-apps-grid { row-gap:var(--space-6); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .home-mobile-app-icon { transition:transform .2s ease; }
+  .home-mobile-app-link:is(:hover,:focus-visible) .home-mobile-app-icon { transform:translateY(-3px); }
+}

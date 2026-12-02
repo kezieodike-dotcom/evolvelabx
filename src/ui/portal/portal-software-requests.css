@@ -4,6 +4,8 @@
 .portal-identity-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .85rem; color: var(--portal-green); background: #e0f2e4; }
 .portal-identity h1, .portal-software-view h1 { margin: .75rem 0 .3rem; color: var(--portal-ink); font-size: clamp(1.6rem, 5.6vw, 2.25rem); letter-spacing: -.045em; line-height: 1.12; overflow-wrap: anywhere; }
 .portal-identity p { margin: .65rem 0 1rem; font-size: .9rem; line-height: 1.55; }
+.portal-google-options { display: grid; gap: .85rem; }
+.portal-google-options > span { color: var(--portal-muted); font-size: .8rem; }
 .portal-identity-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: 1rem; }
 .portal-identity a:not(.portal-button) { color: var(--portal-green); font-size: .82rem; font-weight: 800; }
 .portal-identity-feedback { padding: 1rem; border: 1px solid var(--portal-line); border-radius: .85rem; background: #fff; }

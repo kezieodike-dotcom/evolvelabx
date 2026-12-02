@@ -1,0 +1,53 @@
+.page-hero.sitemap-hero {
+  padding-block:clamp(var(--space-8),5vw,var(--space-16));
+  background:#edf5e5;
+}
+.sitemap-hero p { margin-top:var(--space-3); font-size:var(--font-lead); }
+.sitemap-jump-links { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-6); }
+.sitemap-jump-links a {
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-2);
+  min-height:2.75rem;
+  padding:var(--space-2) var(--space-3);
+  border:1px solid #a8c1a0;
+  border-radius:var(--radius-button);
+  background:#f9fcf6;
+  color:var(--color-heading);
+  font-size:var(--font-small);
+  font-weight:700;
+}
+.sitemap-jump-links a:hover { background:#dcefd1; }
+.sitemap-jump-links svg,.sitemap-group a svg { flex-shrink:0; color:var(--color-primary); }
+.sitemap-directory { display:grid; gap:clamp(var(--space-8),5vw,var(--space-16)); }
+.sitemap-directory > section { scroll-margin-top:var(--space-6); }
+.sitemap-group-grid { display:grid; gap:var(--card-gap); margin-top:var(--space-5); }
+.sitemap-group {
+  min-width:0;
+  padding:var(--card-padding);
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-card);
+  background:#f6faf7;
+}
+.sitemap-group h3 { font-size:var(--font-card-small); text-wrap:wrap; }
+.sitemap-group ul { margin:var(--space-3) 0 0; padding:0; list-style:none; }
+.sitemap-group li { border-top:1px solid #dce8df; }
+.sitemap-group a {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--space-3);
+  min-height:2.75rem;
+  padding-block:var(--space-2);
+  color:var(--color-heading);
+  font-size:var(--font-small);
+  font-weight:650;
+}
+.sitemap-group a:hover { color:var(--color-primary); text-decoration:underline; }
+
+@media (min-width:700px) {
+  .sitemap-group-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sitemap-group:only-child { grid-column:1 / -1; }
+  .sitemap-group:only-child ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--space-8); }
+  #industry-software .sitemap-group:first-child { grid-column:1 / -1; }
+}

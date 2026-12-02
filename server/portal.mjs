@@ -9,6 +9,7 @@ import {
 import { normalizeServiceCalendar, portalServiceCalendar } from './portal-service-calendar.mjs';
 import { portalServiceReport } from './portal-reports.mjs';
 import { createSoftwareRequests } from './portal-software-requests.mjs';
+import { registerPortalGoogleAuth } from './portal-google-auth.mjs';
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
 const INVITE_TTL_MS = 1000 * 60 * 60 * 72;
@@ -129,7 +130,7 @@ function normalizeAction(value) {
 }
 
 export function createPortal({ db, production = false, notifications, softwareRequests: softwareRequestsEnabled = !production,
-  softwarePublicEntry = !production, staffAccess, staffRoster = () => [], notifyStaff } = {}) {
+  softwarePublicEntry = !production, google, staffAccess, staffRoster = () => [], notifyStaff } = {}) {
   if (!db || typeof db.exec !== 'function') throw new TypeError('createPortal requires a SQLite database');
   db.exec(`
     CREATE TABLE IF NOT EXISTS portal_users (
@@ -327,21 +328,26 @@ export function createPortal({ db, production = false, notifications, softwareRe
 
   function setSessionCookie(res, token) {
     const secure = production ? '; Secure' : '';
-    res.setHeader('Set-Cookie', `evx_portal_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api/portal; Max-Age=43200${secure}`);
+    res.append('Set-Cookie', `evx_portal_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api/portal; Max-Age=43200${secure}`);
   }
 
   function clearSessionCookie(res) {
     res.setHeader('Set-Cookie', 'evx_portal_session=; HttpOnly; SameSite=Lax; Path=/api/portal; Max-Age=0');
   }
 
-  function authenticate(req, res, next) {
+  function activeSession(req) {
     const token = sessionToken(req);
     const row = token && db.prepare(
       `SELECT s.user_id,s.token_hash,s.expires_at,u.email,u.name,u.disabled
        FROM portal_sessions s JOIN portal_users u ON u.id=s.user_id
        WHERE s.token_hash=? AND s.revoked_at IS NULL`,
     ).get(hash(token));
-    if (!row || row.disabled || (production && row.email.endsWith('@evolvelabx.test')) || Date.parse(row.expires_at) <= Date.now()) return res.status(401).json({ error: 'Sign in to use the client portal.' });
+    if (row && !row.disabled && (!production || !row.email.endsWith('@evolvelabx.test')) && Date.parse(row.expires_at) > Date.now()) return row;
+  }
+
+  function authenticate(req, res, next) {
+    const row = activeSession(req);
+    if (!row) return res.status(401).json({ error: 'Sign in to use the client portal.' });
     req.portalUser = { id: row.user_id, email: row.email, name: row.name };
     req.portalSessionHash = row.token_hash;
     next();
@@ -867,11 +873,16 @@ export function createPortal({ db, production = false, notifications, softwareRe
   router.use(softwareRequests.client);
   staffRouter.use('/software-requests', softwareRequests.staff);
 
+  const googleAuth = registerPortalGoogleAuth(router, {
+    db, production, authenticate, activeSession, cookieValue, hash, createSession, withTransaction, audit, softwareRequestsEnabled,
+  }, google);
+
   router.get('/config', (req, res) => {
     const host = String(req.ip || req.socket.remoteAddress || '');
     res.json({
       demoAvailable: !production && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(host),
       softwareRequests: softwareRequests.enabled, softwarePublicEntry: softwareRequests.enabled && softwarePublicEntry,
+      ...(googleAuth.enabled && { googleSignIn: true }),
     });
   });
 
@@ -881,7 +892,9 @@ export function createPortal({ db, production = false, notifications, softwareRe
   }));
 
   function readAccount(userId, sessionHash) {
-    const { id, name, email } = getUser(userId);
+    const { id, name, email, password_hash: passwordHash } = db.prepare(
+      'SELECT id,name,email,password_hash FROM portal_users WHERE id=?',
+    ).get(userId);
     const sessions = db.prepare(`
       SELECT MAX(CASE WHEN token_hash=? THEN created_at END) AS signedInAt,
              COUNT(CASE WHEN token_hash<>? THEN 1 END) AS otherCount
@@ -892,6 +905,8 @@ export function createPortal({ db, production = false, notifications, softwareRe
       user: { id, name, email },
       notifications: notifications?.getPreferences?.(userId) ?? { projectUpdates: true, supportReplies: true },
       sessions,
+      ...(!passwordHash && { hasPassword: false }),
+      ...(googleAuth.enabled && { googleConnected: googleAuth.isLinked(userId) }),
     };
   }
 

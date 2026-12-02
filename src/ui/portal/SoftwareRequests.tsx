@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Mail, Plus } from 'lucide-react';
 import { Brand } from '../Brand';
 import { SiteLink } from '../SiteLink';
+import { GoogleSignIn } from './GoogleSignIn';
 import { createPortalRequestId, PortalField } from './PortalForm';
 import { projectDate, softwareBriefLabels } from './softwareRequestTypes';
 import type { SoftwareBrief, SoftwareRequest, SoftwareRequestStatus, SoftwareRequestSummary } from './softwareRequestTypes';
@@ -31,8 +32,9 @@ const nextActions: Record<SoftwareRequestStatus, string> = {
   withdrawn: 'You can start another request whenever you’re ready.',
 };
 
-export function PortalIdentity({ api, mode, token, onComplete }: {
+export function PortalIdentity({ api, mode, token, googleSignIn, googleFeedback, onComplete }: {
   api: PortalApi; mode: 'register' | 'recover'; token?: string; onComplete: (mode: 'register' | 'recover') => Promise<void>;
+  googleSignIn?: boolean; googleFeedback?: string;
 }) {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
@@ -42,6 +44,7 @@ export function PortalIdentity({ api, mode, token, onComplete }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const registration = mode === 'register';
+  const offerGoogle = registration && !token && googleSignIn;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -66,8 +69,14 @@ export function PortalIdentity({ api, mode, token, onComplete }: {
       <div className="portal-identity-icon"><Mail size={23} aria-hidden="true" /></div>
       <h1>{token ? registration ? 'Set up your account' : 'Choose a new password' : registration ? 'Start a software project' : 'Reset your password'}</h1>
       <p>{token ? 'Save your password to continue to the portal.' : registration
-        ? 'Verify your work email to save a brief and follow Evolve’s review.'
+        ? offerGoogle ? 'Create an account to send your project brief and follow Evolve’s review.'
+          : 'Verify your work email to save a brief and follow Evolve’s review.'
         : 'Enter your work email to request a private reset link.'}</p>
+      {offerGoogle && !sent && <div className="portal-google-options">
+        <GoogleSignIn startProject />
+        <span>Or continue with email</span>
+      </div>}
+      {offerGoogle && googleFeedback && <p role="alert" className="portal-alert error">{googleFeedback}</p>}
       {sent ? <div className="portal-identity-feedback" role="status">
         <strong>Check your inbox</strong>
         <p>If this address can continue, you’ll receive a link. Already have an account? Sign in or reset your password.</p>

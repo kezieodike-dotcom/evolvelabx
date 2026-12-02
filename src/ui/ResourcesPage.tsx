@@ -33,7 +33,7 @@ function ResourceCover({ resource }: { resource: Content }) {
   </div>;
 }
 
-function ResourceCards({ resources, rail = false }: { resources: Content[]; rail?: boolean }) {
+export function ResourceCards({ resources, rail = false }: { resources: Content[]; rail?: boolean }) {
   return <ul className={rail ? 'resource-cards resource-rail' : 'resource-cards'}>
     {resources.map(resource => <li key={resource.slug}>
       <Link to={resourcePath(resource.slug)} className="resource-card">

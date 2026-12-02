@@ -1,20 +1,23 @@
 /* Motion only: component colours, dimensions and typography live in brand.css. */
 .button,.icon-button { transition:background-color .2s ease,transform .2s ease; }
 .button:active { transform:scale(.98); }
-.capability-card,.industry-tile { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
-.capability-card:hover,.industry-tile:hover,
-.capability-card:focus-visible,.industry-tile:focus-visible { transform:translateY(-3px); box-shadow:var(--shadow-raised); border-color:var(--card-accent,var(--color-primary)); }
-.text-link svg,.capability-link svg,.tile-arrow { transition:transform .2s ease; }
+.capability-card { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+.capability-card:hover,.capability-card:focus-visible { transform:translateY(-3px); box-shadow:var(--shadow-raised); border-color:var(--card-accent,var(--color-primary)); }
+.text-link svg,.capability-link svg { transition:transform .2s ease; }
 .text-link:hover svg,.capability-card:hover .capability-link svg { transform:translateX(3px); }
-.industry-tile:hover .tile-arrow { transform:translate(2px,-2px); }
 [data-reveal-ready] [data-reveal] { opacity:0; translate:0 1rem; transition:opacity .5s ease var(--reveal-delay,0ms),translate .5s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
 [data-reveal-ready] [data-reveal].is-visible,[data-reveal-ready] [data-reveal]:focus-visible { opacity:1; translate:0 0; }
 .home-service-grid>:nth-child(even) { --reveal-delay:60ms; }
-.hero-heading-toggle .hero-heading-ending[data-active] { animation:hero-heading-in .24s ease-out; }
-@keyframes hero-heading-in { from { opacity:.45; } to { opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .refined-home .hero::before { animation:home-hero-sweep 12s ease-in-out infinite; }
+}
+@keyframes home-hero-sweep {
+  from { transform:translateX(-100%); }
+  to { transform:translateX(100%); }
+}
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation:none !important; transition:none !important; }
   [data-reveal-ready] [data-reveal] { opacity:1; translate:none; }
-  .button:active,.capability-card:hover,.industry-tile:hover { transform:none; }
+  .button:active,.capability-card:hover { transform:none; }
 }

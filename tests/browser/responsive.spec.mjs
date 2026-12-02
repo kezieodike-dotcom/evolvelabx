@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-const routes = ['/', '/services', '/services/consulting', '/solutions', '/software-solutions', '/solutions/hospitality', '/about', '/privacy', '/admin'];
+import { whiteLabelAppDetails } from '../../shared/apps.mjs';
+const routes = ['/', '/services', '/services/consulting', '/solutions', '/software-solutions', '/solutions/hospitality', '/apps', '/apps/banking', '/about', '/privacy', '/admin'];
 test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('evx-analytics','declined'));
 });
@@ -83,70 +84,29 @@ test('reduced motion keeps all content visible',async({page})=>{
   expect(await page.locator('.capability-card').first().evaluate(el=>getComputedStyle(el).opacity)).toBe('1');
 });
 
-test('the mobile industry carousel fits its cards and supports keyboard arrows', async ({ page }) => {
+test('the mobile app grid fits phone and tablet widths', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [320, 430]) {
+  for (const width of [320, 430, 763]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    const solutions = page.locator('.home-solutions');
-    await expect(solutions.locator('a[href="/solutions/hospitality"]')).toHaveCount(0);
-    const tiles = solutions.locator('.industry-tile');
-    await expect(tiles).toHaveCount(4);
-    const firstCard = await tiles.first().boundingBox();
-    expect(firstCard.width).toBeLessThanOrEqual(Math.min(width * 0.72, 288));
-    expect(firstCard.height).toBeLessThan(280);
-    const intersections = await tiles.evaluateAll(cards => cards.map(card => {
-      const title = card.querySelector('h3');
-      const arrow = card.querySelector('.tile-arrow').getBoundingClientRect();
-      const range = document.createRange();
-      range.selectNodeContents(title);
-      return {
-        title: title.textContent,
-        overlap: [...range.getClientRects()].some(text => text.left < arrow.right && text.right > arrow.left && text.top < arrow.bottom && text.bottom > arrow.top),
-      };
-    }));
-    for (const item of intersections) expect(item.overlap, `${width}px ${item.title}`).toBe(false);
-    const carousel = solutions.getByRole('group', { name: 'Industry software' });
-    await carousel.focus();
-    await carousel.press('ArrowRight');
-    await expect(tiles.nth(1)).toBeInViewport({ ratio: 0.8 });
-    await carousel.press('ArrowRight');
-    await expect(tiles.nth(2)).toBeInViewport({ ratio: 0.8 });
-    await expect(carousel.getByRole('button')).toHaveCount(0);
+    const section = page.getByRole('region', { name: 'Mobile apps we build' });
+    const apps = section.getByRole('list').getByRole('link');
+    await expect(apps).toHaveCount(8);
+    for (const app of await apps.all()) await expect(app).toBeVisible();
+    expect(await section.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
-test('the industry carousel runs edge to edge, loops and can be paused', async ({ page }) => {
-  await page.setViewportSize({ width: 1006, height: 1000 });
-  await page.clock.install();
+
+test('home app icons open the matching catalog entries', async ({ page }) => {
   await page.goto('/');
-  const carousel = page.getByRole('group', { name: 'Industry software' });
-  const viewport = carousel.locator('.service-carousel-viewport');
-  await viewport.scrollIntoViewIfNeeded();
-  expect(await viewport.evaluate(el => [el.getBoundingClientRect().left, el.getBoundingClientRect().right])).toEqual([0, 1006]);
-
-  const leadingTitle = () => carousel.locator('.industry-tile').evaluateAll(cards =>
-    cards.find(card => Math.abs(card.getBoundingClientRect().left) < 3)?.querySelector('h3').textContent);
-  await expect(carousel.getByRole('button', { name: 'Previous slide' })).toHaveCount(0);
-  await expect(carousel.getByRole('button', { name: 'Next slide' })).toHaveCount(0);
-  const pause = carousel.getByRole('button', { name: 'Pause automatic scrolling' });
-  await expect(pause).toHaveCSS('clip-path', 'inset(50%)');
-  await viewport.hover();
-  await expect.poll(leadingTitle).toBe('Shops and online stores');
-  for (const title of ['Companies', 'Nonprofits', 'Schools and colleges', 'Shops and online stores']) {
-    await page.clock.runFor(4300);
-    await expect.poll(leadingTitle).toBe(title);
+  const section = page.getByRole('region', { name: 'Mobile apps we build' });
+  await expect(section.getByRole('link', { name: 'Explore all apps' })).toHaveAttribute('href', '/apps');
+  for (const [label, id, title] of [['Fintech', 'banking', 'Fintech and banking apps'], ['Custom apps', 'custom', 'Custom mobile apps']]) {
+    await section.getByRole('link', { name: label, exact: true }).press('Enter');
+    await expect(page).toHaveURL(`/apps/${id}`);
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await page.goBack();
   }
-
-  await pause.focus();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Shift+Tab');
-  await expect(pause).toHaveCSS('clip-path', 'none');
-  await pause.press('Enter');
-  await page.mouse.move(0, 0);
-  await carousel.getByRole('button', { name: 'Play automatic scrolling' }).blur();
-  await page.clock.runFor(4500);
-  await expect.poll(leadingTitle).toBe('Shops and online stores');
 });
 
 test('capture representative desktop and mobile views',async({page})=>{
@@ -263,7 +223,7 @@ test('mobile Apps and Programs dropdowns reach their sections and Blog opens art
   await expect(apps).toHaveAttribute('aria-expanded', 'false');
   await expect(drawer.getByRole('link', { name: 'Hotels', exact: true })).toBeHidden();
   await apps.click();
-  for (const label of ['Hotels', 'Schools', 'Organizations', 'Supermarkets', 'Banking', 'Crypto & investment', 'Inventory', 'Custom solutions']) {
+  for (const { label } of whiteLabelAppDetails) {
     await expect(drawer.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
 
@@ -276,10 +236,9 @@ test('mobile Apps and Programs dropdowns reach their sections and Blog opens art
 
   await toggle.click();
   await apps.click();
-  await drawer.getByRole('link', { name: 'Schools', exact: true }).click();
-  await expect(page).toHaveURL('/apps#school');
-  await expect(page.locator('#school')).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'School management' })).toBeInViewport();
+  await drawer.getByRole('link', { name: 'Shopping', exact: true }).click();
+  await expect(page).toHaveURL('/apps/shopping');
+  await expect(page.getByRole('heading', { name: 'Shopping apps', level: 1 })).toBeInViewport();
 
   await toggle.click();
   await drawer.getByRole('link', { name: 'Blog', exact: true }).click();

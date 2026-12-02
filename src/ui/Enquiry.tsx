@@ -9,7 +9,12 @@ const enquiryTopics = {
   proposal: { title: 'Tell us about your project.', intro: 'Share what you want to build or improve, along with any deadlines you have in mind.', messageLabel: 'What would you like to improve?' },
   partnership: { title: 'Discuss a partnership', intro: 'Tell us about your organization and what you’d like to work on together.', messageLabel: 'What kind of partnership do you have in mind?' },
 };
-export type EnquiryOptions = { interest?: string; intent?: keyof typeof enquiryTopics; project?: string; referralCode?: string };
+const techTeamTopic = {
+  title: 'Tell us about your tech needs',
+  intro: 'Describe what you want to launch or the systems you already use and need help managing.',
+  messageLabel: 'What would you like help with?',
+};
+export type EnquiryOptions = { interest?: string; intent?: keyof typeof enquiryTopics; project?: string; referralCode?: string; context?: 'tech-team' };
 const attributionPath = () => isReferralPath(location.pathname.replace(/\/$/, '')) ? '/refer' : location.pathname;
 export function track(name: string) {
   try { if (localStorage.getItem('evx-analytics') !== 'accepted') return; } catch { return; }
@@ -18,7 +23,8 @@ export function track(name: string) {
 export function Enquiry({ options = {}, onClose, serviceOptions = services }: { options?: EnquiryOptions; onClose: () => void; serviceOptions?: Content[] }) {
   const titleId = useId();
   const quickMessage = options.intent === 'contact' || options.intent === 'question';
-  const topic = options.intent ? enquiryTopics[options.intent] : {
+  const isTechTeam = options.intent === 'proposal' && options.context === 'tech-team';
+  const topic = isTechTeam ? techTeamTopic : options.intent ? enquiryTopics[options.intent] : {
     title: options.interest === 'training' ? 'Build your team’s confidence.' : 'A conversation is a good start.',
     intro: 'Tell us what you want to improve. We’ll review your brief and follow up to discuss the scope and next steps.',
     messageLabel: 'What would you like to improve?',
@@ -76,9 +82,9 @@ export function Enquiry({ options = {}, onClose, serviceOptions = services }: { 
     </div> : <form ref={form} onSubmit={submit} className="enquiry-form" aria-busy={busy} aria-labelledby={titleId}>
       <p>{topic.intro}</p>
       <div className="form-grid">
-        {input('name', 'Full name')}{input('email', quickMessage ? 'Email' : 'Business email', 'email')}
+        {input('name', 'Full name')}{input('email', quickMessage || isTechTeam ? 'Email' : 'Business email', 'email')}
         {quickMessage ? <input type="hidden" name="interest" value="other" /> : <>
-          {input('company', 'Company name')}{input('country', 'Country')}
+          {input('company', isTechTeam ? 'Business or idea name' : 'Company name')}{input('country', 'Country')}
           <div className="field"><label htmlFor={id('interest')}>Service of interest</label><select id={id('interest')} name="interest" defaultValue={options.interest || ''} required {...validation('interest')}><option value="" disabled>Select a service</option>{serviceOptions.map(service => <option key={service.slug} value={service.slug}>{service.title}</option>)}<option value="hospitality">Hospitality technology</option><option value="partnership">Partnership enquiry</option><option value="other">Help me find the right fit</option></select>{message('interest')}</div>
           <div className="field"><label htmlFor={id('budget')} className="field-label">Budget range <span className="optional">Optional</span></label><select id={id('budget')} name="budget" defaultValue=""><option value="">Prefer to discuss</option><option>Under $5,000</option><option>$5,000–$15,000</option><option>$15,000–$50,000</option><option>$50,000+</option></select></div>
         </>}

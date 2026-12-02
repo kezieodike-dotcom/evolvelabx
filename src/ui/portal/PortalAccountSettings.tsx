@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, LogOut } from 'lucide-react';
+import { SiteLink } from '../SiteLink';
 import './portal-account.css';
 
 type AccountUser = { id: string; name: string; email: string };
@@ -7,6 +8,8 @@ export type AccountSettings = {
   user: AccountUser;
   notifications: { supportReplies: boolean; projectUpdates: boolean };
   sessions: { signedInAt: string | null; otherCount: number };
+  googleConnected?: boolean;
+  hasPassword?: boolean;
 };
 export type AccountMutation = 'profile' | 'password' | 'notifications' | 'sessions/revoke-others';
 
@@ -16,6 +19,9 @@ type SettingsProps = {
   save: (action: AccountMutation, fields: Record<string, unknown>) => Promise<AccountSettings>;
   onProfileSaved: (user: AccountUser) => void;
   logout: () => Promise<void>;
+  canRecoverPassword: boolean;
+  googleFeedback?: string;
+  connectGoogle?: () => Promise<void>;
 };
 
 const savedMessages = {
@@ -29,11 +35,12 @@ function Feedback({ error, text }: { error: boolean; text: string }) {
   return <p className={error ? 'portal-alert error' : 'portal-account-success'} role={error ? 'alert' : 'status'}>{text}</p>;
 }
 
-export function PortalAccountSettings({ user, load, save, onProfileSaved, logout }: SettingsProps) {
+export function PortalAccountSettings({ user, load, save, onProfileSaved, logout, canRecoverPassword, googleFeedback, connectGoogle }: SettingsProps) {
   const [account, setAccount] = useState<AccountSettings>();
   const [loadError, setLoadError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [busy, setBusy] = useState<AccountMutation | 'logout'>();
+  const [busy, setBusy] = useState<AccountMutation | 'logout' | 'google'>();
+  const [googleError, setGoogleError] = useState('');
   const [confirmSessions, setConfirmSessions] = useState(false);
   const [notice, setNotice] = useState<{ action: AccountMutation; error: boolean; text: string }>();
 
@@ -107,7 +114,25 @@ export function PortalAccountSettings({ user, load, save, onProfileSaved, logout
 
     {account && <section className="portal-service-panel portal-settings-panel" aria-labelledby="portal-security-heading">
       <h2 id="portal-security-heading">Security</h2>
-      <details className="portal-settings-details">
+      {connectGoogle && <details className="portal-settings-details" open={googleFeedback ? true : undefined}>
+        <summary><span>Google sign-in {account.googleConnected && <small>Connected</small>}</span><ChevronDown size={16} aria-hidden="true" /></summary>
+        <div className="portal-settings-content">
+          <p className="portal-settings-hint">{account.googleConnected ? 'You can sign in to Evolve with your connected Google account.' : 'Use the Google account that matches your Evolve sign-in email.'}</p>
+          {(googleError || googleFeedback) && <Feedback error text={googleError || googleFeedback || ''} />}
+          {!account.googleConnected && <button className="portal-button secondary" type="button" disabled={Boolean(busy)} onClick={async () => {
+            setBusy('google');
+            setGoogleError('');
+            try { await connectGoogle(); }
+            catch (cause) {
+              setGoogleError(cause instanceof Error ? cause.message : 'Could not connect to Google. Try again.');
+              setBusy(undefined);
+            }
+          }}>{busy === 'google' ? 'Opening Google…' : 'Connect Google'}</button>}
+        </div>
+      </details>}
+      {account.hasPassword === false ? canRecoverPassword && <div className="portal-settings-content">
+        <SiteLink className="portal-button secondary" to="/portal/recover">Set an email password</SiteLink>
+      </div> : <details className="portal-settings-details">
         <summary>Change password <ChevronDown size={16} aria-hidden="true" /></summary>
         <form onSubmit={async event => {
           event.preventDefault();
@@ -127,7 +152,7 @@ export function PortalAccountSettings({ user, load, save, onProfileSaved, logout
           {notice?.action === 'password' && <Feedback {...notice} />}
           <button className="portal-button primary" disabled={Boolean(busy)}>{busy === 'password' ? 'Updating…' : 'Update password'}</button>
         </form>
-      </details>
+      </details>}
       <details className="portal-settings-details">
         <summary><span>Sessions <small>{sessionCount}</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
         <div className="portal-settings-content">

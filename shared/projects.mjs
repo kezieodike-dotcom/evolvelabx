@@ -12,6 +12,48 @@ export const hotelDepartmentPreviews = [
   { id: 'management', title: 'Manager overview', description: 'See occupancy, room revenue, arrivals, and open tasks from one dashboard.' },
 ];
 
+export const schoolProjectPreviews = /** @type {const} */ ([
+  { id: 'parent-portal', title: 'Parent portal', description: 'Parents can switch between their children, see each child’s published results and download report cards.' },
+  { id: 'results', title: 'Results uploads', description: 'Teachers upload scores by class and subject, fix flagged rows, and send results for approval before parents can see them.' },
+  { id: 'bursary', title: 'Bursary', description: 'Set term fees, record full or part payments, issue receipts, and see what each family still owes.' },
+  { id: 'school-inventory', title: 'Inventory', description: 'Track books, uniforms, and lab supplies. Log stock received and issued, and see what needs to be reordered.' },
+  { id: 'attendance', title: 'Attendance', description: 'Mark class registers, review absences and late arrivals, and share updates with families.' },
+  { id: 'admissions', title: 'Admissions', description: 'Collect applications and uploaded documents, review missing items, and turn accepted applications into student records.' },
+]);
+
+export const organizationPriorities = /** @type {const} */ ([
+  {
+    id: 'search',
+    title: 'Get found in search',
+    description: 'Help people find you when they search for the services you offer and the places you serve.',
+    features: [
+      'Dedicated pages for your services and service areas',
+      'Clear page titles, fast mobile pages, and indexing checks',
+      'Google Search Console setup to track impressions and clicks',
+    ],
+  },
+  {
+    id: 'sales',
+    title: 'Turn enquiries into sales',
+    description: 'Make it easy to request a quote, book a call, or place an order. Give your sales team a clear next step for every lead.',
+    features: [
+      'Quote and booking forms connected to your CRM or sales pipeline',
+      'A lead owner, deal stage, and follow-up reminder for each enquiry',
+      'Reporting on which sources bring enquiries and won business',
+    ],
+  },
+  {
+    id: 'team',
+    title: 'Give your team a clear next step',
+    description: 'Keep sales, operations, and managers on the same page about who owns the work and what’s holding it up.',
+    features: [
+      'Shared tasks with owners, due dates, and status',
+      'Approval queues and access based on each person’s role',
+      'A manager view of overdue work and pending approvals',
+    ],
+  },
+]);
+
 /**
  * @param {string} id
  * @param {string} group
@@ -39,10 +81,14 @@ export const projects = [
   project('beauty-wellness', 'customer', 'Salons and wellness studios', 'Let people book a service with the right member of staff.',
     'Service prices, staff choices, open slots and deposits.', 'Team calendars, appointment notes and a cancellation list.', 'Booking reminders, deposit records and repeat visit follow-ups.'),
 
-  project('school', 'organization', 'Schools and colleges', 'Handle admissions, student records and school updates.',
-    'School information, admissions forms and a place for school notices.', 'Attendance, student records and an area for parents and staff.', 'Fee records, parent messages and reports for the school office.'),
-  project('organization', 'organization', 'Companies and organizations', 'Give customers a website and staff the tools to do their work.',
-    'Service pages, contact forms and a place for customers to send requests.', 'Staff access, task queues, approvals and shared reports.', 'Connections between customer records, staff requests and email.'),
+  project('school', 'organization', 'Schools and colleges', 'Manage admissions, results, attendance, fees and stock in one place.',
+    'A school website for admissions and notices, with a private parent portal for report cards and fee balances.',
+    'Class registers, score uploads and approvals, bursary records, and stock tools for the school office.',
+    'Link student records to report cards, fee balances, and parent accounts so each team can work from the same records.'),
+  project('organization', 'organization', 'Companies and organizations', 'Get found in search, turn more enquiries into sales, and give your team one place to manage the work.',
+    'Search-friendly service pages with a clear path to request a quote, book a call, or place an order.',
+    'A lead pipeline, shared tasks, and approval queues with owners, deadlines, and access by role.',
+    'Connect your website, CRM, and reporting tools to see where enquiries come from and what happens next.'),
   project('nonprofit', 'organization', 'Nonprofits and charities', 'Take gifts, sign up volunteers and report on your work.',
     'Campaign pages, donation forms and volunteer signups.', 'Donor records, volunteer shifts and a place to track programme work.', 'Gift receipts, sign-up confirmations and figures for reports.'),
   project('clinics', 'organization', 'Clinics and health practices', 'Help patients make appointments and staff manage the schedule.',

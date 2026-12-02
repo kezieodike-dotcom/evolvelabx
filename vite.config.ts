@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 import { DEFAULT_SITE_ORIGIN, contactRedirect, getPageMetadata, injectMetadata, isRetiredPublicPath } from './shared/metadata.mjs';
 import { injectBlogContent } from './shared/blog-html.mjs';
 import { injectResourceContent } from './shared/resource-html.mjs';
+import { injectSitemapContent } from './shared/sitemap-html.mjs';
 const portArgument = process.argv.indexOf('--port');
 const devPort = Number(portArgument >= 0 ? process.argv[portArgument + 1] : process.env.DEV_PORT || 3002);
 
@@ -37,7 +38,7 @@ export default defineConfig(() => {
       transformIndexHtml(html, context) {
         const route = context.originalUrl || context.path;
         const page = injectMetadata(html, getPageMetadata(route, { origin: process.env.APP_URL || DEFAULT_SITE_ORIGIN }));
-        return injectResourceContent(injectBlogContent(page, route), route);
+        return injectSitemapContent(injectResourceContent(injectBlogContent(page, route), route), route);
       },
     }],
     resolve: {

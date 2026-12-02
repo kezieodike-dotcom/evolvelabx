@@ -16,7 +16,12 @@ test('public routes render their page, meaningful heading, navigation and no inv
       assert.match(html,/<h1[ >]/,path);
       assert.match(html,/Main navigation/,path);
       assert.doesNotMatch(html,/99\.98|₦2\.4B|Verified Impact|NDPA 2023 Compliant/,path);
-      if(path.startsWith('/services/'))assert.match(html,/What we can deliver/,path);
+      if (path === '/services/software') {
+        assert.match(html, /Let’s build an app for you\./, path);
+        assert.match(html, /Start your app project/, path);
+      } else if (path.startsWith('/services/')) {
+        assert.match(html, /What we can deliver/, path);
+      }
     }
     globalThis.location=new URL('http://localhost:3002/missing');
     assert.match(renderToString(createElement(App)),/404/);

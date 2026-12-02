@@ -12,4 +12,9 @@ const timer = setInterval(() => {
     if (portal.status === 'rejected') console.error('Check portal notification configuration.');
   }).finally(() => { delivery = undefined; });
 }, 30000);
-process.on('SIGINT',()=> { clearInterval(timer); server.close(async ()=> { await delivery; db.close(); process.exit(0); }); });
+function shutdown() {
+  clearInterval(timer);
+  server.close(async () => { await delivery; db.close(); process.exit(0); });
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

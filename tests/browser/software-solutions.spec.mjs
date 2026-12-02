@@ -5,34 +5,22 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('evx-analytics', 'declined'));
 });
 
-test('the home headline cycles industries without shifting the layout', async ({ page }) => {
+test('the home headline and industry examples stay readable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
   await page.goto('/');
   const hero = page.locator('.hero');
-  const heading = hero.getByRole('heading', { name: 'Build a smarter business for your industry.' });
-  const toggle = hero.getByRole('button', { name: 'Pause headline rotation' });
-  const ending = heading.locator('.hero-heading-ending:visible');
-  await expect(ending).toHaveText('for your hotel.');
+  const heading = hero.getByRole('heading', { name: 'We plan, build, and manage the technology your business runs on.', exact: true });
+  await expect(heading).toBeVisible();
+  await expect(heading.locator('em')).toHaveText('technology');
+  await expect(hero.getByText('Custom software, AI automation, and hands-on training for schools, hotels, banks, and growing businesses.', { exact: true })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const actionPosition = (await hero.getByRole('button', { name: 'Book a Consultation' }).boundingBox()).y;
-  for (const industry of ['supermarket', 'school', 'bank', 'restaurant', 'company', 'hotel']) {
-    await page.clock.fastForward(3000);
-    await expect(ending).toHaveText(`for your ${industry}.`);
-    expect((await hero.getByRole('button', { name: 'Book a Consultation' }).boundingBox()).y).toBe(actionPosition);
-  }
+  await page.clock.fastForward(9000);
+  await expect(heading).toBeVisible();
+  expect((await hero.getByRole('button', { name: 'Book a Consultation' }).boundingBox()).y).toBe(actionPosition);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await toggle.click();
-  await page.clock.fastForward(6000);
-  await expect(ending).toHaveText('for your hotel.');
-  await hero.getByRole('button', { name: 'Resume headline rotation' }).click();
-  await page.clock.fastForward(3000);
-  await expect(ending).toHaveText('for your supermarket.');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(ending).toHaveText('for your industry.');
-  await page.clock.fastForward(6000);
-  await expect(ending).toHaveText('for your industry.');
 });
 
 test('the home software feature opens the industry page and its prefilled consultation', async ({ page }) => {
@@ -44,7 +32,9 @@ test('the home software feature opens the industry page and its prefilled consul
   await expect(page.getByText('HOW WE WORK', { exact: true })).toHaveCount(0);
   await expect(page.getByText('One connected approach', { exact: true })).toHaveCount(0);
   const feature = page.getByRole('region', { name: 'Custom software for your industry' });
-  expect(await feature.evaluate(el => el.nextElementSibling?.id)).toBe('capabilities');
+  const businessIdea = page.getByRole('region', { name: 'Have a new business idea? Let us be your tech team.' });
+  expect(await feature.evaluate(el => el.nextElementSibling?.id)).toBe('business-idea');
+  expect(await businessIdea.evaluate(el => el.nextElementSibling?.id)).toBe('capabilities');
   const cards = page.locator('#capabilities .capability-card');
   await expect(cards).toHaveCount(4);
   await expect(cards.locator('.capability-preview .capability-window')).toHaveCount(4);
@@ -75,6 +65,56 @@ test('the home software feature opens the industry page and its prefilled consul
   await page.keyboard.press('Escape');
   await showcase.getByRole('link', { name: /Schools and colleges/ }).click();
   await expect(page).toHaveURL('/projects/school');
+});
+
+test('the business idea section links to the tech team service and its enquiry', async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.route('**/api/content', route => route.fulfill({ json: [] }));
+  await page.route('**/api/portal/config', route => route.fulfill({
+    json: { demoAvailable: false, softwareRequests: true, softwarePublicEntry: true },
+  }));
+  await page.goto('/');
+  await page.locator('#business-idea').getByRole('link', { name: 'Learn more' }).click({ timeout: 5000 });
+  await expect(page).toHaveURL('/tech-team');
+  await page.reload();
+  const heading = page.getByRole('heading', { level: 1, name: 'Your tech team, from first build to daily support.' });
+  await expect(heading).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hosting and domains' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Staff access' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Backups and recovery' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Maintenance and support' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Sample Evolve workspace/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore workflow automation' })).toHaveAttribute('href', '/services/automation');
+  const faq = page.getByRole('region', { name: 'Common questions' });
+  const answer = faq.getByText('A short note is enough to start.', { exact: false });
+  await expect(answer).toBeHidden();
+  await faq.getByText('Do I need a full project brief?', { exact: true }).press('Enter');
+  await expect(answer).toBeVisible();
+  const resourceCards = page.getByRole('region', { name: 'Plan your project', exact: true });
+  await expect(resourceCards.getByRole('link', { name: /Software project brief/ })).toHaveAttribute('href', '/resources/software-project-brief');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(430);
+
+  const hero = page.getByRole('region', { name: 'Your tech team, from first build to daily support.' });
+  const cta = hero.getByRole('button', { name: 'Talk to our tech team' });
+  await cta.click();
+  const form = page.getByRole('dialog', { name: 'Tell us about your tech needs' });
+  await expect(form.getByLabel('Service of interest')).toHaveValue('software');
+  await expect(form.getByLabel('Business or idea name')).toBeVisible();
+  await expect(form.getByLabel('What would you like help with?')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(cta).toBeFocused();
+
+  const closingLink = page.getByRole('region', { name: 'Ready to plan your project?' }).getByRole('link', { name: 'Get started' });
+  await expect(closingLink).toHaveAttribute('href', '/portal/start');
+  const getStarted = hero.getByRole('link', { name: 'Get started' });
+  await expect(getStarted).toHaveAttribute('href', '/portal/start', { timeout: 5000 });
+  await getStarted.click();
+  await expect(page).toHaveURL('/portal/start');
+  await expect(page.getByRole('heading', { name: 'Start a software project' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send me a link' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL('/portal?return=start');
+  await expect(page.getByRole('heading', { name: 'Sign in to Evolve' })).toBeVisible();
 });
 
 test('the software page plays its background once without controls and honors reduced motion', async ({ page }) => {

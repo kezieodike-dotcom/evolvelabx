@@ -75,6 +75,10 @@ npm start
 
 Production serves the built frontend and API together on `API_PORT` (default 3001). Put it behind an HTTPS reverse proxy and persist `DATABASE_PATH` on durable disk. `npm run preview` only previews static assets and does not run the enquiry backend; use `npm start` for full production checks.
 
+For Dokploy, use the repository's `Dockerfile` with a single replica, point the HTTPS domain at port `3001`, and mount a persistent volume at `/app/data`. Check `/api/health` before directing traffic to the service. Set `APP_URL` to the public HTTPS origin. Use the portal notification variables in `.env.example` for email verification and password recovery.
+
+To enable Google sign-in, create a Google OAuth web client for Evolve and register the exact callback `https://<portal-host>/api/portal/auth/google/callback`. Set `PORTAL_GOOGLE_CLIENT_ID` and `PORTAL_GOOGLE_CLIENT_SECRET` on the server. Existing clients can connect Google from Account settings after signing in. New clients can create an account through `/portal/start` when the software onboarding flags are enabled. Both methods use the same SQLite accounts and workspace permissions.
+
 Build before running the HTTP/static metadata tests: these inspect the actual files in `dist/`, not a mocked document.
 
 ## Review and sharing images

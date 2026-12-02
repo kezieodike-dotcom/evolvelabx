@@ -51,7 +51,7 @@ export function contentLink(item: Pick<Content, 'kind' | 'slug'>) {
     case 'blog': return blogPath(item.slug);
     case 'resource': return resourcePath(item.slug);
     case 'project': return `/projects/${item.slug.slice('project-'.length)}`;
-    case 'app': return `/apps#${item.slug.slice('app-'.length)}`;
+    case 'app': return whiteLabelApps.find(app => item.slug === `app-${app.id}`)?.path ?? null;
     case 'training': return '/solutions#training-schedule-title';
     case 'program': return '/services#program-updates';
     case 'service': return `/services/${item.slug}`;

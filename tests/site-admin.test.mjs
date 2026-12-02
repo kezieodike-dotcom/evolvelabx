@@ -54,12 +54,22 @@ test('website collections publish through staff content with reserved project an
   assert.equal((await save({ ...project, status: 'archived' })).status, 201);
   assert.equal((await request('/projects/hotel')).status, 404);
   assert.doesNotMatch(await (await request('/sitemap.xml')).text(), /\/projects\/hotel</);
+  assert.doesNotMatch(await (await request('/sitemap')).text(), /href="\/projects\/hotel"/);
   assert.deepEqual((await live()).find(item => item.slug === project.slug), { slug: project.slug, kind: project.kind, status: 'archived' });
 
-  const app = { slug: 'app-hotel', kind: 'app', title: 'Hotel operations app', summary: 'Updated app summary', status: 'published' };
+  const app = { slug: 'app-banking', kind: 'app', title: 'Mobile banking app', summary: 'Updated app summary', status: 'published' };
+  assert.equal((await save({ ...app, slug: 'app-hotel' })).status, 409);
   assert.equal((await save(app)).status, 201);
   assert.match((await live()).find(item => item.slug === app.slug).summary, /Updated app summary/);
+  const liveApp = await request('/apps/banking');
+  assert.equal(liveApp.status, 200);
+  assert.match(await liveApp.text(), /<title data-site-meta>Mobile banking app/);
+  assert.match(await (await request('/sitemap.xml')).text(), /\/apps\/banking<\/loc>/);
+  assert.match(await (await request('/sitemap')).text(), /href="\/apps\/banking">Mobile banking app<\/a>/);
   assert.equal((await save({ ...app, status: 'archived' })).status, 201);
+  assert.equal((await request('/apps/banking')).status, 404);
+  assert.doesNotMatch(await (await request('/sitemap.xml')).text(), /\/apps\/banking<\/loc>/);
+  assert.doesNotMatch(await (await request('/sitemap')).text(), /href="\/apps\/banking"/);
   assert.equal((await save({ ...app, status: 'draft' }, 'test-editor')).status, 403);
 });
 

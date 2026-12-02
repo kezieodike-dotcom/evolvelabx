@@ -121,6 +121,28 @@ const hotelQuestions: Question[] = [
   },
 ];
 
+const schoolQuestions: Question[] = [
+  {
+    question: 'Can parents see results for each child?',
+    answer: 'Yes. A parent can switch between the children linked to their account. Each child has a separate record with the results the school has published and a downloadable report card.',
+  },
+  {
+    question: 'Can teachers upload scores from a spreadsheet?',
+    answer: 'Yes. We can set up a class and subject template, flag missing or duplicate entries, and let authorised staff approve results before publishing them to parents.',
+  },
+];
+
+const organizationQuestions: Question[] = [
+  {
+    question: 'How will we know if people are finding us in search?',
+    answer: 'We can set up Google Search Console to track search position, impressions, and clicks. With website and CRM tracking in place, you can also see which pages bring enquiries and which leads turn into sales.',
+  },
+  {
+    question: 'How can we keep sales leads from slipping through?',
+    answer: 'We can send each website enquiry into your CRM or sales pipeline, assign an owner, and give that person a follow-up deadline. Sales managers can see which leads are waiting for a reply or a quote.',
+  },
+];
+
 const commonQuestions: Question[] = [
   {
     question: 'Can we keep the tools and records we already use?',
@@ -136,8 +158,14 @@ const commonQuestions: Question[] = [
   },
 ];
 
+const projectSpecificQuestions: Partial<Record<string, Question[]>> = {
+  hotel: hotelQuestions,
+  school: schoolQuestions,
+  organization: organizationQuestions,
+};
+
 export function projectQuestions(id: string, workspace: string) {
-  const featured = id === 'hotel' ? hotelQuestions : [{ question: 'What could our staff use it for?', answer: workspace }];
+  const featured = projectSpecificQuestions[id] ?? [{ question: 'What could our staff use it for?', answer: workspace }];
   return [...featured, ...commonQuestions];
 }
 

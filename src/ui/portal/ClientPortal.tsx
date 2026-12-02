@@ -5,6 +5,7 @@ import { Brand } from '../Brand';
 import { SiteLink } from '../SiteLink';
 import { FeatureRequestEntry, FeatureRequestWizard, isFeatureRequestStep } from './FeatureRequest';
 import { PortalAccountSettings, type AccountMutation, type AccountSettings } from './PortalAccountSettings';
+import { GoogleSignIn, googleSignInMessage } from './GoogleSignIn';
 import { createPortalRequestId as requestId, PortalField as Field } from './PortalForm';
 import { PortalTeam, type PortalMember } from './PortalTeam';
 import { OpenSoftwareRequest, PortalIdentity, SoftwareRequestsList, StartSoftwareRequest } from './SoftwareRequests';
@@ -29,7 +30,7 @@ type Session = { user: User; organizations: Org[] };
 type Attachment = { id: string; filename: string; size?: number; createdAt?: string };
 type ActionResult = { ticket?: { id?: string; status?: string }; feature?: { id?: string; status?: string }; deliverable?: { id?: string; status?: string }; message?: { id?: string }; token?: string; queued?: boolean };
 type PortalAction = (name: string, fields: Record<string, unknown>) => Promise<ActionResult>;
-type PortalConfig = { demoAvailable: boolean; softwareRequests: boolean };
+type PortalConfig = { demoAvailable: boolean; softwareRequests: boolean; googleSignIn?: boolean };
 
 class PortalError extends Error { status: number; fields?: Record<string, string>; constructor(message: string, status = 0, fields?: Record<string, string>) { super(message); this.status = status; this.fields = fields; } }
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
@@ -71,7 +72,7 @@ function Badge({ children, tone }: { children: ReactNode; tone?: string }) { ret
 function Empty({ icon, title, copy, action }: { icon: ReactNode; title: string; copy: string; action?: ReactNode }) { return <div className="portal-empty"><Icon>{icon}</Icon><h3>{title}</h3><p>{copy}</p>{action}</div>; }
 function Spinner() { return <LoaderCircle className="spin" size={22} aria-label="Loading" />; }
 
-function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, demoAvailable, softwareRequests }: {
+function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, demoAvailable, softwareRequests, googleSignIn, googleFeedback, startProject }: {
   onLogin: (email: string, password: string) => Promise<void>;
   onAcceptInvite: (password?: string) => Promise<void>;
   onDemo: () => Promise<void>;
@@ -80,6 +81,9 @@ function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, 
   signedIn?: User;
   demoAvailable: boolean;
   softwareRequests: boolean;
+  googleSignIn: boolean;
+  googleFeedback?: string;
+  startProject: boolean;
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -112,11 +116,13 @@ function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, 
           <p>{accepting ? (signedIn ? 'Join this workspace as ' + signedIn.email + '.' : 'Set a password to join your organisation.') : 'Open your private client workspace.'}</p>
           {invitePage && !invite && <p className="portal-alert error" role="alert">The invitation link is incomplete.</p>}
           {error && <p className="portal-alert error" role="alert">{error}</p>}
+          {!invitePage && googleFeedback && <p className="portal-alert error" role="alert">{googleFeedback}</p>}
           {!accepting && <Field label="Work email" value={email} onChange={setEmail} type="email" inputMode="email" autoComplete="username" />}
           {(!accepting || !signedIn) && <Field label="Password" value={password} onChange={setPassword} type="password" minLength={accepting ? 10 : undefined} autoComplete={accepting ? 'new-password' : 'current-password'} />}
           <button className="portal-button primary full" disabled={busy || (accepting && !invite)}>
             {busy ? 'Opening workspace…' : accepting ? 'Accept invitation' : 'Open workspace'}
           </button>
+          {!invitePage && googleSignIn && <GoogleSignIn startProject={startProject} />}
           {invitePage && !signedIn && invite && <button className="portal-text-button portal-auth-toggle" type="button" onClick={() => {
             setUseExisting(!useExisting);
             setError('');
@@ -1029,6 +1035,8 @@ export default function ClientPortal({ path = '/portal' }: { path?: string }) {
   const currentOrg = orgs.find(item => item.id === orgId);
   const canStart = !orgs.length || orgs.some(item => item.role === 'admin');
   const softwareEnabled = config?.softwareRequests === true;
+  const googleSignIn = config?.googleSignIn === true;
+  const googleFeedback = googleSignInMessage(params.get('google'));
   const getSession = useCallback(async () => {
     const next = await api<Session>('/api/portal/session');
     let remembered = '';
@@ -1154,14 +1162,19 @@ export default function ClientPortal({ path = '/portal' }: { path?: string }) {
   const token = typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.hash.slice(1)).get('token') || undefined;
   if (softwareEnabled && (section === 'recover' || (section === 'start' && (!session || id === 'verify')))) {
     const mode = section === 'recover' ? 'recover' : 'register';
-    return <PortalIdentity key={mode + ':' + (id || '')} api={api} mode={mode} token={token} onComplete={async kind => {
+    return <PortalIdentity key={mode + ':' + (id || '')} api={api} mode={mode} token={token} googleSignIn={googleSignIn} googleFeedback={googleFeedback} onComplete={async kind => {
       await getSession();
       navigate(kind === 'register' ? '/portal/start' : '/portal', true);
     }} />;
   }
-  if (!session || invitePage) return <Login onLogin={login} onAcceptInvite={acceptInvite} onDemo={demo} invitePage={invitePage} invite={invite} signedIn={session?.user} demoAvailable={config?.demoAvailable === true} softwareRequests={softwareEnabled} />;
+  if (!session || invitePage) return <Login onLogin={login} onAcceptInvite={acceptInvite} onDemo={demo} invitePage={invitePage} invite={invite} signedIn={session?.user} demoAvailable={config?.demoAvailable === true} softwareRequests={softwareEnabled} googleSignIn={googleSignIn} googleFeedback={googleFeedback} startProject={params.get('return') === 'start'} />;
   const personalSettings = <PortalAccountSettings key={session.user.id} user={session.user} load={loadAccountSettings} save={saveAccountSettings}
-    onProfileSaved={user => setSession(current => current?.user.id === user.id ? { ...current, user } : current)} logout={logout} />;
+    onProfileSaved={user => setSession(current => current?.user.id === user.id ? { ...current, user } : current)} logout={logout}
+    canRecoverPassword={softwareEnabled} googleFeedback={googleFeedback}
+    connectGoogle={googleSignIn ? async () => {
+      const { url } = await api<{ url: string }>('/api/portal/auth/google/link', { method: 'POST' });
+      window.location.assign(url);
+    } : undefined} />;
   let softwareContent: ReactNode;
   if (softwareEnabled && section === 'start' && canStart) {
     title = 'Start a software project';
