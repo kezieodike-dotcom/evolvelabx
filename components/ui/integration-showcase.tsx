@@ -90,7 +90,7 @@ export function IntegrationShowcase({ id, title, subtitle, illustrationSrc, grou
 
   return <section id={id} className={cn('section integration-showcase', className)} aria-labelledby={headingId}>
     <div className="container">
-      <div className="integration-showcase-header">
+      <div data-page-hero={asPage || undefined} className="integration-showcase-header">
         <div>
           <Heading id={headingId}>{title}</Heading>
           <p>{subtitle}</p>

@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronLeft, ClipboardCheck, Download, FileText, Globe, MessagesSquare, Workflow } from 'lucide-react';
-import { resourceBlocks, resourceDownload, resourceLibraryIntro, resourcePath, resourcesPath } from '../../shared/resources.mjs';
+import { resourceBlocks, resourceDownload, resourceImage, resourceLibraryIntro, resourcePath, resourcesPath } from '../../shared/resources.mjs';
 import type { Content } from '../content';
 import { SiteLink as Link } from './SiteLink';
 import './resources.css';
@@ -67,7 +67,7 @@ export function HomeResources({ resources }: { resources: Content[] }) {
 
 export function ResourcesPage({ resources }: { resources: Content[] }) {
   return <>
-    <section className="section resource-page-hero">
+    <section data-page-hero className="section resource-page-hero">
       <div className="container">
         <h1>Free resource library</h1>
         <p>{resourceLibraryIntro}</p>
@@ -83,28 +83,42 @@ export function ResourcesPage({ resources }: { resources: Content[] }) {
 export function ResourceBody({ body }: { body: string }) {
   return <>{resourceBlocks(body).map((block, index) => {
     switch (block.type) {
-      case 'heading': return <h2 key={index}>{block.text}</h2>;
+      case 'heading': return <h2 id={`section-${index}`} key={index}>{block.text}</h2>;
       case 'subheading': return <h3 key={index}>{block.text}</h3>;
       case 'paragraph': return <p key={index}>{block.text}</p>;
+      case 'source': return <p className="resource-source" key={index}><a href={block.url}>{block.text}</a></p>;
       case 'list': return <ul key={index}>{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
     }
   })}</>;
 }
 
 export function ResourceDetail({ resource }: { resource: Content }) {
+  const photo = resourceImage(resource.slug);
+  const blocks = resourceBlocks(resource.body);
+  const headings = blocks.flatMap((block, index) => block.type === 'heading' ? [{ label: block.text, index }] : []);
   return <article>
-    <header className="section resource-page-hero">
-      <div className="container resource-detail-heading">
-        <Link to={resourcesPath} className="text-link"><ChevronLeft size={16} aria-hidden="true" /> All resources</Link>
-        <h1>{resource.title}</h1>
-        <p>{resource.summary}</p>
-        <a className="button primary" href={resourceDownload(resource)} download={`${resource.slug}.txt`}>
-          Download as text <Download size={17} aria-hidden="true" />
-        </a>
+    <header data-page-hero className="section resource-page-hero">
+      <div className="container resource-hero-layout">
+        <div className="resource-detail-heading">
+          <Link to={resourcesPath} className="text-link"><ChevronLeft size={16} aria-hidden="true" /> All resources</Link>
+          <h1>{resource.title}</h1>
+          <p>{resource.summary}</p>
+          <a className="button primary" href={resourceDownload(resource)} download={`${resource.slug}.txt`}>
+            Download as text <Download size={17} aria-hidden="true" />
+          </a>
+        </div>
+        {photo && <figure className="resource-figure">
+          <img src={photo.src} alt={photo.alt} />
+          <figcaption>{photo.caption}</figcaption>
+        </figure>}
       </div>
     </header>
-    <div className="section container resource-detail-body">
-      <ResourceBody body={resource.body} />
+    <div className="section container resource-reading-layout">
+      {headings.length > 1 && <nav className="resource-contents" aria-label="In this guide">
+        <strong>In this guide</strong>
+        <ul>{headings.map(({ label, index }) => <li key={index}><a href={`#section-${index}`}>{label}</a></li>)}</ul>
+      </nav>}
+      <div className="resource-detail-body"><ResourceBody body={resource.body} /></div>
     </div>
   </article>;
 }

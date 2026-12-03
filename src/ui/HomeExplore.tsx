@@ -1,3 +1,7 @@
+import { TrainingCards } from './TrainingPage';
+import { trustedBusinessCount } from '../../shared/site-pages.mjs';
+import { trainingTracks } from '../../shared/training.mjs';
+import { HomePrograms } from './HomePrograms';
 import { HomeBlog } from './BlogPage';
 import { HomeImpact } from './ImpactPage';
 import { HomeResources } from './ResourcesPage';
@@ -5,15 +9,8 @@ import { publicBlogPosts, publicProjects, publicResources } from '../siteContent
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { ProjectShowcase } from './ProjectShowcase';
 import type { EnquiryOptions } from './Enquiry';
-import { images } from '../media';
 import { ActivitySchedule, isPublishedActivity, type ActivityFeed } from './ActivitySchedule';
-import { EditorialImage } from './EditorialImage';
 import { SiteLink as Link } from './SiteLink';
-
-const features = [
-  { kind: 'training', title: 'Training for your team', link: '/solutions', action: 'Explore team training' },
-  { kind: 'program', title: 'Programs & projects', link: '/services', action: 'Explore our programs' },
-] as const;
 
 const questions = [
   {
@@ -35,22 +32,22 @@ const questions = [
 ];
 
 export function HomeExplore({ activity, open }: { activity: ActivityFeed; open: (options?: EnquiryOptions) => void }) {
+  const projects = publicProjects(activity.content);
   return <>
-    {features.map(({ kind, title, link, action }) => {
-      if (activity.status !== 'ready' || !activity.content.some(item => isPublishedActivity(item, kind))) return null;
-      const id = kind === 'program' ? 'home-programs' : 'home-training';
-      return <section className="section home-activity" id={id} aria-labelledby={`${id}-title`} key={kind}>
-        <div className="container">
-          <div className="section-top">
-            <h2 id={`${id}-title`}>{title}</h2>
-            <Link to={link} className="text-link">{action} <ArrowUpRight size={18} aria-hidden="true" /></Link>
-          </div>
-          <ActivitySchedule feed={activity} kind={kind} preview />
+    <section className="section home-activity" id="home-training" aria-labelledby="home-training-title">
+      <div className="container">
+        <div className="section-top">
+          <h2 id="home-training-title">Training for your team</h2>
+          <Link to="/solutions" className="text-link">Explore team training <ArrowUpRight size={18} aria-hidden="true" /></Link>
         </div>
-      </section>;
-    })}
+        <TrainingCards />
+        {activity.status === 'ready' && activity.content.some(item => isPublishedActivity(item, 'training')) &&
+          <ActivitySchedule feed={activity} kind="training" preview />}
+      </div>
+    </section>
+    <HomePrograms activity={activity} />
 
-    <ProjectShowcase featuredIds={activity.content.find(entry => entry.slug === 'page-home')?.fields?.featured} open={open} projects={publicProjects(activity.content)} />
+    <ProjectShowcase featuredIds={activity.content.find(entry => entry.slug === 'page-home')?.fields?.featured} open={open} projects={projects} />
 
     <section className="container home-about" id="home-about" aria-labelledby="home-about-title">
       <div className="home-about-copy">
@@ -58,7 +55,11 @@ export function HomeExplore({ activity, open }: { activity: ActivityFeed; open: 
         <p>We help businesses in Nigeria and beyond build better websites, fix everyday problems with software, and teach their teams to use new tools.</p>
         <Link to="/about" className="text-link">Get in touch <ArrowUpRight size={18} aria-hidden="true" /></Link>
       </div>
-      <EditorialImage src={images.collaboration} sizes="(min-width: 900px) 42vw, calc(100vw - 80px)" />
+      <ul className="home-about-stats" aria-label="Evolvelabx in numbers" role="list">
+        <li><strong>{trustedBusinessCount}</strong> Businesses that trust us</li>
+        <li><strong>{projects.length}</strong> Project types</li>
+        <li><strong>{trainingTracks.length}</strong> Training tracks</li>
+      </ul>
     </section>
 
     <HomeImpact />

@@ -4,22 +4,20 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('evx-analytics', 'declined'));
 });
 
-test('program previews keep detail behind keyboard-accessible disclosures', async ({ page }) => {
+test('program cards open dedicated pages when the schedule is empty', async ({ page }) => {
+  await page.route('**/api/content', route => route.fulfill({ json: [] }));
   await page.goto('/services');
-  await expect(page.getByRole('heading', { level: 1, name: 'Programs & projects' })).toBeVisible();
-  const cards = page.getByRole('main').getByRole('article');
-  await expect(cards).toHaveCount(5);
-  await expect(page.getByText('Sample lineup')).toBeVisible();
-  const startup = cards.filter({ has: page.getByRole('heading', { name: 'Startup Launchpad' }) });
-  const detail = startup.getByText('A cohort for early-stage founders', { exact: false });
-  await expect(detail).toBeHidden();
-  const more = startup.locator('summary').filter({ hasText: 'View more' });
-  await more.focus();
-  await expect(more).toBeFocused();
+  const directory = page.getByRole('region', { name: 'Explore programs' });
+  await expect(directory.getByRole('article')).toHaveCount(5);
+  await expect(page.getByText('No upcoming dates announced.')).toHaveCount(0);
+  const startup = directory.getByRole('link', { name: 'Startup Launchpad' });
+  await startup.focus();
   await page.keyboard.press('Enter');
-  await expect(detail).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(detail).toBeHidden();
+  await expect(page).toHaveURL('/programs/startup-launchpad');
+  await expect(page.getByRole('heading', { level: 1, name: 'Startup Launchpad' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What to expect' })).toBeVisible();
+  await page.getByRole('link', { name: 'All programs' }).click();
+  await expect(directory).toBeVisible();
 });
 
 test('the training page opens a training-specific enquiry in one click', async ({ page }) => {

@@ -60,7 +60,7 @@ export function BlogArticle({ post, posts }: { post: Content; posts: Content[] }
         <p>{post.summary}</p>
         <span className="blog-article-credit">By Evolvelabx</span>
       </div>
-      <img className="blog-article-cover" src={post.fields?.coverImage || photo} alt={post.fields?.coverAlt || ''} width={1200} height={630} fetchPriority="high" />
+      <img data-page-hero className="blog-article-cover" src={post.fields?.coverImage || photo} alt={post.fields?.coverAlt || ''} width={1200} height={630} fetchPriority="high" />
       <div className="blog-article-body">
         <BlogBody body={post.body} />
         {related && <SiteLink className="text-link" to={related.path}>{related.label} <ArrowUpRight size={18} aria-hidden="true" /></SiteLink>}

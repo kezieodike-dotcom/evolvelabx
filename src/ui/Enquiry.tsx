@@ -43,7 +43,7 @@ export function Enquiry({ options = {}, onClose, serviceOptions = services }: { 
     dialog.current?.showModal();
     const original = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = original; previous?.focus(); };
+    return () => { document.body.style.overflow = original; previous?.focus({ preventScroll: true }); };
   }, [onClose]);
   useEffect(() => {
     if (Object.keys(fields).length) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();

@@ -5,7 +5,8 @@ import { SiteLink } from './SiteLink';
 import './home-mobile-apps.css';
 
 export function HomeMobileApps({ apps }: { apps: ReturnType<typeof publicApps> }) {
-  if (!apps.length) return null;
+  const featured = apps.filter(app => app.category === 'white-label' || app.id === 'custom');
+  if (!featured.length) return null;
 
   return <section className="section home-mobile-apps" id="home-mobile-apps" aria-labelledby="home-mobile-apps-title">
     <div className="container home-mobile-apps-layout">
@@ -15,9 +16,9 @@ export function HomeMobileApps({ apps }: { apps: ReturnType<typeof publicApps> }
         <SiteLink to={appsPath} className="text-link">Explore all apps <ArrowUpRight size={18} aria-hidden="true" /></SiteLink>
       </div>
       <ul className="home-mobile-apps-grid" role="list">
-        {apps.map(({ id, label, path, Icon }) => <li key={id}>
+        {featured.map(({ id, label, path }) => <li key={id}>
           <SiteLink to={path} className="home-mobile-app-link" data-app={id}>
-            <span className="home-mobile-app-icon"><Icon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+            <img className="home-mobile-app-icon" src={`/media/app-icons/${id}.svg`} width={72} height={72} alt="" loading="lazy" />
             <span>{label}</span>
           </SiteLink>
         </li>)}

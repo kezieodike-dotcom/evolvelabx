@@ -23,7 +23,7 @@ import { injectSitemapContent } from '../shared/sitemap-html.mjs';
 import { mergeResources, resourceBlocks, resourcesPath, starterResources } from '../shared/resources.mjs';
 import { pageDefinitions, logoNames } from '../shared/site-pages.mjs';
 import { projects } from '../shared/projects.mjs';
-import { whiteLabelAppDetails } from '../shared/apps.mjs';
+import { appDetails } from '../shared/apps.mjs';
 import { DEFAULT_SITE_ORIGIN, contactRedirect, draftPolicyPaths, getPageMetadata, injectMetadata, isRetiredPublicPath, isWorkspacePath } from '../shared/metadata.mjs';
 
 const publicKinds = "'service','solution','training','program','blog','resource','project','app','page'";
@@ -32,7 +32,7 @@ const starterResourceSlugs = new Set(starterResources.map(resource => resource.s
 const fixedCatalogSlugs = {
   page: new Set(pageDefinitions.map(page => page.slug)),
   project: new Set(projects.map(({ id }) => `project-${id}`)),
-  app: new Set(whiteLabelAppDetails.map(({ id }) => `app-${id}`)),
+  app: new Set(appDetails.map(({ id }) => `app-${id}`)),
 };
 const alertActions = "'client.changes_requested','portal.feature_requested','portal.critical_ticket','lead.created','content.draft','content.published','content.archived'";
 
@@ -359,7 +359,7 @@ export function createApp({
     }
     res.json({ ok:true });
   });
-  const sitemapRecords = db.prepare("SELECT kind, slug, title, status FROM content WHERE status IN ('published','archived') AND kind IN ('service','solution','project','blog','resource','app') ORDER BY updated_at DESC");
+  const sitemapRecords = db.prepare("SELECT kind, slug, title, status FROM content WHERE status IN ('published','archived') AND kind IN ('service','solution','project','blog','resource','app','program','training') ORDER BY updated_at DESC");
   const sitemapEntries = () => getSitemapEntries(catalog, sitemapRecords.all());
   app.get('/sitemap.xml', (_,res) => {
     const origin=process.env.APP_URL || DEFAULT_SITE_ORIGIN;
@@ -381,7 +381,7 @@ export function createApp({
   app.get('*', (req,res)=> {
     const path=req.path.replace(/\/$/,'')||'/';
     const [,section,slug,...extra]=path.split('/');
-    const kind=({services:'service',solutions:'solution',projects:'project',apps:'app',blog:'blog',resources:'resource'})[section];
+    const kind=({'training-sessions':'training','program-updates':'program',services:'service',solutions:'solution',projects:'project',apps:'app',blog:'blog',resources:'resource'})[section];
     const contentSlug = kind === 'project' || kind === 'app' ? `${kind}-${slug}` : slug;
     const stored = kind && slug && extra.length === 0 && (kind !== 'app' || fixedCatalogSlugs.app.has(contentSlug))
       ? db.prepare('SELECT * FROM content WHERE kind=? AND slug=?').get(kind,contentSlug) : null;

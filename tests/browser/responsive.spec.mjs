@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-import { whiteLabelAppDetails } from '../../shared/apps.mjs';
+import { appDetails } from '../../shared/apps.mjs';
 const routes = ['/', '/services', '/services/consulting', '/solutions', '/software-solutions', '/solutions/hospitality', '/apps', '/apps/banking', '/about', '/privacy', '/admin'];
 test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('evx-analytics','declined'));
@@ -62,7 +62,7 @@ test('the right-side mobile drawer traps focus, closes with Escape and restores 
 });
 test('the home consultation remains keyboard usable on a phone',async({page})=>{
   await page.setViewportSize({width:320,height:780});await page.goto('/');
-  await page.getByRole('button',{name:'Book a Consultation',exact:true}).first().click();
+  await page.getByRole('button',{name:'Get started',exact:true}).click();
   const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
   const input=dialog.getByLabel('Full name',{exact:true});await expect(input).toBeVisible();
   expect(await input.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
@@ -74,7 +74,7 @@ test('200% text and 400%-equivalent reflow retain content and controls',async({p
   await page.setViewportSize({width:390,height:844});await page.goto('/');
   await page.addStyleTag({content:'html { font-size:200% !important; }'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  await expect(page.getByRole('button',{name:'Book a Consultation'}).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:'Get started',exact:true})).toBeVisible();
   await page.setViewportSize({width:320,height:900});
   for(const route of ['/','/services','/about']) {await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
 });
@@ -183,8 +183,11 @@ test('the separate home schedules refresh and match their dedicated pages', asyn
   await page.goto('/');
   const training = page.getByRole('region', { name: 'Training for your team' });
   const programs = page.getByRole('region', { name: 'Programs & projects' });
-  await expect(training).toHaveCount(0);
-  await expect(programs).toHaveCount(0);
+  await expect(training.getByRole('article')).toHaveCount(3);
+  await expect(programs.getByRole('article')).toHaveCount(5);
+  await expect(training.getByRole('link', { name: 'Digital productivity', exact: true })).toHaveAttribute('href', '/training/digital-productivity');
+  await expect(programs.getByRole('link', { name: 'Startup Launchpad', exact: true })).toHaveAttribute('href', '/programs/startup-launchpad');
+  await expect(page.locator('.home-activity .activity-schedule')).toHaveCount(0);
   entries = [previous, program];
   await page.clock.fastForward(30_000);
   await expect(training.getByRole('heading', { name: 'Previous', exact: true })).toBeVisible();
@@ -203,8 +206,11 @@ test('the separate home schedules refresh and match their dedicated pages', asyn
   await training.getByRole('link', { name: 'Explore team training' }).click();
   const schedule = page.getByRole('region', { name: 'Training schedule' });
   await expect(schedule.getByText(upcoming.title)).toBeVisible();
-  await schedule.getByText('View details', { exact: true }).click();
-  await expect(schedule.getByText(upcoming.body)).toBeVisible();
+  await schedule.getByRole('link', { name: 'View session details' }).click();
+  await expect(page).toHaveURL('/training-sessions/' + upcoming.slug);
+  await expect(page.getByText(upcoming.body, { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(schedule).toBeVisible();
 
   await page.goBack();
   await programs.getByRole('link', { name: 'Explore our programs' }).click();
@@ -223,15 +229,15 @@ test('mobile Apps and Programs dropdowns reach their sections and Blog opens art
   await expect(apps).toHaveAttribute('aria-expanded', 'false');
   await expect(drawer.getByRole('link', { name: 'Hotels', exact: true })).toBeHidden();
   await apps.click();
-  for (const { label } of whiteLabelAppDetails) {
+  for (const { label } of appDetails) {
     await expect(drawer.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
 
   await programs.click();
   await expect(apps).toHaveAttribute('aria-expanded', 'false');
   await drawer.getByRole('link', { name: 'Applied AI Lab', exact: true }).click();
-  await expect(page).toHaveURL('/services#applied-ai-lab');
-  await expect(page.locator('#applied-ai-lab')).toBeFocused();
+  await expect(page).toHaveURL('/programs/applied-ai-lab');
+  await expect(page.getByRole('heading', { level: 1, name: 'Applied AI Lab' })).toBeVisible();
   await expect(drawer).toBeHidden();
 
   await toggle.click();

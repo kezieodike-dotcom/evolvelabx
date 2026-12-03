@@ -1,10 +1,15 @@
 export const appsPath = '/apps';
 export const appPath = id => `${appsPath}/${id}`;
 
-export const whiteLabelAppDetails = /** @type {const} */ ([
+export const appDetails = /** @type {const} */ ([
   {
     id: 'banking', label: 'Fintech', title: 'Fintech and banking apps',
     summary: 'Give customers a place to open an account, send money, and track payments from their phones.',
+    category: 'white-label',
+    scenario: 'A transfer from the customer’s perspective',
+    walkthrough: 'A customer chooses a recipient, reviews the amount and confirms a transfer. While the provider processes it, the activity screen shows a pending entry. Once the provider confirms, the customer can open a receipt with the same reference.',
+    deliverable: 'Branded onboarding, a wallet overview and transaction detail screens that support staff can match to provider references.',
+    scope: 'Choose the payment and identity providers, the account types they support and who can review incomplete applications.',
     features: [
       ['Account onboarding', 'Guide customers through sign-up, identity checks, and application updates.'],
       ['Wallets and payments', 'Show balances, let customers send money through your payment provider, and share receipts.'],
@@ -14,6 +19,11 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'crypto-investment', label: 'Crypto', title: 'Crypto and investing apps',
     summary: 'Help users follow their holdings, watch markets, and review account activity on the go.',
+    category: 'white-label',
+    scenario: 'Following a holding through a price change',
+    walkthrough: 'An investor opens a saved portfolio, checks when prices were last updated and sets an alert for an asset. If a feed stops updating, the last update time stays visible so the investor can judge the quote.',
+    deliverable: 'A holdings view, asset watchlist and alert settings tied to the market data sources you select.',
+    scope: 'Agree on supported assets, market data access and how balances enter the app. Trading and custody require a separately agreed provider and scope.',
     features: [
       ['Portfolio overview', 'Display holdings and activity using data from the providers you connect.'],
       ['Watchlists and alerts', 'Let users track assets and set their own price alerts.'],
@@ -23,6 +33,11 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'shopping', label: 'Shopping', title: 'Shopping apps',
     summary: 'Give customers a branded place to browse products, pay, and track orders.',
+    category: 'white-label',
+    scenario: 'From a product page to order collection',
+    walkthrough: 'A shopper chooses a size, selects pickup and pays. Staff see the order and its pickup location. The shopper can check when it is ready and show the order reference at the counter.',
+    deliverable: 'A branded catalogue, checkout and order history, plus the agreed handoff to the team that fulfils orders.',
+    scope: 'Bring sample products, stock locations, fulfilment rules and payment provider details. Decide how cancellations and refunds will appear.',
     features: [
       ['Browse and save', 'Help shoppers find products with search, filters, and saved items.'],
       ['Mobile checkout', 'Let customers choose delivery or pickup and pay through your provider.'],
@@ -32,6 +47,11 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'delivery', label: 'Delivery', title: 'Delivery apps',
     summary: 'Connect customers, dispatchers, and drivers from pickup to drop-off.',
+    category: 'white-label',
+    scenario: 'Following a parcel across town',
+    walkthrough: 'A dispatcher assigns a pickup to a rider. The rider confirms collection and records delivery at the final stop. The customer sees the latest status and the dispatcher can find the proof of delivery.',
+    deliverable: 'A pickup form, a rider’s assigned stops and a tracking view that shares a delivery reference across all three roles.',
+    scope: 'Define delivery zones, dispatch roles, location permissions and the evidence a rider must capture at drop-off.',
     features: [
       ['Pickup requests', 'Collect addresses, delivery instructions, and preferred pickup times.'],
       ['Track a delivery', 'Show customers when a driver picks up or delivers an order.'],
@@ -41,6 +61,11 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'marketplace', label: 'Marketplaces', title: 'Marketplace apps',
     summary: 'Bring buyers and sellers together to list, discover, and buy products or services.',
+    category: 'white-label',
+    scenario: 'From seller listing to fulfilled order',
+    walkthrough: 'A seller publishes an available item. A buyer places an order and the seller confirms dispatch. The marketplace operator can trace a complaint to the listing, order and seller involved.',
+    deliverable: 'Buyer discovery screens, seller listing tools and an operator view for the order and seller records in scope.',
+    scope: 'Agree who can list, how listings are reviewed, how fees work and which provider supports the intended payout arrangement.',
     features: [
       ['Seller profiles', 'Give sellers a place to manage listings, prices, and availability.'],
       ['Product discovery', 'Let buyers search listings, save favorites, and review seller details.'],
@@ -50,6 +75,11 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'booking', label: 'Bookings', title: 'Booking apps',
     summary: 'Help customers find an open time, book a service, and manage their appointments.',
+    category: 'white-label',
+    scenario: 'Rescheduling an appointment',
+    walkthrough: 'A client chooses an available appointment with a team member, then moves it to a later slot. The earlier time opens up again, the staff calendar updates and the next reminder reflects the new time.',
+    deliverable: 'An availability view, booking confirmation and change flow, with the staff schedule connected to the agreed source of availability.',
+    scope: 'Share staff hours, service durations, buffers and cancellation rules. Specify who owns the calendar and whether deposits are required.',
     features: [
       ['Real-time availability', 'Show open slots by service, location, or member of staff.'],
       ['Booking changes', 'Let customers confirm, reschedule, or cancel from their phones.'],
@@ -59,6 +89,11 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'inventory', label: 'Inventory', title: 'Inventory scanner apps',
     summary: 'Let staff scan items, count stock, and log transfers from the shop floor or warehouse.',
+    category: 'white-label',
+    scenario: 'Receiving a short delivery',
+    walkthrough: 'A warehouse sends six cartons to a branch. The receiver scans the barcode and counts five. A proposed first release records five at the branch and keeps the missing carton visible for a supervisor to investigate.',
+    deliverable: 'A branded scanning screen, location-based counts and a transfer record showing the item, quantity, staff member and discrepancy.',
+    scope: 'Bring sample barcodes, units of measure and a stock export. Decide which system owns the balance and whether staff need to count without connectivity.',
     features: [
       ['Scan barcodes', 'Find an item with the phone camera and see its current location and stock count.'],
       ['Count and transfer stock', 'Record stock checks and moves while your team works away from a desk.'],
@@ -68,10 +103,80 @@ export const whiteLabelAppDetails = /** @type {const} */ ([
   {
     id: 'custom', label: 'Custom apps', title: 'Custom mobile apps',
     summary: 'Build a mobile app around the tasks your customers or team need to do.',
+    category: 'custom',
+    scenario: 'Approving a purchase away from the office',
+    walkthrough: 'A branch supervisor raises a request on their phone. The manager checks the amount, approves it or asks for a change, and the supervisor sees the decision alongside the original request.',
+    deliverable: 'A map of the agreed workflow, screens for the people involved and a first release that your team can test with a real task.',
+    scope: 'Choose one workflow, its decision owner, the records it needs and what should happen when a request is returned.',
     features: [
       ['Screens around your workflow', 'Start with the main tasks, then map the screens and roles they need.'],
       ['Connect existing tools', 'Plan connections to your systems so people can use the app alongside their current tools.'],
       ['Plan for launch', 'Agree on the first version, test it with real users, and plan distribution and support.'],
     ],
+  },
+  {
+    id: 'school', category: 'custom', label: 'School portals', title: 'School portal apps',
+    summary: 'Give families one place to check published results, term notices and fee balances for each child.',
+    features: [
+      ['Family accounts', 'Link each parent or guardian to the children whose records they can view.'],
+      ['Term reports', 'Let staff release approved results and let families revisit earlier reports.'],
+      ['Fee balances', 'Show the latest balance from the school’s agreed bursary records.'],
+    ],
+    scenario: 'Publishing an end-of-term report',
+    walkthrough: 'A teacher enters marks, the academic lead signs off and the school publishes the report. A parent opens the correct child’s record and can see which term the grades belong to.',
+    deliverable: 'A family portal, a staff publishing flow and a sample class your team can use to check access and report formatting.',
+    scope: 'Bring a sample report with fictional pupils, the grading rules and an outline of who can publish corrections.',
+  },
+  {
+    id: 'clinics', category: 'custom', label: 'Clinic scheduling', title: 'Clinic scheduling apps',
+    summary: 'Let patients request appointments and give reception a shared view of bookings, changes and available times.',
+    features: [
+      ['Appointment requests', 'Collect a service, preferred time and the contact details needed for a reply.'],
+      ['Reception queue', 'Let reception confirm a slot, propose a different time or mark a cancellation.'],
+      ['Patient updates', 'Show the agreed appointment details and send reminders through the selected channel.'],
+    ],
+    scenario: 'Moving an appointment between sessions',
+    walkthrough: 'A patient asks to move a Wednesday visit. Reception checks the next available session, confirms the new time and releases the old slot. The patient receives the updated appointment details.',
+    deliverable: 'A patient request flow, a reception schedule and a booking history that shows which member of staff confirmed each change.',
+    scope: 'Agree on clinic hours, appointment lengths, reminder wording and staff permissions. Identify any existing scheduling system that must stay in sync.',
+  },
+  {
+    id: 'learning-platform', category: 'custom', label: 'Learning platforms', title: 'Learning and course apps',
+    summary: 'Give learners a course plan they can follow on their phone and let trainers see who still needs support.',
+    features: [
+      ['Course enrolment', 'Connect each learner to the correct course and cohort.'],
+      ['Lessons and activities', 'Organise material into a sequence learners can resume between sessions.'],
+      ['Completion reports', 'Show trainers who has finished the required activities and who has work remaining.'],
+    ],
+    scenario: 'Finishing a course after a workshop',
+    walkthrough: 'A learner returns to the last unfinished lesson and submits the final exercise. The trainer reviews it, records completion and exports a cohort list for follow-up.',
+    deliverable: 'A learner course view, trainer review tools and a completion report configured around one sample course.',
+    scope: 'Share a sample lesson, content formats and completion rules. Identify who uploads material and whether enrolment connects to payments or an existing learning system.',
+  },
+  {
+    id: 'field-services', category: 'custom', label: 'Field service', title: 'Field-service dispatch apps',
+    summary: 'Assign repair visits, put job instructions in technicians’ hands and bring completion notes back to the office.',
+    features: [
+      ['Dispatch board', 'Match jobs to technicians and keep the visit window visible to the office.'],
+      ['Mobile job sheet', 'Give the technician site details, instructions and a place to record work performed.'],
+      ['Completion review', 'Send the finished job sheet back to the office for approval and invoicing.'],
+    ],
+    scenario: 'Closing a repair visit',
+    walkthrough: 'A dispatcher assigns a faulty pump to a technician. On site, the technician records the repair and the part used. The office reviews the job sheet before passing the approved details to billing.',
+    deliverable: 'A dispatch view, a technician’s job list and a completion record that links each visit to a customer and site.',
+    scope: 'Share an anonymised job sheet, service areas and sign-off rules. Decide how technicians will record work at sites with limited connectivity.',
+  },
+  {
+    id: 'associations', category: 'custom', label: 'Member management', title: 'Member management apps',
+    summary: 'Give members access to renewals and events while staff keep membership status and dues records in order.',
+    features: [
+      ['Member profiles', 'Let members check their details and see their current membership period.'],
+      ['Renewal tracking', 'Give staff a queue of due, pending and confirmed renewals.'],
+      ['Event registration', 'Connect registrations to a member record and produce a check-in list.'],
+    ],
+    scenario: 'Renewing before an annual meeting',
+    walkthrough: 'A member submits a renewal and sees it marked as pending. Once the treasurer matches the payment, the new expiry date appears in the member’s profile and staff can confirm eligibility for the meeting.',
+    deliverable: 'A member self-service view, a staff renewal queue and an event register linked to membership status.',
+    scope: 'Agree membership tiers, renewal dates and who can confirm payments. Bring a sample member register with personal details removed.',
   },
 ]);

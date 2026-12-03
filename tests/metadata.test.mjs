@@ -12,18 +12,20 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    for (const route of Object.keys(catalog).filter(path => !['/admin', '/privacy', '/terms'].includes(path))) {
+    const images = new Set();
+    for (const route of Object.keys(catalog)) {
       const response = await fetch(base + route);
       assert.equal(response.status, 200);
       const html = await response.text();
       const isArticle = route.startsWith('/blog/');
-      const expectedImageDirectory = isArticle ? '/media/blog/' : '/social/';
       assert.match(html, /property="og:image" content="https:\/\/evolvelabx\.example\/[^" ]+\.jpg"/);
       assert.match(html, /property="og:image:width" content="1200"/);
       assert.match(html, /property="og:image:height" content="630"/);
       assert.match(html, /property="og:image:alt"/);
       const imageUrl = html.match(/property="og:image" content="([^"]+)"/)[1];
-      assert.ok(new URL(imageUrl).pathname.startsWith(expectedImageDirectory), route);
+      assert.ok(new URL(imageUrl).pathname.startsWith('/social/cards/'), route);
+      assert.ok(!images.has(imageUrl), `Expected a dedicated card for ${route}`);
+      images.add(imageUrl);
       if (isArticle) {
         assert.match(html, /property="og:type" content="article"/);
         assert.match(html, /"@type":"BlogPosting"/);

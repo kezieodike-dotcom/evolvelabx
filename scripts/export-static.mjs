@@ -14,6 +14,8 @@ for (const route of [...Object.keys(catalog), '/404']) {
   const html = injectMetadata(template, getPageMetadata(route, { origin, found: route !== '/404' }));
   await writeFile(target, injectSitemapContent(injectResourceContent(injectBlogContent(html, route), route), route));
 }
+const profile = resolve('dist/company-profile.html');
+await writeFile(profile, injectMetadata(await readFile(profile, 'utf8'), getPageMetadata('/company-profile.html', { origin })));
 const routes = Object.keys(catalog).filter(route => !isWorkspacePath(route) && !draftPolicyPaths.has(route));
 await writeFile(resolve('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(route=>`<url><loc>${escapeHtml(new URL(route,origin).href)}</loc></url>`).join('')}</urlset>\n`);
 await writeFile(resolve('dist/robots.txt'), `User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${new URL('/sitemap.xml',origin).href}\n`);

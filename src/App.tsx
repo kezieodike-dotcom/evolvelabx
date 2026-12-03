@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Content, routeKind, services } from './content';
-import type { ActivityFeed } from './ui/ActivitySchedule';
+import { ActivityDetail, type ActivityFeed } from './ui/ActivitySchedule';
 import { publicApps, publicBlogPosts, publicProjects, publicResources, siteContent } from './siteContent';
 import { ProjectShowcase } from './ui/ProjectShowcase';
 import { ProjectPage } from './ui/ProjectPage';
@@ -14,8 +14,10 @@ import { ResourceDetail, ResourcesPage } from './ui/ResourcesPage';
 import { resourcesPath } from '../shared/resources.mjs';
 import { ImpactPage } from './ui/ImpactPage';
 import { AboutPage } from './ui/AboutPage';
-import { ProgramsPage } from './ui/ProgramsPage';
-import { TrainingPage } from './ui/TrainingPage';
+import { programs } from './programs';
+import { ProgramsPage, ProgramDetail } from './ui/ProgramsPage';
+import { trainingPath, trainingTracks } from '../shared/training.mjs';
+import { TrainingPage, TrainingDetail } from './ui/TrainingPage';
 import { SoftwareSolutions, softwareSolutionsPath } from './ui/SoftwareSolutions';
 import { TechTeamPage } from './ui/TechTeamPage';
 import { SiteLink as Link } from './ui/SiteLink';
@@ -123,7 +125,7 @@ export default function App(){
   if (isReferral) return <>
     <PageMetadata path={path} found />
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <SiteHeader path={path} apps={publicApps(content)} onConsultation={() => open({ referralCode: referralCodeForPath(path) })} />
+    <SiteHeader path={path} apps={publicApps(content)} onConsultation={intent => open({ intent, referralCode: referralCodeForPath(path) })} />
     <main id="main-content" tabIndex={-1}>
       <section className="container section legal-page">
         <h1>Tell us what your business needs.</h1>
@@ -142,14 +144,19 @@ export default function App(){
   const project = projects.find(entry => entry.path === path);
   const projectMetadata = project && content.find(entry => entry.kind === 'project' && entry.slug === `project-${project.id}`);
   const posts = publicBlogPosts(content);
+  const program = programs.find(entry => entry.path === path);
+  const trainingTrack = trainingTracks.find(entry => trainingPath(entry.id) === path);
+  const activityKind = { 'program-updates': 'program', 'training-sessions': 'training' }[section];
+  const isActivityDetail = !!activityKind && !!slug && !extra.length;
+  const update = isActivityDetail ? content.find(entry => entry.kind === activityKind && entry.slug === slug && entry.status === 'published') : undefined;
   const isArticlePath = section === 'blog' && !!slug && extra.length === 0;
   const blogPost = isArticlePath ? posts.find(entry => entry.slug === slug) : undefined;
   const resources = publicResources(content);
   const isResourceDetail = section === 'resources' && !!slug && extra.length === 0;
   const resource = isResourceDetail ? resources.find(entry => entry.slug === slug) : undefined;
-  const loadingPublication = ((isArticlePath && !blogPost) || (isResourceDetail && !resource)) && feed.status === 'loading';
-  return <>{!loadingPublication && <PageMetadata path={path} item={blogPost || resource || appMetadata || projectMetadata || item} found={!!blogPost||!!resource||!!appDetail||path===resourcesPath||path==='/impact'||!!project||path==='/projects'||path===appsPath||path==='/blog'||path===softwareSolutionsPath||path===techTeamPath||path===sitemapPath||path==='/'||path==='/about'||!!(kind&&(!slug||item))||!!(legal[section]&&!slug&&extra.length===0)}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader path={path} apps={apps} onConsultation={()=>open()}/>
-    <main id="main-content" tabIndex={-1}>{path==='/'?<HomePage open={open} activity={feed}/>:path===sitemapPath?<SitemapPage content={content}/>:path==='/projects'?<ProjectShowcase open={open} projects={projects} catalog/>:project?<ProjectPage project={project} relatedProjects={projects} posts={posts} open={open}/>:path===appsPath?<AppsPage open={open} apps={apps}/>:appDetail?<AppDetail open={open} app={appDetail}/>:path==='/blog'?<BlogPage posts={posts}/>:blogPost?<BlogArticle post={blogPost} posts={posts}/>:path===resourcesPath?<ResourcesPage resources={resources}/>:resource?<ResourceDetail resource={resource}/>:loadingPublication?<p className="section container" role="status">{isResourceDetail ? 'Loading resource…' : 'Loading article…'}</p>:path==='/impact'?<ImpactPage page={content.find(entry=>entry.slug==='page-impact')}/>:path===softwareSolutionsPath?<SoftwareSolutions open={open} projects={projects}/>:path===techTeamPath?<TechTeamPage open={open} resources={resources}/>:path==='/services'?<ProgramsPage activity={feed}/>:path==='/solutions'?<TrainingPage open={open} activity={feed}/>:kind&&slug&&item?<Detail item={item} content={content} open={open}/>:path==='/about'?<AboutPage page={content.find(entry=>entry.slug==='page-about')} open={open}/>:legal[section]&&!slug?<article className="container legal-page"><span className="eyebrow">EVOLVELABX / POLICIES</span><h1>{legal[section].title}</h1>{legal[section].paragraphs.map(p=><p key={p}>{p}</p>)}<Link to="/about" className="text-link">Contact the team <ArrowRight size={16}/></Link></article>:<section className="container empty-state section"><span className="eyebrow">404 / A DIFFERENT DIRECTION</span><h1>Let’s get you back on track.</h1><p>This page couldn’t be found.</p><Link to="/" className="button primary">Back to home <ArrowRight size={18}/></Link></section>}</main>
+  const loadingPublication = ((isActivityDetail && !update) || (isArticlePath && !blogPost) || (isResourceDetail && !resource)) && feed.status === 'loading';
+  return <>{!loadingPublication && <PageMetadata path={path} item={update || blogPost || resource || appMetadata || projectMetadata || item} found={!!trainingTrack||!!program||!!update||!!blogPost||!!resource||!!appDetail||path===resourcesPath||path==='/impact'||!!project||path==='/projects'||path===appsPath||path==='/blog'||path===softwareSolutionsPath||path===techTeamPath||path===sitemapPath||path==='/'||path==='/about'||!!(kind&&(!slug||item))||!!(legal[section]&&!slug&&extra.length===0)}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader path={path} apps={apps} onConsultation={intent=>open({ intent })}/>
+    <main id="main-content" tabIndex={-1}>{path==='/'?<HomePage open={open} activity={feed}/>:path===sitemapPath?<SitemapPage content={content}/>:path==='/projects'?<ProjectShowcase open={open} projects={projects} catalog/>:project?<ProjectPage project={project} relatedProjects={projects} posts={posts} open={open}/>:path===appsPath?<AppsPage open={open} apps={apps}/>:appDetail?<AppDetail open={open} app={appDetail}/>:path==='/blog'?<BlogPage posts={posts}/>:blogPost?<BlogArticle post={blogPost} posts={posts}/>:path===resourcesPath?<ResourcesPage resources={resources}/>:resource?<ResourceDetail resource={resource}/>:loadingPublication?<p className="section container" role="status">{isActivityDetail ? 'Loading details…' : isResourceDetail ? 'Loading resource…' : 'Loading article…'}</p>:path==='/impact'?<ImpactPage page={content.find(entry=>entry.slug==='page-impact')}/>:path===softwareSolutionsPath?<SoftwareSolutions open={open} projects={projects}/>:path===techTeamPath?<TechTeamPage open={open} resources={resources}/>:program?<ProgramDetail program={program} open={open}/>:trainingTrack?<TrainingDetail track={trainingTrack} open={open}/>:update?<ActivityDetail item={update}/>:path==='/services'?<ProgramsPage activity={feed}/>:path==='/solutions'?<TrainingPage open={open} activity={feed}/>:kind&&slug&&item?<Detail item={item} content={content} open={open}/>:path==='/about'?<AboutPage page={content.find(entry=>entry.slug==='page-about')} open={open}/>:legal[section]&&!slug?<article className="container legal-page"><span className="eyebrow">EVOLVELABX / POLICIES</span><h1>{legal[section].title}</h1>{legal[section].paragraphs.map(p=><p key={p}>{p}</p>)}<Link to="/about" className="text-link">Contact the team <ArrowRight size={16}/></Link></article>:<section className="container empty-state section"><span className="eyebrow">404 / A DIFFERENT DIRECTION</span><h1>Let’s get you back on track.</h1><p>This page couldn’t be found.</p><Link to="/" className="button primary">Back to home <ArrowRight size={18}/></Link></section>}</main>
     <SiteFooter content={content} policies={Object.entries(legal)}
       onConsultation={() => open()} onCookieSettings={() => setAnalytics(null)} />
     {enquiry && <Enquiry options={enquiry} onClose={close} serviceOptions={serviceOptions}/>}{analytics===null && <div className="cookie-notice" role="region" aria-label="Analytics preference"><div><strong>A little insight, with your permission.</strong><p>Allow optional aggregate analytics to help us improve the site. <Link to="/cookies">Learn more</Link></p></div><div><button className="button subtle" onClick={()=>consent('declined')}>Decline</button><button className="button primary" onClick={()=>consent('accepted')}>Accept analytics</button></div></div>}

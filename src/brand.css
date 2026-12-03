@@ -62,7 +62,12 @@ main:focus { outline:none; }
 .skip-link:focus { top:var(--space-4); }
 
 /* Navigation: desktop disclosure is defined once at 960px in mobile.css. */
-.site-header { position:relative; z-index:30; background:#fff; border-bottom:1px solid var(--color-border); }
+.site-header { position:sticky; top:0; z-index:30; background:#fff; border-bottom:1px solid var(--color-border); }
+.site-header ~ #main-content :is([id],a,button,summary) { scroll-margin-block-start:var(--header-height); }
+.header-contact { flex:none; white-space:nowrap; }
+@media (max-width:959px) {
+  .header-contact { margin-inline-start:auto; min-height:2.75rem; padding:.55rem .875rem; }
+}
 .header-inner { min-height:var(--header-height); display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
 .header-brand { min-width:0; flex-shrink:1; }
 .brand { display:block; width:8.25rem; max-width:100%; height:auto; }
@@ -104,6 +109,7 @@ main:focus { outline:none; }
 .refined-home .hero h1 em { color:var(--color-primary); font-family:Georgia,'Times New Roman',serif; font-weight:400; }
 .hero-copy>p { max-width:48ch; margin-inline:auto; margin-top:var(--description-gap); font-size:var(--font-lead); line-height:1.55; }
 .hero-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--space-3) var(--space-6); margin-top:var(--cta-gap); }
+.refined-home .hero-actions>.button { width:min(100%, clamp(10.5rem, 9rem + 5vw, 13.5rem)); margin-inline:auto; }
 .hero-audience { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--space-3); margin-bottom:var(--eyebrow-gap); color:var(--color-primary); font-size:var(--font-small); font-weight:650; }
 .hero-avatars { display:flex; padding-inline-end:.125rem; }
 .hero-avatars img { width:2.125rem; height:2.125rem; object-fit:cover; border:2px solid #fff; border-radius:50%; background:#e4efe8; }
@@ -139,7 +145,7 @@ main:focus { outline:none; }
 .tone-training { --card-bg:#fff3e8; --card-border:#f3ddc4; --card-accent:#945319; --card-icon:#ffe6cc; }
 .capability-icon { width:2.75rem; height:2.75rem; display:grid; place-items:center; border-radius:.75rem; background:var(--card-icon,var(--color-surface)); color:var(--card-accent,var(--color-primary)); }
 .capability-icon svg { width:1.5rem; height:1.5rem; }
-.home-activity + .home-activity { background:var(--color-surface); }
+.home-activity .activity-schedule { margin-top:var(--section-header-gap); }
 .home-business-idea { padding-block:clamp(var(--space-10),6vw,var(--space-20)); background:#edf5e5; }
 .home-business-idea-inner { display:grid; align-items:center; gap:clamp(var(--space-6),5vw,var(--space-16)); }
 .home-business-idea h2 span { display:block; color:var(--color-primary); }
@@ -161,8 +167,13 @@ main:focus { outline:none; }
 .activity-details summary::-webkit-details-marker { display:none; }
 .activity-details[open] summary svg { rotate:180deg; }
 .activity-details p+p { margin-top:.5rem; }
-.home-about { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:var(--space-6); padding:var(--card-padding); border-radius:var(--radius-card); background:var(--color-surface); }
-.home-about>img { width:100%; height:auto; border-radius:var(--radius-field); }
+.home-about { display:grid; align-items:center; gap:var(--space-6); background:var(--color-background); }
+.home-about-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); padding:0; margin:0; list-style:none; }
+.home-about-stats li { border-top:1px solid var(--color-border); padding-top:var(--space-3); font-size:var(--font-small); }
+.home-about-stats strong { display:block; margin-bottom:var(--space-1); color:var(--color-primary); font-size:clamp(2rem,4vw,3.5rem); letter-spacing:-.04em; line-height:1.1; }
+@media (min-width:900px) {
+  .home-about { grid-template-columns:1fr 1fr; gap:var(--space-12); }
+}
 .home-about-copy { min-width:0; }
 .home-about-copy .text-link { margin-top:var(--space-4); }
 .home-faq { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-5); padding-bottom:0; }

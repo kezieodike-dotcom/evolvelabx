@@ -1,130 +1,611 @@
 [
   {
+    "route": "/training/ai-for-everyday-work",
+    "title": "AI for everyday work",
+    "image": "/social/cards/training-ai-for-everyday-work.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/training/digital-productivity",
+    "title": "Digital productivity",
+    "image": "/social/cards/training-digital-productivity.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/training/systems-onboarding",
+    "title": "Systems onboarding",
+    "image": "/social/cards/training-systems-onboarding.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/programs/startup-launchpad",
+    "title": "Startup Launchpad",
+    "image": "/social/cards/programs-startup-launchpad.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/programs/applied-ai-lab",
+    "title": "Applied AI Lab",
+    "image": "/social/cards/programs-applied-ai-lab.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/programs/top-100-startups",
+    "title": "Top 100 Startups Making Impact",
+    "image": "/social/cards/programs-top-100-startups.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/programs/hotel-impact-report",
+    "title": "Hotel Impact Report",
+    "image": "/social/cards/programs-hotel-impact-report.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/programs/top-10-tools",
+    "title": "Top 10 Tools in Practice",
+    "image": "/social/cards/programs-top-10-tools.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog/blog-website-first",
+    "title": "Small business website checklist for mobile visitors",
+    "image": "/social/cards/blog-blog-website-first.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog/blog-ai-workflow",
+    "title": "How to use AI in a small business workflow",
+    "image": "/social/cards/blog-blog-ai-workflow.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog/blog-team-training",
+    "title": "How to train staff on new business software",
+    "image": "/social/cards/blog-blog-team-training.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog/hotel-direct-booking-website",
+    "title": "Hotel direct booking website checklist",
+    "image": "/social/cards/blog-hotel-direct-booking-website.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog/school-management-software-checklist",
+    "title": "School management software checklist for administrators",
+    "image": "/social/cards/blog-school-management-software-checklist.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog/supermarket-inventory-management",
+    "title": "Supermarket inventory management checklist",
+    "image": "/social/cards/blog-supermarket-inventory-management.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/resources/founder-startup-checklist",
+    "title": "Founder’s startup checklist",
+    "image": "/social/cards/resources-founder-startup-checklist.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/resources/website-launch-checklist",
+    "title": "Website launch checklist",
+    "image": "/social/cards/resources-website-launch-checklist.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/resources/software-project-brief",
+    "title": "Software project brief",
+    "image": "/social/cards/resources-software-project-brief.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/resources/ai-workflow-worksheet",
+    "title": "AI workflow worksheet",
+    "image": "/social/cards/resources-ai-workflow-worksheet.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/resources/customer-interview-guide",
+    "title": "Customer interview guide",
+    "image": "/social/cards/resources-customer-interview-guide.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/hotel",
+    "title": "Custom hotel management software",
+    "image": "/social/cards/projects-hotel.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/supermarket",
+    "title": "Supermarket POS and inventory software",
+    "image": "/social/cards/projects-supermarket.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/online-store",
+    "title": "Custom e-commerce website development",
+    "image": "/social/cards/projects-online-store.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/restaurant",
+    "title": "Restaurant ordering and booking software",
+    "image": "/social/cards/projects-restaurant.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/events",
+    "title": "Event ticketing and venue software",
+    "image": "/social/cards/projects-events.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/beauty-wellness",
+    "title": "Salon and wellness booking software",
+    "image": "/social/cards/projects-beauty-wellness.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/school",
+    "title": "Custom school management software",
+    "image": "/social/cards/projects-school.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/organization",
+    "title": "Company websites, SEO and sales tools",
+    "image": "/social/cards/projects-organization.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/nonprofit",
+    "title": "Nonprofit donation and volunteer software",
+    "image": "/social/cards/projects-nonprofit.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/clinics",
+    "title": "Clinic appointment software",
+    "image": "/social/cards/projects-clinics.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/learning-platform",
+    "title": "Custom learning platform development",
+    "image": "/social/cards/projects-learning-platform.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/associations",
+    "title": "Association membership software",
+    "image": "/social/cards/projects-associations.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/inventory",
+    "title": "Warehouse inventory management software",
+    "image": "/social/cards/projects-inventory.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/logistics",
+    "title": "Custom logistics and delivery software",
+    "image": "/social/cards/projects-logistics.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/property",
+    "title": "Real estate listing and enquiry software",
+    "image": "/social/cards/projects-property.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/field-services",
+    "title": "Field service scheduling software",
+    "image": "/social/cards/projects-field-services.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/manufacturing",
+    "title": "Manufacturing order and inventory software",
+    "image": "/social/cards/projects-manufacturing.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/hospitality-groups",
+    "title": "Multi-location franchise software",
+    "image": "/social/cards/projects-hospitality-groups.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/banking",
+    "title": "Banking operations software",
+    "image": "/social/cards/projects-banking.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/crypto-investment",
+    "title": "Investment operations software",
+    "image": "/social/cards/projects-crypto-investment.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/cooperatives",
+    "title": "Cooperative and savings group software",
+    "image": "/social/cards/projects-cooperatives.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/insurance",
+    "title": "Insurance application workflow software",
+    "image": "/social/cards/projects-insurance.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/invoice-payments",
+    "title": "Custom invoicing and payment portals",
+    "image": "/social/cards/projects-invoice-payments.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects/custom",
+    "title": "Custom business software development",
+    "image": "/social/cards/projects-custom.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/banking",
+    "title": "Fintech and mobile banking app development",
+    "image": "/social/cards/apps-banking.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/crypto-investment",
+    "title": "Crypto portfolio app development",
+    "image": "/social/cards/apps-crypto-investment.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/shopping",
+    "title": "E-commerce mobile app development",
+    "image": "/social/cards/apps-shopping.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/delivery",
+    "title": "Delivery tracking app development",
+    "image": "/social/cards/apps-delivery.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/marketplace",
+    "title": "Multi-vendor marketplace app development",
+    "image": "/social/cards/apps-marketplace.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/booking",
+    "title": "Appointment booking app development",
+    "image": "/social/cards/apps-booking.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/inventory",
+    "title": "Barcode and inventory scanner app development",
+    "image": "/social/cards/apps-inventory.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/custom",
+    "title": "Custom mobile app development",
+    "image": "/social/cards/apps-custom.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/school",
+    "title": "School portal apps",
+    "image": "/social/cards/apps-school.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/clinics",
+    "title": "Clinic scheduling apps",
+    "image": "/social/cards/apps-clinics.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/learning-platform",
+    "title": "Learning and course apps",
+    "image": "/social/cards/apps-learning-platform.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/field-services",
+    "title": "Field-service dispatch apps",
+    "image": "/social/cards/apps-field-services.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/apps/associations",
+    "title": "Member management apps",
+    "image": "/social/cards/apps-associations.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "route": "/",
     "title": "Technology consulting, software & AI automation",
-    "image": "/social/home-hero.jpg",
+    "image": "/social/cards/home.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/services",
     "title": "Programs & projects",
-    "image": "/social/services-hero.jpg",
+    "image": "/social/cards/services.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/solutions",
     "title": "Training for organizations",
-    "image": "/social/solutions-hero.jpg",
+    "image": "/social/cards/solutions.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/about",
     "title": "About & contact Evolvelabx",
-    "image": "/social/about-hero.jpg",
+    "image": "/social/cards/about.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
+  },
+  {
+    "route": "/privacy",
+    "title": "Privacy notice",
+    "image": "/social/cards/privacy.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/terms",
+    "title": "Terms of use",
+    "image": "/social/cards/terms.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/cookies",
+    "title": "Cookies & analytics",
+    "image": "/social/cards/cookies.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/accessibility",
+    "title": "Accessibility",
+    "image": "/social/cards/accessibility.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/admin",
+    "title": "Staff workspace",
+    "image": "/social/cards/admin.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/projects",
+    "title": "Custom software development by industry",
+    "image": "/social/cards/projects.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/resources",
+    "title": "Free resource library",
+    "image": "/social/cards/resources.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/portal",
+    "title": "Client portal",
+    "image": "/social/cards/portal.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/refer",
+    "title": "Talk to Evolvelabx",
+    "image": "/social/cards/refer.jpg",
+    "width": 1200,
+    "height": 630
   },
   {
     "route": "/software-solutions",
     "title": "Custom software for your industry",
-    "image": "/social/software-solutions-hero.jpg",
+    "image": "/social/cards/software-solutions.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
+  },
+  {
+    "route": "/apps",
+    "title": "White-label and custom mobile app development",
+    "image": "/social/cards/apps.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/blog",
+    "title": "Blog",
+    "image": "/social/cards/blog.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/impact",
+    "title": "Our impact",
+    "image": "/social/cards/impact.jpg",
+    "width": 1200,
+    "height": 630
   },
   {
     "route": "/tech-team",
     "title": "Your tech team for software and managed IT",
-    "image": "/social/tech-team-hero.jpg",
+    "image": "/social/cards/tech-team.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
+  },
+  {
+    "route": "/sitemap",
+    "title": "Sitemap for apps and software development",
+    "image": "/social/cards/sitemap.jpg",
+    "width": 1200,
+    "height": 630
   },
   {
     "route": "/services/consulting",
     "title": "Technology consulting",
-    "image": "/social/services-consulting-hero.jpg",
+    "image": "/social/cards/services-consulting.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/services/software",
     "title": "Software engineering",
-    "image": "/social/services-software-hero.jpg",
+    "image": "/social/cards/services-software.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/services/automation",
     "title": "AI & workflow automation",
-    "image": "/social/services-automation-hero.jpg",
+    "image": "/social/cards/services-automation.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/services/websites",
     "title": "Websites & e-commerce",
-    "image": "/social/services-websites-hero.jpg",
+    "image": "/social/cards/services-websites.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/services/training",
     "title": "Training & managed support",
-    "image": "/social/services-training-hero.jpg",
+    "image": "/social/cards/services-training.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/solutions/hospitality",
     "title": "Hospitality technology",
-    "image": "/social/solutions-hospitality-hero.jpg",
+    "image": "/social/cards/solutions-hospitality.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/solutions/retail",
     "title": "Retail & commerce",
-    "image": "/social/solutions-retail-hero.jpg",
+    "image": "/social/cards/solutions-retail.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/solutions/corporate",
     "title": "Corporate operations",
-    "image": "/social/solutions-corporate-hero.jpg",
+    "image": "/social/cards/solutions-corporate.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/solutions/nonprofits",
     "title": "Nonprofits & institutions",
-    "image": "/social/solutions-nonprofits-hero.jpg",
+    "image": "/social/cards/solutions-nonprofits.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
   },
   {
     "route": "/solutions/education",
     "title": "Education",
-    "image": "/social/solutions-education-hero.jpg",
+    "image": "/social/cards/solutions-education.jpg",
     "width": 1200,
-    "height": 630,
-    "source": "Public page header and hero screenshot"
+    "height": 630
+  },
+  {
+    "route": "/company-profile.html",
+    "title": "Company capabilities overview",
+    "image": "/social/cards/company-profile.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
+    "route": "/404",
+    "title": "Page not found",
+    "image": "/social/cards/404.jpg",
+    "width": 1200,
+    "height": 630
   }
 ]

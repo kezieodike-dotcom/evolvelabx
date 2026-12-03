@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { techTeamPath } from '../../shared/metadata.mjs';
-import { defaultHomeHeadline, defaultHomeSummary } from '../../shared/site-pages.mjs';
+import { defaultHomeHeadline, defaultHomeSummary, trustedBusinessCount } from '../../shared/site-pages.mjs';
 import type { Content } from '../content';
 import { publicApps } from '../siteContent';
 import profileOne from '../assets/images/portraits/profile-1.webp';
@@ -57,20 +57,19 @@ export function HomePage({ open, activity }: { open: (options?: EnquiryOptions) 
   const services = content.filter((item): item is Content & { slug: CapabilitySlug } => item.kind === 'service' && isCapabilitySlug(item.slug));
   const reveal = useReveal(content.map(item => `${item.kind}/${item.slug}`).join('|'));
   return <div className="refined-home" ref={reveal}>
-    <section className="hero">
+    <section className="hero" id="home-hero">
       <div className="container">
         <div className="hero-copy">
           <div className="hero-audience">
             <span className="hero-avatars" aria-hidden="true">{[profileOne, profileTwo, profileThree].map(profile => <img key={profile} src={profile} alt="" width={34} height={34} />)}</span>
-            <span>Trusted by 136 businesses</span>
+            <span>Trusted by {trustedBusinessCount} businesses</span>
           </div>
           <h1>{emphasis ? <>
             {headline.slice(0, emphasis.index)}<em>{emphasis[0]}</em>{headline.slice(emphasis.index + emphasis[0].length)}
           </> : headline}</h1>
           <p>{summary}</p>
           <div className="hero-actions">
-            <button className="button primary" onClick={() => open()}>Book a Consultation <ArrowUpRight size={18} /></button>
-            <a href="#capabilities" className="text-link">Explore our capabilities <ArrowRight size={17} /></a>
+            <button className="button primary" onClick={() => open()}>Get started <ArrowUpRight size={18} /></button>
           </div>
         </div>
       </div>

@@ -1,31 +1,38 @@
-import { blogPath, blogPosts, blogPresentation } from './blog.mjs';
+import { blogPath, blogPosts } from './blog.mjs';
+import { trainingPath, trainingTracks } from './training.mjs';
+import { programPath, programProfiles } from './programs.mjs';
 import { projects } from './projects.mjs';
-import { appPath, appsPath, whiteLabelAppDetails } from './apps.mjs';
+import { appPath, appsPath, appDetails } from './apps.mjs';
 import { resourceLibraryIntro, resourcePath, resourcesPath, starterResources } from './resources.mjs';
 import { buildSearchTitles, sitemapIntro, sitemapPath } from './sitemap.mjs';
 
 export const DEFAULT_SITE_ORIGIN = 'https://evolvelabx.vercel.app';
 export const techTeamPath = '/tech-team';
 export const catalog = {
+  ...Object.fromEntries(trainingTracks.map(t => [trainingPath(t.id), t.title])),
+  ...Object.fromEntries(programProfiles.map(p => [programPath(p.id), p.title])),
   ...Object.fromEntries(blogPosts.map(post => [blogPath(post.slug), post.title])),
   ...Object.fromEntries(starterResources.map(resource => [resourcePath(resource.slug), resource.title])),
   ...Object.fromEntries(projects.map(project => [project.path, project.title])),
-  ...Object.fromEntries(whiteLabelAppDetails.map(app => [appPath(app.id), app.title])),
+  ...Object.fromEntries(appDetails.map(app => [appPath(app.id), app.title])),
   '/': 'Technology consulting, software & AI automation', '/services':'Programs & projects', '/solutions':'Training for organizations', '/about':'About & contact Evolvelabx', '/privacy':'Privacy notice', '/terms':'Terms of use', '/cookies':'Cookies & analytics', '/accessibility':'Accessibility', '/admin':'Staff workspace',
   '/projects':'All project types',
   [resourcesPath]:'Free resource library',
   '/portal':'Client portal', '/refer':'Talk to Evolvelabx',
-  '/software-solutions':'Custom software for your industry', [appsPath]:'White-label mobile apps', '/blog':'Blog', '/impact':'Our impact',
+  '/software-solutions':'Custom software for your industry', [appsPath]:'White-label and custom mobile apps', '/blog':'Blog', '/impact':'Our impact',
   [techTeamPath]:'Your tech team for software and managed IT',
   [sitemapPath]:'Sitemap for apps and software development',
   '/services/consulting':'Technology consulting', '/services/software':'Software engineering', '/services/automation':'AI & workflow automation', '/services/websites':'Websites & e-commerce', '/services/training':'Training & managed support',
   '/solutions/hospitality':'Hospitality technology', '/solutions/retail':'Retail & commerce', '/solutions/corporate':'Corporate operations', '/solutions/nonprofits':'Nonprofits & institutions', '/solutions/education':'Education',
 };
 const descriptions = {
+  ...Object.fromEntries(trainingTracks.map(t => [trainingPath(t.id), t.summary])),
+  ...Object.fromEntries(programProfiles.map(p => [programPath(p.id), p.detail])),
+  '/company-profile.html':'Explore Evolvelabx capabilities in software, consulting, automation and training.',
   '/projects':'Browse website, software and infrastructure builds for hotels, schools, stores, companies and other organizations.',
   ...Object.fromEntries(projects.map(project => [project.path, project.summary])),
-  [appsPath]:'Browse white-label mobile apps for fintech, crypto, shopping, delivery, marketplaces, booking, and inventory.',
-  ...Object.fromEntries(whiteLabelAppDetails.map(app => [appPath(app.id), app.summary])),
+  [appsPath]:'Explore branded mobile apps for commerce and operations, plus custom apps for schools, clinics, training providers, field teams and member organizations.',
+  ...Object.fromEntries(appDetails.map(app => [appPath(app.id), app.summary])),
   '/blog':'Practical guides on improving websites, using AI in your workflow and training your team.',
   [resourcesPath]:resourceLibraryIntro,
   ...Object.fromEntries(starterResources.map(resource => [resourcePath(resource.slug), resource.summary])),
@@ -35,7 +42,7 @@ const descriptions = {
   [techTeamPath]:'Evolvelabx builds websites and apps, connects your business tools, and helps manage hosting, backups, updates and day-to-day IT support.',
   [sitemapPath]:sitemapIntro,
   '/':'Technology consulting, custom software, AI automation and practical team training. Connect your systems and improve the way your business works with Evolvelabx.',
-  '/services':'Explore Evolvelabx’s sample lineup of recurring startup cohorts, hands-on AI workshops, startup showcases and industry research projects.',
+  '/services':'Explore startup cohorts, hands-on AI workshops, founder showcases and industry research. See the activities, audience and expected outcomes for each program.',
   '/solutions':'Evolvelabx delivers practical technology training for organizations. Plan team workshops on AI, digital productivity or onboarding for new business systems.',
   '/about':'Meet the owners of Evolvelabx, learn about our development team, and get in touch to hire a developer, request a proposal or discuss a partnership.',
   '/services/consulting':'Review your systems, understand process bottlenecks and plan your next technology investment with a practical roadmap for your business.',
@@ -56,12 +63,13 @@ const descriptions = {
   '/portal':'Sign in to follow project milestones, requests and technical support.',
   '/refer':'Talk to Evolvelabx about software projects and managed IT support.',
 };
-const privatePaths = new Set(['/admin','/privacy','/terms','/cookies','/accessibility','/portal','/refer']);
 export const draftPolicyPaths = new Set(['/privacy','/terms']);
-export const heroRoutes = Object.keys(catalog).filter(path => !privatePaths.has(path) && path !== '/projects' && !path.startsWith('/projects/') && !path.startsWith('/blog/') && !path.startsWith(`${appsPath}/`) && !isResourcePath(path) && path !== '/impact' && path !== sitemapPath);
-function isResourcePath(path) {
-  return path === resourcesPath || path.startsWith(`${resourcesPath}/`);
-}
+export const socialCardTitles = {
+  ...catalog,
+  ...buildSearchTitles,
+  '/company-profile.html': 'Company capabilities overview',
+  '/404': 'Page not found',
+};
 export const normalizePath = value => new URL(value, 'https://route.invalid').pathname.replace(/\/+$/, '') || '/';
 export const isPortalPath = path => /^\/portal(?:\/|$)/.test(path);
 export const referralCodeForPath = path => /^\/refer\/([A-Za-z0-9_-]{12,128})$/.exec(path)?.[1] || '';
@@ -72,12 +80,16 @@ export function contactRedirect(url) {
   return match ? '/about' + (match[1] || '') : null;
 }
 export const isRetiredPublicPath = path => /^\/(?:insights|work)(?:\.html)?(?:\/|\?|$)/.test(path);
-export function heroImagePath(path) {
-  const normalized = normalizePath(path);
-  const softwareCatalog = ['/projects', appsPath].some(path => normalized === path || normalized.startsWith(`${path}/`));
-  const reusedImage = isResourcePath(normalized) ? '/' : softwareCatalog ? '/software-solutions' : { '/blog': '/', '/impact': '/about', [sitemapPath]: '/' }[normalized];
-  const source = reusedImage ?? (heroRoutes.includes(normalized) ? normalized : heroRoutes.includes(`/${normalized.split('/')[1]}`) ? `/${normalized.split('/')[1]}` : '/');
-  return `/social/${source === '/' ? 'home' : source.slice(1).replaceAll('/', '-')}-hero.jpg`;
+function socialCardRoute(path) {
+  if (path.startsWith('/training-sessions/')) return '/solutions';
+  if (path.startsWith('/program-updates/')) return '/services';
+  if (Object.hasOwn(socialCardTitles, path)) return path;
+  const collection = '/' + path.split('/')[1];
+  return Object.hasOwn(catalog, collection) ? collection : '/';
+}
+export function socialCardPath(route) {
+  const name = route === '/' ? 'home' : route.slice(1).replace(/\.html$/, '').replaceAll('/', '-');
+  return `/social/cards/${name}.jpg`;
 }
 /**
  * @param {string} path
@@ -87,20 +99,20 @@ export function getPageMetadata(path, { origin, item, found } = {}) {
   const normalized = normalizePath(path);
   const siteOrigin = new URL(origin || DEFAULT_SITE_ORIGIN).origin;
   const basePath = isPortalPath(normalized) ? '/portal' : isReferralPath(normalized) ? '/refer' : normalized;
-  found ??= Object.hasOwn(catalog, basePath) || item?.status === 'published';
+  found ??= Object.hasOwn(catalog, basePath) || basePath === '/company-profile.html' || item?.status === 'published';
   const published = item?.status === 'published' ? item : undefined;
   const blogArticle = found && /^\/blog\/[^/]+$/.test(normalized);
   const seo = blogArticle ? published?.fields : undefined;
-  const title = `${found ? seo?.seoTitle || published?.title || buildSearchTitles[basePath] || catalog[basePath] || 'Evolvelabx' : 'Page not found'} | EVOLVELABX`;
-  const articleSlug = blogArticle ? normalized.split('/').at(-1) : undefined;
+  const title = `${found ? seo?.seoTitle || published?.title || socialCardTitles[basePath] || 'Evolvelabx' : 'Page not found'} | EVOLVELABX`;
+  const cardRoute = socialCardRoute(found ? basePath : '/404');
   const description = found ? seo?.seoDescription || published?.summary || descriptions[basePath] || descriptions[`/${normalized.split('/')[1]}`] || descriptions['/'] : 'This page could not be found. Explore Evolvelabx services or contact the team to find the right next step.';
   return {
     path: isWorkspacePath(basePath) ? basePath : normalized, origin: siteOrigin, title, description,
     url: new URL(basePath, siteOrigin).href,
-    image: new URL(blogArticle ? seo?.coverImage || blogPresentation(articleSlug).photo : heroImagePath(found ? normalized : '/'), siteOrigin).href,
-    imageAlt: blogArticle ? seo?.coverAlt || `${published?.title || catalog[normalized] || 'Evolvelabx blog'} cover image` : (normalized === '/projects' || normalized.startsWith('/projects/')) && found
-      ? 'Evolvelabx software solutions page preview'
-      : `Evolvelabx ${normalized === '/' ? 'homepage' : published?.title || catalog[basePath] || 'website'} hero screenshot`,
+    image: new URL(seo?.coverImage || socialCardPath(cardRoute), siteOrigin).href,
+    imageAlt: seo?.coverImage
+      ? seo.coverAlt || `${published?.title || catalog[normalized] || 'Evolvelabx article'} cover image`
+      : `Evolvelabx — ${socialCardTitles[cardRoute]}`,
     headline: blogArticle ? published?.title || catalog[normalized] : undefined,
     customImage: Boolean(seo?.coverImage),
     type: blogArticle ? 'article' : 'website',
@@ -117,6 +129,8 @@ export function renderMetadataHead(meta) {
   ];
   if (meta.path !== '/' && !meta.robots.startsWith('noindex')) {
     const crumbs = [{ '@type':'ListItem', position:1, name:'Home', item:`${meta.origin}/` }];
+    if (/^\/(training|training-sessions)\//.test(meta.path)) crumbs.push({ '@type':'ListItem', position:2, name:'Training', item:`${meta.origin}/solutions` });
+    if (/^\/(programs|program-updates)\//.test(meta.path)) crumbs.push({ '@type':'ListItem', position:2, name:'Programs', item:`${meta.origin}/services` });
     if (meta.type === 'article') crumbs.push({ '@type':'ListItem', position:2, name:'Blog', item:`${meta.origin}/blog` });
     if (meta.path.startsWith(`${resourcesPath}/`)) crumbs.push({ '@type':'ListItem', position:2, name:'Resources', item:`${meta.origin}${resourcesPath}` });
     if (meta.path.startsWith(`${appsPath}/`)) crumbs.push({ '@type':'ListItem', position:2, name:'Apps', item:`${meta.origin}${appsPath}` });

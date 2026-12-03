@@ -1,4 +1,5 @@
 export const defaultHomeHeadline = 'We plan, build, and manage the technology your business runs on.';
+export const trustedBusinessCount = 136;
 export const defaultHomeSummary = 'Custom software, AI automation, and hands-on training for schools, hotels, banks, and growing businesses.';
 
 export const pageDefinitions = [

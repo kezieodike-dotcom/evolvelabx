@@ -30,12 +30,11 @@
   .section-top>.text-link { flex-shrink:0; }
   .capability-icon { width:3rem; height:3rem; }
   .home-business-idea-inner { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .home-about { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-10); padding:var(--space-10); }
   .home-faq { grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); gap:var(--space-10); }
   .home-cta,.cta-inner { flex-direction:row; align-items:center; justify-content:space-between; gap:var(--space-8); }
   .home-cta { padding:var(--space-12); }
   .detail-body { grid-template-columns:minmax(0,1fr) minmax(16rem,.42fr); gap:var(--space-12); }
-  .detail-body aside { position:sticky; top:var(--space-6); }
+  .detail-body aside { position:sticky; top:calc(var(--header-height) + var(--space-6)); }
   .cookie-notice { flex-direction:row; align-items:center; gap:var(--space-6); }
   .cookie-notice>div:last-child { flex-shrink:0; align-self:center; flex-wrap:nowrap; }
 }

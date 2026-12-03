@@ -87,14 +87,14 @@ The November review improves service visibility, archive-aware home/footer links
 
 The approved public origin is `https://evolvelabx.vercel.app`; set `APP_URL` to override it when a custom domain is ready. Every public route gets a descriptive title/description, canonical URL, Open Graph and Twitter metadata, a JPEG preview with dimensions/alt text, and basic Organization/WebSite/breadcrumb structured data. Metadata is present in raw Node responses and updates after internal navigation. Staff pages, missing pages and the explicitly draft privacy/terms pages are marked noindex; review the policy text and `draftPolicyPaths` before approving those policies for indexing.
 
-`public/social/` contains 1200×630 screenshots of the public page heroes. Regenerate them after hero changes with the dev server running:
+`public/social/` contains 1200×630 branded sharing cards. Regenerate them after changing page titles or artwork:
 
 ```powershell
 npm run capture:social
 npm run build
 ```
 
-`capture:social` uses an isolated headless browser, waits for fonts, disables optional analytics and captures no staff pages or submitted enquiry data. `manifest.json` maps each image to its source route. New CMS routes use their collection's image until a dedicated capture is added.
+`capture:social` combines bundled photographs, product previews, the site wordmark, and page titles in a headless browser. It runs without a dev server. The manifest maps each card to its route. Newly published CMS pages use their collection’s card until a dedicated one is added. An uploaded blog cover takes precedence.
 
 The build also exports HTML heads for the bundled routes, plus a 404 document, sitemap and robots file. `vercel.json` enables clean URLs so Vercel can serve each route's metadata without JavaScript. This static export covers bundled content; it does not provision the Express/SQLite API. Enquiries, staff access and live CMS updates still require the persistent Node backend described above. No deployment is performed by these scripts.
 

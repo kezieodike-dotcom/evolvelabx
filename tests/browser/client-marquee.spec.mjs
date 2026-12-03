@@ -26,7 +26,7 @@ test('client logos form an edge-to-edge loop with keyboard access and reduced-mo
   await page.mouse.move(0, 0);
   await expect(track).toHaveCSS('animation-play-state', 'running');
 
-  await page.getByRole('link', { name: 'Explore our capabilities' }).focus();
+  await page.getByRole('button', { name: 'Get started', exact: true }).focus();
   await page.keyboard.press('Tab');
   const edutu = section.getByRole('link', { name: 'Edutu' });
   await expect(edutu).toBeFocused();

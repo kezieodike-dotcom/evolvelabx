@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="tile" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#4878ff"/>
+      <stop offset="1" stop-color="#23246e"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="95" height="95" rx="23" fill="url(#tile)" stroke="#fff" stroke-opacity=".3"/>
+  <g transform="rotate(-13 48 49)">
+    <rect x="22" y="23" width="55" height="36" rx="7" fill="#9cbcff"/>
+    <path d="M22 32h55v7H22z" fill="#4966c5"/>
+  </g>
+  <g transform="rotate(7 47 55)">
+    <rect x="15" y="38" width="63" height="39" rx="8" fill="#152656"/>
+    <rect x="15" y="35" width="63" height="38" rx="8" fill="#e5efff"/>
+    <rect x="23" y="44" width="14" height="10" rx="3" fill="#7397ed"/>
+    <path d="M23 62h19m5 0h6" stroke="#374a94" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="61" cy="48" r="5" fill="#4464ca"/><circle cx="67" cy="48" r="5" fill="#77a4ff"/>
+  </g>
+</svg>

@@ -1,11 +1,11 @@
-import { appPath, whiteLabelAppDetails } from './apps.mjs';
+import { appPath, appDetails } from './apps.mjs';
 import { projectGroups, projects } from './projects.mjs';
 
 export const sitemapPath = '/sitemap';
 export const sitemapIntro = 'Find the mobile app, website or business software you want to build.';
 
 export const buildSearchTitles = {
-  '/apps': 'White-label mobile app development',
+  '/apps': 'White-label and custom mobile app development',
   '/apps/banking': 'Fintech and mobile banking app development',
   '/apps/crypto-investment': 'Crypto portfolio app development',
   '/apps/shopping': 'E-commerce mobile app development',
@@ -41,10 +41,10 @@ export const buildSearchTitles = {
   '/projects/custom': 'Custom business software development',
 };
 
-const appPaths = whiteLabelAppDetails.map(app => appPath(app.id));
+const appPaths = appDetails.map(app => appPath(app.id));
 const projectPaths = projects.map(project => project.path);
-const prefixes = { service: 'services', solution: 'solutions', project: 'projects', app: 'apps', blog: 'blog', resource: 'resources' };
-const managedPath = /^\/(?:services|solutions|projects|apps|blog|resources)\/[^/]+$/;
+const prefixes = { training: 'training-sessions', program: 'program-updates', service: 'services', solution: 'solutions', project: 'projects', app: 'apps', blog: 'blog', resource: 'resources' };
+const managedPath = /^\/(?:services|solutions|projects|apps|blog|resources|program-updates|training-sessions)\/[^/]+$/;
 
 export const isManagedDirectoryPath = path => managedPath.test(path);
 
@@ -96,6 +96,8 @@ export function getSitemapSections(entries) {
     { id: 'development-services', label: 'Services', title: 'Development and support', groups: [
       group('Work with Evolvelabx', ['/tech-team', ...matching('/services')]),
       group('Industry solutions', matching('/solutions')),
+      group('Training and sessions', [...matching('/training'), ...matching('/training-sessions')]),
+      group('Programs and updates', [...matching('/programs'), ...matching('/program-updates')]),
     ] },
     { id: 'helpful-resources', label: 'Guides', title: 'Guides and resources', groups: [
       group('Free templates and checklists', ['/resources', ...matching('/resources')]),

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { projects } from '../../shared/projects.mjs';
-import { appPath, whiteLabelAppDetails } from '../../shared/apps.mjs';
+import { appPath, appDetails } from '../../shared/apps.mjs';
 
 test('project showcase opens a complete build page and a scoped enquiry', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -113,19 +113,19 @@ test('app cards open mobile app pages with scoped enquiries and hotel remains a 
   await page.addInitScript(() => localStorage.setItem('evx-analytics', 'declined'));
   await page.goto('/apps');
   const cards = page.locator('.apps-grid').getByRole('article');
-  await expect(cards).toHaveCount(whiteLabelAppDetails.length);
+  await expect(cards).toHaveCount(appDetails.length);
   expect(await cards.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href'))))
-    .toEqual(whiteLabelAppDetails.map(app => appPath(app.id)));
+    .toEqual(appDetails.map(app => appPath(app.id)));
   for (const card of await cards.all()) {
     await expect(card.getByRole('button').or(card.getByRole('link'))).toHaveCount(1);
-    const preview = card.getByRole('img', { name: /app mockup/ });
+    const preview = card.getByRole('img');
     await preview.scrollIntoViewIfNeeded();
     expect(await preview.evaluate(async image => { await image.decode(); return image.naturalWidth; })).toBeGreaterThan(0);
   }
   await expect(page.locator('.apps-grid #hotel')).toHaveCount(0);
   await page.setViewportSize({ width: 430, height: 932 });
   const catalogAction = page.getByRole('region', { name: 'Ready to build your app?' });
-  await expect(page.locator('.apps-grid + section')).toHaveAttribute('aria-labelledby', 'apps-cta-title');
+  await expect(page.getByRole('region', { name: 'Custom apps', exact: true }).getByRole('article')).toHaveCount(appDetails.filter(app => app.category === 'custom').length);
   await catalogAction.getByRole('button', { name: 'Discuss your app' }).click();
   const catalogEnquiry = page.getByRole('dialog', { name: 'Tell us about your project.' });
   await expect(catalogEnquiry.getByLabel('Service of interest')).toHaveValue('software');

@@ -1,5 +1,5 @@
 import { escapeHtml, normalizePath } from './metadata.mjs';
-import { resourceBlocks, resourceDownload, resourceLibraryIntro, resourcePath, resourcesPath, starterResources } from './resources.mjs';
+import { resourceBlocks, resourceDownload, resourceImage, resourceLibraryIntro, resourcePath, resourcesPath, starterResources } from './resources.mjs';
 
 export function injectResourceContent(html, value, { resources = starterResources } = {}) {
   const path = normalizePath(value);
@@ -10,8 +10,10 @@ export function injectResourceContent(html, value, { resources = starterResource
   } else {
     const resource = resources.find(item => resourcePath(item.slug) === path);
     if (!resource) return html;
+    const photo = resourceImage(resource.slug);
     const sections = resourceBlocks(resource.body).map(block => {
       if (block.type === 'list') return `<ul>${block.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+      if (block.type === 'source') return `<p class="resource-source"><a href="${escapeHtml(block.url)}">${escapeHtml(block.text)}</a></p>`;
       const tag = { heading: 'h2', subheading: 'h3', paragraph: 'p' }[block.type];
       return `<${tag}>${escapeHtml(block.text)}</${tag}>`;
     });
@@ -19,6 +21,7 @@ export function injectResourceContent(html, value, { resources = starterResource
       <p><a href="${resourcesPath}">All resources</a></p>
       <h1>${escapeHtml(resource.title)}</h1><p>${escapeHtml(resource.summary)}</p>
       <a href="${escapeHtml(resourceDownload(resource))}" download="${escapeHtml(resource.slug)}.txt">Download as text</a>
+      ${photo ? `<figure class="resource-figure"><img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}"><figcaption>${escapeHtml(photo.caption)}</figcaption></figure>` : ''}
       ${sections.join('')}
     </article>`;
   }
