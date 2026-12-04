@@ -138,7 +138,7 @@ test('the full-width spotlight advances every three seconds and respects reduced
   await page.setViewportSize({ width: 430, height: 932 });
   await page.goto('/');
   const feature = page.getByRole('region', { name: 'Custom software for your industry' });
-  const clients = page.getByRole('region', { name: 'Companies we have worked for' });
+  const clients = page.getByRole('region', { name: 'Our clients' });
   expect(await clients.evaluate(el => el.previousElementSibling?.classList.contains('hero'))).toBe(true);
   expect(await clients.evaluate(el => el.nextElementSibling?.classList.contains('software-spotlight'))).toBe(true);
   await clients.scrollIntoViewIfNeeded();

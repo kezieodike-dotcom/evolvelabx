@@ -15,7 +15,7 @@ export function ClientLogos({ selected }: { selected?: string[] } = {}) {
   if (!visible.length) return null;
   return <section className="home-clients" aria-labelledby="home-clients-title">
     <div className="container home-clients-heading">
-      <h2 id="home-clients-title">Companies we have worked for</h2>
+      <h2 id="home-clients-title">Our clients</h2>
     </div>
     <div className="client-marquee">
       <div className="client-marquee-track">

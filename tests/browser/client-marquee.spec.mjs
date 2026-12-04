@@ -4,7 +4,7 @@ test('client logos form an edge-to-edge loop with keyboard access and reduced-mo
   await page.setViewportSize({ width: 430, height: 932 });
   await page.addInitScript(() => localStorage.setItem('evx-analytics', 'declined'));
   await page.goto('/');
-  const section = page.getByRole('region', { name: 'Companies we have worked for' });
+  const section = page.getByRole('region', { name: 'Our clients' });
   const track = section.locator('.client-marquee-track');
   const viewport = section.locator('.client-marquee');
   const box = await viewport.boundingBox();
