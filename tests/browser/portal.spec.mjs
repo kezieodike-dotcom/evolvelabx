@@ -53,12 +53,15 @@ async function portalFixture(run) {
   }
 }
 
-test('public mobile navigation opens the branded client sign-in', async ({ page }) => {
+test('mobile footer opens the branded client sign-in', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem('evx-analytics', 'declined'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Client portal', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Close menu' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Client portal', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close menu' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Client portal', exact: true }).click();
   await expect(page).toHaveURL(/\/portal$/);
   await expect(page.getByRole('img', { name: 'Evolvelabx', exact: true }).first()).toBeVisible();
   await expect.poll(() => page.locator('img[src$="/brand/evolve-portal-path.svg"]').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);

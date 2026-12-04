@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, LogIn, Menu, PanelsTopLeft, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, Menu, PanelsTopLeft, X } from 'lucide-react';
 import { SiteLink as Link } from './SiteLink';
 import { ChristmasAnnouncement } from './ChristmasOffer';
 import { Brand } from './Brand';
@@ -7,7 +7,7 @@ import { appsPath } from '../../shared/apps.mjs';
 import { programs } from '../programs';
 
 export const siteNavigation = [['Home','/'],['Programs','/services'],['Training','/solutions'],['Blog','/blog'],['Resources','/resources'],['Impact','/impact'],['About','/about']] as const;
-const destinationIcons = { '/': House, '/services': LayoutGrid, '/solutions': GraduationCap, '/blog': BookOpen, '/resources': Files, '/impact': HeartHandshake, '/about': Info, '/portal': LogIn };
+const destinationIcons = { '/': House, '/services': LayoutGrid, '/solutions': GraduationCap, '/blog': BookOpen, '/resources': Files, '/impact': HeartHandshake, '/about': Info };
 const programLinks = [
   ['All programs', '/services'],
   ['Program updates', '/services#program-updates'],
@@ -145,7 +145,6 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
         {renderDrawerLink('Resources', '/resources')}
         {renderDrawerLink('Impact', '/impact')}
         {renderDrawerLink('About', '/about')}
-        {renderDrawerLink('Client portal', '/portal')}
         {links.map(([label, to]) => <Link key={to} to={to}
           className={`nav-destination desktop-destination${currentDestination(to) ? ' active' : ''}`} aria-current={path === to ? 'page' : undefined}>
           {label}

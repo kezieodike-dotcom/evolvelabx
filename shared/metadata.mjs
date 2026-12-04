@@ -6,6 +6,8 @@ import { appPath, appsPath, appDetails } from './apps.mjs';
 import { resourceLibraryIntro, resourcePath, resourcesPath, starterResources } from './resources.mjs';
 import { buildSearchTitles, sitemapIntro, sitemapPath } from './sitemap.mjs';
 
+import { legalPages } from './legal.mjs';
+
 export const DEFAULT_SITE_ORIGIN = 'https://evolvelabx.vercel.app';
 export const christmasOfferPath = '/christmas-offer';
 export const techTeamPath = '/tech-team';
@@ -16,7 +18,7 @@ export const catalog = {
   ...Object.fromEntries(starterResources.map(resource => [resourcePath(resource.slug), resource.title])),
   ...Object.fromEntries(projects.map(project => [project.path, project.title])),
   ...Object.fromEntries(appDetails.map(app => [appPath(app.id), app.title])),
-  '/': 'Technology consulting, software & AI automation', '/services':'Programs & projects', '/solutions':'Training for organizations', '/about':'About & contact Evolvelabx', '/privacy':'Privacy notice', '/terms':'Terms of use', '/cookies':'Cookies & analytics', '/accessibility':'Accessibility', '/admin':'Staff workspace',
+  '/': 'Technology consulting, software & AI automation', '/services':'Programs & projects', '/solutions':'Training for organizations', '/about':'About & contact Evolvelabx', ...Object.fromEntries(Object.entries(legalPages).map(([path, page]) => [path, page.title])), '/admin':'Staff workspace',
   '/projects':'All project types',
   [resourcesPath]:'Free resource library',
   '/portal':'Client portal', '/refer':'Talk to Evolvelabx',
@@ -58,15 +60,11 @@ const descriptions = {
   '/solutions/corporate':'Improve corporate workflows with connected internal tools, reporting, approvals and practical training for the people who use them.',
   '/solutions/nonprofits':'Explore practical digital tools for programme delivery, donor records and reporting, shaped around your nonprofit or institution.',
   '/solutions/education':'Explore connected administration, learning workflows and staff enablement for education providers and their teams.',
-  '/privacy':'Read how website enquiries and optional analytics are handled, including the company and legal details that must be approved before public launch.',
-  '/terms':'Read the draft terms for using the Evolvelabx website and submitting enquiries. Project scope and appointments require separate agreement.',
-  '/cookies':'Understand optional analytics, browser preference storage and how to change your choice without affecting navigation or enquiry submission.',
-  '/accessibility':'Read the website’s accessibility approach, keyboard and reduced-motion support, and how to report a barrier through the contact form.',
+  ...Object.fromEntries(Object.entries(legalPages).map(([path, page]) => [path, page.summary])),
   '/admin':'Private Evolvelabx staff workspace. Authorized access is required.',
   '/portal':'Sign in to follow project milestones, requests and technical support.',
   '/refer':'Talk to Evolvelabx about software projects and managed IT support.',
 };
-export const draftPolicyPaths = new Set(['/privacy','/terms']);
 export const socialCardTitles = {
   ...catalog,
   ...buildSearchTitles,
@@ -120,7 +118,7 @@ export function getPageMetadata(path, { origin, item, found } = {}) {
     customImage: Boolean(seo?.coverImage),
     type: blogArticle ? 'article' : 'website',
     modified: blogArticle ? published?.updated_at : undefined,
-    robots: isWorkspacePath(basePath) ? 'noindex, nofollow' : !found || draftPolicyPaths.has(normalized) ? 'noindex, follow' : 'index, follow'
+    robots: isWorkspacePath(basePath) ? 'noindex, nofollow' : !found ? 'noindex, follow' : 'index, follow'
   };
 }
 export const escapeHtml = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');

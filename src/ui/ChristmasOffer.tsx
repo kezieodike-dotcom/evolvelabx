@@ -142,7 +142,7 @@ export function ChristmasOfferPage({ onEnquiry, apps }: { onEnquiry: () => void;
       <ol>
         <li><h3>Describe your project</h3><p>Tell us who will use it, what they need to do, and when you’d like to launch.</p></li>
         <li><h3>Send it by 28 December</h3><p>Use the quote form on this page to send your brief while the 50% offer is open.</p></li>
-        <li><h3>Review your quote</h3><p>We’ll follow up to discuss the scope, delivery timeline, and discounted project cost.</p></li>
+        <li><h3>Review your quote</h3><p>We’ll follow up to discuss the scope, delivery timeline, and discounted project cost. <SiteLink className="text-link" to="/terms">Read the terms</SiteLink></p></li>
       </ol>
     </section>}
     {active && <section className="christmas-closing" aria-labelledby="christmas-closing-title">

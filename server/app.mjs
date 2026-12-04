@@ -1,3 +1,5 @@
+import { policyVersion } from '../shared/legal.mjs';
+import { injectLegalContent } from '../shared/legal-html.mjs';
 import { registerBlogSearch } from './blog-search.mjs';
 import { readBlog } from '../shared/blog-format.mjs';
 import { registerBlogMedia } from './blog-media.mjs';
@@ -24,7 +26,7 @@ import { mergeResources, resourceBlocks, resourcesPath, starterResources } from 
 import { pageDefinitions, logoNames } from '../shared/site-pages.mjs';
 import { projects } from '../shared/projects.mjs';
 import { appDetails } from '../shared/apps.mjs';
-import { DEFAULT_SITE_ORIGIN, contactRedirect, draftPolicyPaths, getPageMetadata, injectMetadata, isRetiredPublicPath, isWorkspacePath } from '../shared/metadata.mjs';
+import { DEFAULT_SITE_ORIGIN, contactRedirect, getPageMetadata, injectMetadata, isRetiredPublicPath, isWorkspacePath } from '../shared/metadata.mjs';
 
 const publicKinds = "'service','solution','training','program','blog','resource','project','app','page'";
 const editableKinds = ['service','solution','insight','work','training','program','blog','resource','project','app','page'];
@@ -169,7 +171,7 @@ export function createApp({
     const b = req.body || {};
     const data = Object.fromEntries(['name','email','company','country','interest','message','budget','date','time','timezone','intent','project','source','campaign'].map(key => [key, text(b[key], key === 'message' ? 5000 : 200)]));
     const errors = {};
-    const quickMessage = data.interest === 'other' && ['contact', 'question'].includes(data.intent);
+    const quickMessage = data.interest === 'other' && ['contact', 'question', 'privacy'].includes(data.intent);
     const requiredFields = ['name', 'email', 'interest', 'message'];
     if (!quickMessage) requiredFields.push('company', 'country');
     for (const key of requiredFields) if (data[key].length < 2) errors[key] = 'Please complete this field.';
@@ -185,17 +187,17 @@ export function createApp({
     if (data.date && !/^([01]\d|2[0-3]):[0-5]\d$/.test(data.time)) errors.time = 'Choose your preferred time.';
     if (data.date) { try { new Intl.DateTimeFormat('en', { timeZone: data.timezone }); } catch { errors.timezone = 'Choose a valid time zone.'; } }
     if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: errors });
-    const fingerprint = createHash('sha256').update(JSON.stringify([data.email.toLowerCase(), data.message, data.interest, data.date, data.time, data.timezone, ...(data.project ? [data.project] : [])])).digest('hex');
+    const fingerprint = createHash('sha256').update(JSON.stringify([data.email.toLowerCase(), data.message, data.interest, data.date, data.time, data.timezone, ...(data.project ? [data.project] : []), ...(data.intent === 'privacy' ? ['privacy'] : [])])).digest('hex');
     const existing = db.prepare("SELECT * FROM leads WHERE request_id=? OR (fingerprint=? AND created_at>?)").get(b.requestId, fingerprint, new Date(Date.now()-86400000).toISOString());
     if (existing) return res.json({ id: existing.id, bookingStatus: JSON.parse(existing.payload).bookingStatus, duplicate: true });
     const id = `EVX-${randomUUID().slice(0,8).toUpperCase()}`;
     const referralOrganizationId = typeof b.referralCode === 'string' && portal.resolveReferral(b.referralCode);
     const owner = referralOrganizationId ? 'commercial' : data.interest === 'training' ? 'training' : data.interest === 'partnership' ? 'partnerships' : 'advisory';
-    const payload = { ...data, ...(referralOrganizationId && { source: '/refer', referralOrganizationId }), consent: true, consentVersion: '2026-11-12', bookingStatus: data.date ? 'requested' : 'not-requested' };
+    const payload = { ...data, ...(referralOrganizationId && { source: '/refer', referralOrganizationId }), consent: true, consentVersion: policyVersion, bookingStatus: data.date ? 'requested' : 'not-requested' };
     db.exec('BEGIN');
     try {
       db.prepare('INSERT INTO leads VALUES(?,?,?,?,?,?,?)').run(id, b.requestId, fingerprint, new Date().toISOString(), owner, 'new', JSON.stringify(payload));
-      db.prepare('INSERT INTO outbox(lead_id) VALUES(?)').run(id);
+      if (data.intent !== 'privacy') db.prepare('INSERT INTO outbox(lead_id) VALUES(?)').run(id);
       audit('visitor', 'lead.created', id);
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
@@ -363,7 +365,7 @@ export function createApp({
   const sitemapEntries = () => getSitemapEntries(catalog, sitemapRecords.all());
   app.get('/sitemap.xml', (_,res) => {
     const origin=process.env.APP_URL || DEFAULT_SITE_ORIGIN;
-    const routes = [...sitemapEntries().keys()].filter(path => !isWorkspacePath(path) && !draftPolicyPaths.has(path));
+    const routes = [...sitemapEntries().keys()].filter(path => !isWorkspacePath(path));
     res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(path=>`<url><loc>${new URL(path,origin).href.replaceAll('&','&amp;')}</loc></url>`).join('')}</urlset>`);
   });
   app.get('/robots.txt', (_,res)=>res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${new URL('/sitemap.xml',process.env.APP_URL || DEFAULT_SITE_ORIGIN).href}`));
@@ -388,7 +390,7 @@ export function createApp({
     const found=stored?.status==='archived'?false:!!catalog[path]||isWorkspacePath(path)||stored?.status==='published';
     const metadata=getPageMetadata(path,{origin:process.env.APP_URL || DEFAULT_SITE_ORIGIN,item:stored?.status==='published'?decodeContent(stored):undefined,found});
     const template=readFileSync(resolve('dist/index.html'),'utf8');
-    let html=injectMetadata(template,metadata);
+    let html=injectLegalContent(injectMetadata(template,metadata), path);
     if (path === sitemapPath) {
       html = injectSitemapContent(html, path, sitemapEntries());
     } else if (found && path === '/blog') {

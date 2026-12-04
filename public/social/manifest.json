@@ -420,8 +420,15 @@
     "height": 630
   },
   {
+    "route": "/legal",
+    "title": "Legal & privacy",
+    "image": "/social/cards/legal.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "route": "/privacy",
-    "title": "Privacy notice",
+    "title": "Privacy policy",
     "image": "/social/cards/privacy.jpg",
     "width": 1200,
     "height": 630
@@ -435,7 +442,7 @@
   },
   {
     "route": "/cookies",
-    "title": "Cookies & analytics",
+    "title": "Cookies & browser storage",
     "image": "/social/cards/cookies.jpg",
     "width": 1200,
     "height": 630

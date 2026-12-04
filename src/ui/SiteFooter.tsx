@@ -71,7 +71,7 @@ export function SiteFooter({ content, policies, onConsultation, onCookieSettings
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Evolvelabx</span>
         <div className="footer-policies">
-          {policies.map(([key, policy]) => <SiteLink key={key} to={`/${key}`}>{key === 'cookies' ? 'Cookies' : policy.title}</SiteLink>)}
+          {policies.map(([key, policy]) => <SiteLink key={key} to={key}>{key === '/cookies' ? 'Cookies' : policy.title}</SiteLink>)}
           <SiteLink to={sitemapPath}>Sitemap</SiteLink>
           <button type="button" onClick={onCookieSettings}>Cookie settings</button>
         </div>

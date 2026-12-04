@@ -103,7 +103,7 @@ export function getSitemapSections(entries) {
       group('Free templates and checklists', ['/resources', ...matching('/resources')]),
       group('Articles', ['/blog', ...matching('/blog')]),
     ] },
-    { id: 'company', label: 'Company', title: 'Evolvelabx', groups: [group('Company and training', ['/', '/about', '/services', '/solutions', '/impact', '/accessibility', '/cookies'])] },
+    { id: 'company', label: 'Company', title: 'Evolvelabx', groups: [group('Company and training', ['/', '/about', '/services', '/solutions', '/impact']), group('Legal and privacy', ['/legal', '/privacy', '/terms', '/cookies', '/accessibility'])] },
   ].map(section => ({ ...section, groups: section.groups.filter(({ links }) => links.length) }))
     .filter(section => section.groups.length);
 }

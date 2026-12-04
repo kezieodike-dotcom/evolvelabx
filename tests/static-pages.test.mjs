@@ -14,10 +14,18 @@ test('static hosting receives route-specific metadata without running the Node s
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
   const directory = readFileSync('dist/sitemap.html', 'utf8');
   assert.match(sitemap, /https:\/\/evolvelabx\.vercel\.app\/sitemap<\/loc>/);
+  for (const path of ['legal', 'privacy', 'terms', 'cookies', 'accessibility']) {
+    assert.ok(sitemap.includes('/' + path + '</loc>'));
+    assert.ok(directory.includes('href="/' + path + '"'));
+    const policy = readFileSync('dist/' + path + '.html', 'utf8');
+    assert.match(policy, /75 Sijuola Street, Okota, Lagos, Nigeria/);
+    assert.match(policy, /href="tel:\+2348169400427"/);
+    assert.doesNotMatch(policy, /pending company|draft terms|draft notice/i);
+  }
   assert.match(directory, /<h1>Sitemap<\/h1>/);
   assert.match(directory, /href="\/apps\/banking">Fintech and mobile banking app development<\/a>/);
   assert.match(directory, /href="\/projects\/hotel">Custom hotel management software<\/a>/);
-  assert.doesNotMatch(directory, /href="\/(?:admin|portal|refer|privacy|terms)"/);
+  assert.doesNotMatch(directory, /href="\/(?:admin|portal|refer)"/);
   assert.match(readFileSync('dist/apps/banking.html', 'utf8'), /Fintech and mobile banking app development \| EVOLVELABX/);
   assert.match(readFileSync('dist/projects/hotel.html', 'utf8'), /Custom hotel management software \| EVOLVELABX/);
   assert.match(sitemap, /https:\/\/evolvelabx\.vercel\.app\/services\/training/);

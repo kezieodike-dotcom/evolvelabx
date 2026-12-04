@@ -85,7 +85,7 @@ Build before running the HTTP/static metadata tests: these inspect the actual fi
 
 The November review improves service visibility, archive-aware home/footer links, contextual breadcrumbs and related reading, selected filter states/result announcements, keyboard focus retention and field-level server validation. Findings and verification are recorded in `docs/superpowers/plans/2026-11-20-site-review.md`.
 
-The approved public origin is `https://evolvelabx.vercel.app`; set `APP_URL` to override it when a custom domain is ready. Every public route gets a descriptive title/description, canonical URL, Open Graph and Twitter metadata, a JPEG preview with dimensions/alt text, and basic Organization/WebSite/breadcrumb structured data. Metadata is present in raw Node responses and updates after internal navigation. Staff pages, missing pages and the explicitly draft privacy/terms pages are marked noindex; review the policy text and `draftPolicyPaths` before approving those policies for indexing.
+The approved public origin is `https://evolvelabx.vercel.app`; set `APP_URL` to override it when a custom domain is ready. Every public route gets a descriptive title/description, canonical URL, Open Graph and Twitter metadata, a JPEG preview with dimensions/alt text, and basic Organization/WebSite/breadcrumb structured data. Metadata is present in raw Node responses and updates after internal navigation. Workspace routes and missing pages are marked noindex. Public policy routes are indexed and include their text and contact links in the static export.
 
 `public/social/` contains 1200×630 branded sharing cards. Regenerate them after changing page titles or artwork:
 
@@ -117,7 +117,7 @@ Creates a consistent SQLite snapshot with `VACUUM INTO` and verifies `PRAGMA int
 
 ## Production launch dependencies
 
-Confirm brand/legal entity, domain, official email/social channels, available offerings, named lead owners and a staffed response window. Replace policy drafts after legal review and specify retention/deletion procedures and approved processors. No client case studies, logos, endorsements or measured results are claimed. Concepts stay labelled until genuine projects are approved.
+Confirm brand/legal entity, domain, official email/social channels, available offerings, named lead owners and a staffed response window. Keep the published policies aligned with approved retention procedures, providers and contact details. No client case studies, logos, endorsements or measured results are claimed. Concepts stay labelled until genuine projects are approved.
 
 Choose and configure CRM, calendar and email delivery; set an HTTPS `APP_URL`; add MFA and individual staff identity; confirm durable hosting, encrypted backup storage, monitoring and rollback. Current rate limiting is process-local and keyed to the direct socket, so proxy trust and distributed rate limiting need configuration for scaled hosting. SQLite suits a single server; migration to PostgreSQL and a hosted CMS remains available if operational scale requires it.
 

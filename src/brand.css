@@ -295,3 +295,11 @@ details p { margin-top:var(--space-4); }
 
 
 .program-card,#program-updates { scroll-margin-block-start:var(--space-4); }
+
+.public-policy { padding-bottom:var(--space-6); }
+.public-policy h2 { margin:var(--space-8) 0 var(--space-2); font-size:var(--font-h3); }
+.public-policy a { color:var(--color-primary); text-decoration:underline; text-underline-offset:.16em; }
+.policy-directory { padding:0; list-style:none; }
+.policy-directory li { padding-top:var(--space-5); border-top:1px solid var(--color-border); }
+.policy-directory li > a { font-weight:700; }
+.policy-actions { max-width:70ch; padding-bottom:var(--section-padding); }

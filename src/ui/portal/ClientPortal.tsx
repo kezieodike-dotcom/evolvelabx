@@ -116,6 +116,7 @@ function Login({ onLogin, onAcceptInvite, onDemo, invitePage, invite, signedIn, 
           <p>{accepting ? (signedIn ? 'Join this workspace as ' + signedIn.email + '.' : 'Set a password to join your organisation.') : 'Open your private client workspace.'}</p>
           {invitePage && !invite && <p className="portal-alert error" role="alert">The invitation link is incomplete.</p>}
           {error && <p className="portal-alert error" role="alert">{error}</p>}
+          <p><a className="text-link" href="/privacy">Privacy policy</a> · <a className="text-link" href="/terms">Terms of use</a></p>
           {!invitePage && googleFeedback && <p className="portal-alert error" role="alert">{googleFeedback}</p>}
           {!accepting && <Field label="Work email" value={email} onChange={setEmail} type="email" inputMode="email" autoComplete="username" />}
           {(!accepting || !signedIn) && <div className="portal-auth-password"><Field label="Password" value={password} onChange={setPassword} type="password" minLength={accepting ? 10 : undefined} autoComplete={accepting ? 'new-password' : 'current-password'} />

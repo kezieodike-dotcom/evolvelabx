@@ -45,7 +45,7 @@ test('public HTML includes complete, absolute sharing metadata before JavaScript
       const description = html.match(/name="description" content="([^"]+)"/)[1];
       assert.notEqual(description, 'We advise, build, automate and enable. Technology consulting, software engineering, AI automation and training for your business.');
     }
-    for (const route of ['/admin', '/missing', '/privacy', '/terms']) {
+    for (const route of ['/admin', '/missing']) {
       const response = await fetch(base + route);
       assert.equal(response.headers.get('x-robots-tag'), 'noindex');
       assert.match(await response.text(), /name="robots" content="noindex/);
