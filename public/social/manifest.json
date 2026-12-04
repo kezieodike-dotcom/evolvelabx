@@ -511,6 +511,13 @@
     "height": 630
   },
   {
+    "route": "/christmas-offer",
+    "title": "Christmas 2026 project offer · 50% off",
+    "image": "/social/cards/christmas-offer.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "route": "/tech-team",
     "title": "Your tech team for software and managed IT",
     "image": "/social/cards/tech-team.jpg",

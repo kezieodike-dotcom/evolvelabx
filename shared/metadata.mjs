@@ -7,6 +7,7 @@ import { resourceLibraryIntro, resourcePath, resourcesPath, starterResources } f
 import { buildSearchTitles, sitemapIntro, sitemapPath } from './sitemap.mjs';
 
 export const DEFAULT_SITE_ORIGIN = 'https://evolvelabx.vercel.app';
+export const christmasOfferPath = '/christmas-offer';
 export const techTeamPath = '/tech-team';
 export const catalog = {
   ...Object.fromEntries(trainingTracks.map(t => [trainingPath(t.id), t.title])),
@@ -20,6 +21,7 @@ export const catalog = {
   [resourcesPath]:'Free resource library',
   '/portal':'Client portal', '/refer':'Talk to Evolvelabx',
   '/software-solutions':'Custom software for your industry', [appsPath]:'White-label and custom mobile apps', '/blog':'Blog', '/impact':'Our impact',
+  [christmasOfferPath]:'Christmas 2026 project offer · 50% off',
   [techTeamPath]:'Your tech team for software and managed IT',
   [sitemapPath]:'Sitemap for apps and software development',
   '/services/consulting':'Technology consulting', '/services/software':'Software engineering', '/services/automation':'AI & workflow automation', '/services/websites':'Websites & e-commerce', '/services/training':'Training & managed support',
@@ -39,6 +41,7 @@ const descriptions = {
   '/impact':'Meet organizations Evolvelabx has worked with and see how we approach tracking the results of digital projects.',
   ...Object.fromEntries(blogPosts.map(post => [blogPath(post.slug), post.summary])),
   '/software-solutions':'Custom software and systems integration for hotels, supermarkets, banks and organizations. Connect reservations, inventory, approvals and daily operations.',
+  [christmasOfferPath]:'Get your project at half the cost from 4 through 28 December 2026. The Christmas offer closes at the end of 28 December, Lagos time.',
   [techTeamPath]:'Evolvelabx builds websites and apps, connects your business tools, and helps manage hosting, backups, updates and day-to-day IT support.',
   [sitemapPath]:sitemapIntro,
   '/':'Technology consulting, custom software, AI automation and practical team training. Connect your systems and improve the way your business works with Evolvelabx.',

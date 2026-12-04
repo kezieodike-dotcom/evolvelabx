@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, LogIn, Menu, PanelsTopLeft, X } from 'lucide-react';
 import { SiteLink as Link } from './SiteLink';
+import { ChristmasAnnouncement } from './ChristmasOffer';
 import { Brand } from './Brand';
 import { appsPath } from '../../shared/apps.mjs';
 import { programs } from '../programs';
@@ -31,6 +32,7 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
       observer?.disconnect();
       hero = target;
       height = nextHeight;
+      main.style.setProperty('--header-height', `${height}px`);
       setPastHero(!!target && target.getBoundingClientRect().bottom <= height);
       if (!target) return;
       observer = new IntersectionObserver(([entry]) => {
@@ -46,7 +48,13 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
     // Published detail pages can replace a loading message after navigation.
     const content = new MutationObserver(observeHero);
     content.observe(main, { childList: true, subtree: true });
-    return () => { hero = null; content.disconnect(); resize.disconnect(); observer?.disconnect(); };
+    return () => {
+      hero = null;
+      content.disconnect();
+      resize.disconnect();
+      observer?.disconnect();
+      main.style.removeProperty('--header-height');
+    };
   }, [path]);
   const [open,setOpen]=useState(false);
   const [expanded, setExpanded] = useState<'apps' | 'programs' | null>(null);
@@ -119,34 +127,37 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
     </Link>;
   }
 
-  return <header ref={header} className="site-header"><div className="container header-inner">
-    <div className="header-brand" inert={open}><Link to="/" aria-label="Evolvelabx home"><Brand/></Link></div>
-    {open&&<button type="button" className="nav-backdrop" aria-label="Close navigation" tabIndex={-1} onClick={()=>close()}/>}
-    <nav ref={navigation} id="main-navigation" className={`main-nav${open?' is-open':''}`} aria-label="Main navigation">
-      <div className="drawer-header">
-        <Link to="/" aria-label="Evolvelabx home" onClick={()=>close(path==='/')}><Brand/></Link>
-        <button type="button" className="icon-button drawer-close" onClick={()=>close()} aria-label="Close menu"><X aria-hidden="true"/></button>
-      </div>
-      {path !== '/' && renderDrawerLink('Home', '/')}
-      {renderGroup('apps')}
-      {renderGroup('programs')}
-      {renderDrawerLink('Training', '/solutions')}
-      {renderDrawerLink('Blog', '/blog')}
-      {renderDrawerLink('Resources', '/resources')}
-      {renderDrawerLink('Impact', '/impact')}
-      {renderDrawerLink('About', '/about')}
-      {renderDrawerLink('Client portal', '/portal')}
-      {links.map(([label, to]) => <Link key={to} to={to}
-        className={`nav-destination desktop-destination${currentDestination(to) ? ' active' : ''}`} aria-current={path === to ? 'page' : undefined}>
-        {label}
-      </Link>)}
-      <Link to="/portal" className="nav-destination desktop-destination desktop-portal-link">Client portal</Link>
-      <button type="button" className="button primary mobile-consult" onClick={()=>{close(false);toggle.current?.focus({ preventScroll: true });onConsultation();}}>Book a Consultation <ArrowUpRight size={18} aria-hidden="true"/></button>
-    </nav>
-    {pastHero ? <button type="button" className="button primary header-contact" aria-haspopup="dialog" inert={open} onClick={() => onConsultation('contact')}>
-      Contact us <ArrowUpRight size={16} aria-hidden="true" />
-    </button> : <button className="button primary header-consult" aria-label="Book a Consultation" onClick={() => onConsultation()}><span className="header-short">Let’s talk</span><span className="header-long">Book a Consultation</span><ArrowUpRight size={18}/></button>}
+  return <header ref={header} className="site-header">
+    <ChristmasAnnouncement inert={open} />
+    <div className="container header-inner">
+      <div className="header-brand" inert={open}><Link to="/" aria-label="Evolvelabx home"><Brand/></Link></div>
+      {open&&<button type="button" className="nav-backdrop" aria-label="Close navigation" tabIndex={-1} onClick={()=>close()}/>}
+      <nav ref={navigation} id="main-navigation" className={`main-nav${open?' is-open':''}`} aria-label="Main navigation">
+        <div className="drawer-header">
+          <Link to="/" aria-label="Evolvelabx home" onClick={()=>close(path==='/')}><Brand/></Link>
+          <button type="button" className="icon-button drawer-close" onClick={()=>close()} aria-label="Close menu"><X aria-hidden="true"/></button>
+        </div>
+        {path !== '/' && renderDrawerLink('Home', '/')}
+        {renderGroup('apps')}
+        {renderGroup('programs')}
+        {renderDrawerLink('Training', '/solutions')}
+        {renderDrawerLink('Blog', '/blog')}
+        {renderDrawerLink('Resources', '/resources')}
+        {renderDrawerLink('Impact', '/impact')}
+        {renderDrawerLink('About', '/about')}
+        {renderDrawerLink('Client portal', '/portal')}
+        {links.map(([label, to]) => <Link key={to} to={to}
+          className={`nav-destination desktop-destination${currentDestination(to) ? ' active' : ''}`} aria-current={path === to ? 'page' : undefined}>
+          {label}
+        </Link>)}
+        <Link to="/portal" className="nav-destination desktop-destination desktop-portal-link">Client portal</Link>
+        <button type="button" className="button primary mobile-consult" onClick={()=>{close(false);toggle.current?.focus({ preventScroll: true });onConsultation();}}>Book a Consultation <ArrowUpRight size={18} aria-hidden="true"/></button>
+      </nav>
+      {pastHero ? <button type="button" className="button primary header-contact" aria-haspopup="dialog" inert={open} onClick={() => onConsultation('contact')}>
+        Contact us <ArrowUpRight size={16} aria-hidden="true" />
+      </button> : <button className="button primary header-consult" aria-label="Book a Consultation" onClick={() => onConsultation()}><span className="header-short">Let’s talk</span><span className="header-long">Book a Consultation</span><ArrowUpRight size={18}/></button>}
 
-    <button ref={toggle} type="button" className="menu-toggle icon-button" tabIndex={open?-1:undefined} aria-expanded={open} aria-controls="main-navigation" aria-label="Open menu" onClick={()=>{restore.current=true;setOpen(true);}}><Menu aria-hidden="true"/></button>
-  </div></header>;
+      <button ref={toggle} type="button" className="menu-toggle icon-button" tabIndex={open?-1:undefined} aria-expanded={open} aria-controls="main-navigation" aria-label="Open menu" onClick={()=>{restore.current=true;setOpen(true);}}><Menu aria-hidden="true"/></button>
+    </div>
+  </header>;
 }

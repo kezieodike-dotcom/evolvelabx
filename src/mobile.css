@@ -3,6 +3,9 @@
   :root { --page-gutter:1rem; --font-display:2rem; --section-padding:3rem; }
 }
 @media (max-width:599px) {
+  .christmas-announcement { gap:.375rem; padding:.375rem .75rem; font-size:.8125rem; }
+  .christmas-announcement-details { display:none; }
+  .christmas-announcement-deadline { display:inline; }
   .hero-actions { align-items:stretch; flex-direction:column; }
   .hero-actions>.button { width:100%; }
   .hero-actions>.text-link { justify-content:center; }
