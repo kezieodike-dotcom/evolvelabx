@@ -1,7 +1,19 @@
 import { ArrowUpRight, Check } from 'lucide-react';
 import { projectPlans } from '../../shared/project-plans.mjs';
 
-export function ProjectBuildPlan({ projectId, photoCredit }: { projectId: string; photoCredit?: { by: string; url: string } }) {
+import type { SchoolModuleId } from './SchoolProjectPreviews';
+
+const schoolFeatures: Record<string, { photo: string; module: SchoolModuleId; action: string }> = {
+  'Admissions, registers, and results': { photo: 'admissions', module: 'admissions', action: 'Explore admissions' },
+  'Parent accounts and bursary': { photo: 'bursary', module: 'bursary', action: 'Explore the bursary' },
+  'School stores and staff access': { photo: 'stores', module: 'school-inventory', action: 'Explore school inventory' },
+};
+
+export function ProjectBuildPlan({ projectId, photoCredit, onSchoolPreview }: {
+  projectId: string;
+  photoCredit?: { by: string; url: string };
+  onSchoolPreview?: (id: SchoolModuleId) => void;
+}) {
   const plan = projectPlans[projectId];
   const screenshot = `/media/project-previews/${projectId}/workflow.webp`;
 
@@ -11,11 +23,19 @@ export function ProjectBuildPlan({ projectId, photoCredit }: { projectId: string
       <p>{plan.pain}</p>
     </div>
     <ul className="project-plan-systems" role="list" aria-label="What we can build">
-      {plan.systems.map(([name, description]) => <li key={name}>
-        <Check size={18} aria-hidden="true" />
-        <h3>{name}</h3>
-        <p>{description}</p>
-      </li>)}
+      {plan.systems.map(([name, description]) => {
+        const feature = onSchoolPreview && schoolFeatures[name];
+        return <li key={name} className={feature ? 'school-feature-card' : undefined}>
+          {feature && <img className="school-feature-photo" src={`/media/school-features/${feature.photo}.webp`}
+            alt="" width={720} height={400} loading="lazy" decoding="async" />}
+          <Check size={18} aria-hidden="true" />
+          <h3>{name}</h3>
+          <p>{description}</p>
+          {feature && <a className="school-feature-action" href="#school-module-preview" onClick={() => onSchoolPreview(feature.module)}>
+            {feature.action} <ArrowUpRight size={16} aria-hidden="true" />
+          </a>}
+        </li>;
+      })}
     </ul>
     <div className="project-plan-workflow">
       <figure className="project-preview project-plan-screen">

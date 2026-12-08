@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#f4f0d7" opacity=".22"/></pattern>
+    <g id="spark" fill="#fff0a6"><path d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/></g>
+    <g id="rock" fill="#aa9fcf" stroke="#332f4f" stroke-width="3"><path d="m0 7 8-12 18 1 10 10-10 9-18-1Z"/><path d="m7 6 7-5 6 2" fill="none"/></g>
+  </defs>
+  <rect width="640" height="420" fill="#2e4847"/><rect width="640" height="420" fill="url(#dots)"/>
+  <g fill="none" stroke="#9fb99e" stroke-width="1.4" opacity=".45" transform="rotate(-22 326 210)">
+    <ellipse cx="326" cy="210" rx="335" ry="111"/><ellipse cx="326" cy="210" rx="360" ry="130"/>
+  </g>
+  <use href="#spark" x="71" y="80"/><use href="#spark" x="545" y="321"/><use href="#spark" x="574" y="165"/>
+  <g transform="translate(525 57) rotate(-19)" stroke="#203d38" stroke-width="3"><circle r="28" fill="#f5bc86"/><ellipse rx="49" ry="11" fill="none" stroke="#f4c89a" stroke-width="7"/><path d="M-17-15q17-9 29-1" fill="none" stroke="#ffe1ac"/></g>
+  <g transform="translate(128 64) rotate(-8 190 140)" stroke="#172e2b" stroke-linejoin="round">
+    <rect x="9" y="12" width="382" height="279" rx="33" fill="#152e2a" stroke-width="5"/>
+    <rect width="382" height="279" rx="33" fill="#f6c98f" stroke-width="5"/>
+    <rect x="9" y="8" width="364" height="261" rx="26" fill="none" stroke="#ffe3b0" stroke-width="3"/>
+    <rect x="28" y="23" width="326" height="169" rx="14" fill="#394a52" stroke-width="4"/>
+    <svg x="39" y="34" width="304" height="146" viewBox="0 0 304 146">
+      <rect width="304" height="146" fill="#afafd9" stroke="none"/>
+      <circle cx="241" cy="42" r="25" fill="#ffedb6" stroke="none"/>
+      <path d="m0 117 63-56 33 25 37-15 40 32 36-24 42 29 29-14 24 13v39H0Z" fill="#797b9e" stroke="none"/>
+      <path d="m0 125 46-13 51 10 63-18 58 10 44-9 42 10v31H0Z" fill="#424b69" stroke="none"/>
+      <g transform="translate(91 64)" stroke-width="3" fill="#f8f3d3">
+        <path d="m-11 18-13 7 4 12 15-8m36-12 13-9 5 8-15 14"/><path d="m-6 29-2 23h12l4-17h8l2 17h12l-2-24"/>
+        <rect x="-8" y="7" width="38" height="29" rx="7"/><rect x="-12" y="-18" width="46" height="35" rx="13"/><rect x="-6" y="-12" width="33" height="21" rx="8" fill="#324947"/>
+        <path d="M1-6h8" stroke="#b2efe0"/><circle cx="18" cy="25" r="3" fill="#f59979"/>
+      </g>
+      <use href="#spark" x="154" y="56"/><use href="#rock" x="213" y="119"/><use href="#rock" x="26" y="130"/>
+    </svg>
+    <g transform="translate(76 231)" stroke-width="3"><path d="M-9-23H9v14h14V9H9v14H-9V9h-14V-9h14Z" fill="#52766b"/></g>
+    <g stroke-width="3"><circle cx="280" cy="238" r="15" fill="#ef876e"/><circle cx="320" cy="218" r="15" fill="#e7e89f"/></g>
+    <g stroke-width="4" stroke-linecap="round"><path d="M159 240h16m12 0h16"/></g>
+  </g>
+  <use href="#rock" x="62" y="302"/><use href="#spark" x="153" y="354"/>
+</svg>

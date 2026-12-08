@@ -133,7 +133,7 @@ test('the software page plays its background once without controls and honors re
   await expect.poll(() => hero.locator('img').evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('the full-width spotlight advances every three seconds and respects reduced motion', async ({ page }) => {
+test('the full-width spotlight cycles through still images every two seconds and respects reduced motion', async ({ page }) => {
   await page.clock.install();
   await page.setViewportSize({ width: 430, height: 932 });
   await page.goto('/');
@@ -152,25 +152,24 @@ test('the full-width spotlight advances every three seconds and respects reduced
   expect(await feature.evaluate(el => [el.getBoundingClientRect().left, el.getBoundingClientRect().right, innerWidth])).toEqual([0, 430, 430]);
   await expect(feature.getByRole('button')).toHaveCount(0);
 
-  const video = feature.locator('video');
-  await expect(video).toHaveJSProperty('controls', false);
+  await expect(feature.locator('video')).toHaveCount(0);
+  const current = feature.locator('img.is-current');
   const headline = feature.locator('.software-spotlight-tail');
-  for (const [name, clip] of [['hotels', 'hospitality'], ['supermarkets', 'retail'], ['banks', 'finance'], ['companies', 'business']]) {
+  for (const [name, still] of [['hotels', 'hospitality'], ['supermarkets', 'retail'], ['banks', 'finance'], ['companies', 'business']]) {
     await expect(headline).toHaveText(name);
-    await expect(video).toHaveAttribute('src', `/media/software/spotlight/${clip}.mp4`);
-    await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+    await expect(current).toHaveAttribute('src', `/media/software/spotlight/${still}.webp`);
+    expect(await current.evaluate(async image => { await image.decode(); return image.naturalWidth; })).toBeGreaterThan(0);
     if (name === 'hotels') {
       await feature.getByRole('link', { name: 'Explore software solutions' }).focus();
-      await expect(video).toHaveJSProperty('paused', true);
       await page.clock.fastForward(4000);
       await expect(headline).toHaveText('hotels');
       await feature.getByRole('link', { name: 'Explore software solutions' }).blur();
-      await expect(video).toHaveJSProperty('paused', false);
     }
-    await page.clock.fastForward(3000);
+    await page.clock.fastForward(2000);
   }
-  await expect(headline).toHaveText('companies');
+  await expect(headline).toHaveText('hotels');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(video).toHaveCount(0);
+  await page.clock.fastForward(4000);
   await expect(headline).toHaveText('your industry');
+  await expect(current).toHaveAttribute('src', '/media/software/spotlight/hospitality.webp');
 });

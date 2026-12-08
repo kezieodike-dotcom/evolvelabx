@@ -1,5 +1,5 @@
 import { blogPath, blogPosts } from './blog.mjs';
-import { trainingPath, trainingTracks } from './training.mjs';
+import { kidsCodingPath, trainingPath, trainingTracks } from './training.mjs';
 import { programPath, programProfiles } from './programs.mjs';
 import { projects } from './projects.mjs';
 import { appPath, appsPath, appDetails } from './apps.mjs';
@@ -24,6 +24,7 @@ export const catalog = {
   '/portal':'Client portal', '/refer':'Talk to Evolvelabx',
   '/software-solutions':'Custom software for your industry', [appsPath]:'White-label and custom mobile apps', '/blog':'Blog', '/impact':'Our impact',
   [christmasOfferPath]:'Christmas 2026 project offer · 50% off',
+  [kidsCodingPath]:'Coding and digital creation classes for kids',
   [techTeamPath]:'Your tech team for software and managed IT',
   [sitemapPath]:'Sitemap for apps and software development',
   '/services/consulting':'Technology consulting', '/services/software':'Software engineering', '/services/automation':'AI & workflow automation', '/services/websites':'Websites & e-commerce', '/services/training':'Training & managed support',
@@ -44,6 +45,7 @@ const descriptions = {
   ...Object.fromEntries(blogPosts.map(post => [blogPath(post.slug), post.summary])),
   '/software-solutions':'Custom software and systems integration for hotels, supermarkets, banks and organizations. Connect reservations, inventory, approvals and daily operations.',
   [christmasOfferPath]:'Get your project at half the cost from 4 through 28 December 2026. The Christmas offer closes at the end of 28 December, Lagos time.',
+  [kidsCodingPath]:'Explore hands-on coding, JavaScript, video creation and AI automation classes for children. Plan a session with Evolvelabx for your family, school or youth organization.',
   [techTeamPath]:'Evolvelabx builds websites and apps, connects your business tools, and helps manage hosting, backups, updates and day-to-day IT support.',
   [sitemapPath]:sitemapIntro,
   '/':'Technology consulting, custom software, AI automation and practical team training. Connect your systems and improve the way your business works with Evolvelabx.',

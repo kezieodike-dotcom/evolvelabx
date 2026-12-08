@@ -16,21 +16,18 @@ const sectors = [
   { id: 'business', headline: 'companies' },
 ];
 
-const spotlightSlideDuration = 3000;
+const spotlightSlideDuration = 2000;
 
-// Spotlight clips are sourced from Pexels (7820465, 8420776, 6276983 and 7804844).
+// Spotlight stills are taken from clips sourced from Pexels (7820465, 8420776, 6276983 and 7804844).
 export function SoftwareSpotlight() {
   const section = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const [step, setStep] = useState(0);
   const [allowMotion, setAllowMotion] = useState(false);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [failedStep, setFailedStep] = useState<number>();
   const sector = sectors[step];
-  const media = `/media/software/spotlight/${allowMotion ? sector.id : sectors[0].id}`;
-  const failed = step === failedStep;
+  const activeSector = allowMotion ? sector : sectors[0];
   const running = allowMotion && inView && !hovered && !focused;
 
   useEffect(() => {
@@ -47,28 +44,18 @@ export function SoftwareSpotlight() {
   }, []);
 
   useEffect(() => {
-    if (!running || step === sectors.length - 1) return;
-    const timer = window.setTimeout(() => setStep(step + 1), spotlightSlideDuration);
-    return () => window.clearTimeout(timer);
-  }, [running, step]);
-
-  useEffect(() => {
-    const clip = video.current;
-    if (!clip) return;
-    if (running) void clip.play().catch(error => {
-      if (error.name === 'NotAllowedError') setFailedStep(step);
-    });
-    else clip.pause();
-  }, [allowMotion, running, step]);
+    if (!running) return;
+    const timer = window.setInterval(() => setStep(previous => (previous + 1) % sectors.length), spotlightSlideDuration);
+    return () => window.clearInterval(timer);
+  }, [running]);
 
   return <section ref={section} className="software-spotlight" aria-labelledby="software-spotlight-title"
     onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
     onPointerLeave={() => setHovered(false)}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
-    <div className="software-hero-media" aria-hidden="true" key={media}>
-      <img src={`${media}.webp`} width={960} height={540} alt="" loading="lazy" />
-      {allowMotion && !failed && <video ref={video} src={`${media}.mp4`} poster={`${media}.webp`}
-        muted playsInline preload="none" onError={() => setFailedStep(step)} />}
+    <div className="software-hero-media" aria-hidden="true">
+      {sectors.map(({ id }) => <img key={id} src={`/media/software/spotlight/${id}.webp`} width={960} height={540}
+        alt="" loading="lazy" className={id === activeSector.id ? 'is-current' : undefined} />)}
     </div>
     <div className="container software-spotlight-copy">
       <span className="eyebrow">SOFTWARE SOLUTIONS</span>

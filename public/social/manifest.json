@@ -525,6 +525,13 @@
     "height": 630
   },
   {
+    "route": "/training/coding-for-kids",
+    "title": "Coding and digital creation classes for kids",
+    "image": "/social/cards/training-coding-for-kids.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  {
     "route": "/tech-team",
     "title": "Your tech team for software and managed IT",
     "image": "/social/cards/tech-team.jpg",

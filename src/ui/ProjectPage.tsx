@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowUpRight, Download, Plus, Quote } from 'lucide-react';
 import { projectContact, projectPlans } from '../../shared/project-plans.mjs';
 import { hotelDepartmentPreviews, projects } from '../../shared/projects.mjs';
@@ -9,7 +10,7 @@ import { HeroVideoBackground } from './HeroVideoBackground';
 import type { EnquiryOptions } from './Enquiry';
 import { OrganizationProjectGrowth } from './OrganizationProjectGrowth';
 import { ProjectBuildPlan } from './ProjectBuildPlan';
-import { SchoolProjectPreviews } from './SchoolProjectPreviews';
+import { SchoolProjectPreviews, type SchoolModuleId } from './SchoolProjectPreviews';
 import { SiteLink } from './SiteLink';
 import './projects.css';
 
@@ -25,6 +26,7 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
   const catalogProject = projects.find(item => item.id === project.id);
   const pitch = project.summary === catalogProject?.summary ? plan.pitch : project.summary;
   const proposal = `/proposals/${project.id}-proposal.pdf`;
+  const [schoolModule, setSchoolModule] = useState<SchoolModuleId>('parent-portal');
   const isSchool = project.id === 'school';
   const isOrganization = project.id === 'organization';
   const showBuiltInGallery = project.id === 'hotel';
@@ -58,7 +60,7 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
       </div>
     </section>
 
-    <ProjectBuildPlan projectId={project.id} photoCredit={photo.credit} />
+    <ProjectBuildPlan projectId={project.id} photoCredit={photo.credit} onSchoolPreview={isSchool ? setSchoolModule : undefined} />
 
     {(isSchool || isOrganization || showImageGallery) && <section className="section container project-preview-section project-extra-previews" aria-labelledby="project-previews">
       <div className="section-top">
@@ -67,7 +69,7 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
           {!isOrganization && <p>{isSchool ? 'Explore sample screens for parents, teachers, and the school office.' : 'Sample screens for your customers and staff.'}</p>}
         </div>
       </div>
-      {isSchool && <SchoolProjectPreviews />}
+      {isSchool && <SchoolProjectPreviews selectedId={schoolModule} onSelect={setSchoolModule} />}
       {isOrganization && <OrganizationProjectGrowth />}
       {showImageGallery && <div className="project-preview-grid" key={project.id}>
         {previews.map(({ id, title, description }, index) => {
@@ -132,10 +134,10 @@ export function ProjectPage({ project, open, relatedProjects, posts }: { project
         <div>
           <h2 id="project-launch">From the first brief to launch</h2>
           <p>{plan.prepare} We’ll use the consultation to agree what to build first, what needs to connect, and how your team will take it over.</p>
-          <div className="project-launch-contact">
+          {!isSchool && <div className="project-launch-contact">
             <a href={`mailto:${projectContact.email}`}>{projectContact.email}</a>
             <a href={`tel:${projectContact.phone}`}>{projectContact.phone}</a>
-          </div>
+          </div>}
         </div>
         <button type="button" className="button primary" onClick={requestBuild}>
           Request a consultation <ArrowUpRight size={18} aria-hidden="true" />

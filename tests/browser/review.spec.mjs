@@ -5,10 +5,10 @@ test.beforeEach(async ({ page }) => {
 test('sharing metadata stays complete and unique after internal navigation', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Programs', exact: true }).click();
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://evolvelabx.vercel.app/services');
-  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', /programs & projects/i);
-  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /startup cohorts/i);
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://evolvelabx.vercel.app/projects');
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', /custom software development by industry/i);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /hotels, schools/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
   await page.goto('/admin');

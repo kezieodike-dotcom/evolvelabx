@@ -1,0 +1,214 @@
+.kids-training-link { margin-top: 1.5rem; }
+.kids-intro { background: #f8f1df; }
+.kids-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.4rem; }
+.kids-hero-actions .text-link { min-height: 44px; }
+.kids-split { display: grid; align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+.kids-copy { max-width: 34rem; }
+.kids-copy h1 { font-size: var(--font-display); max-width: 15ch; }
+.kids-copy p, .kids-closing p { margin-block: 1rem 1.5rem; max-width: 51ch; }
+.kids-studio-art { display: block; width: 100%; height: auto; border-radius: 1.5rem; }
+.kids-intro .kids-copy h1 { font-size: clamp(2.35rem, 4.8vw, 4.75rem); line-height: 1.03; letter-spacing: -.05em; }
+.kids-intro .kids-copy p { max-width: 39ch; }
+
+.kids-project { margin: 0; overflow: hidden; background: #183e33; color: #f9fbee; border-radius: 1.2rem; box-shadow: 0 14px 34px #1b382622; }
+.kids-project figcaption { padding: .9rem 1.2rem; font-weight: 700; }
+.kids-project figcaption { display: flex; justify-content: space-between; gap: 1rem; }
+.kids-canvas {
+  position: relative; display: grid; place-items: center; min-height: 13rem;
+  background-color: #fbf8e9; background-image: radial-gradient(#b8c7af 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.kids-pixels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; transition: width .35s ease; }
+.kids-pixels span { aspect-ratio: 1; }
+.kids-pixels span.filled { background: var(--heart-color); transition: background .3s ease; }
+.kids-sparkle { position: absolute; top: 25%; right: 28%; font-size: 2.5rem; color: #dfa928; animation: kids-sparkle .7s ease-out both; }
+@keyframes kids-sparkle { from { transform: scale(.1) rotate(-45deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.kids-code-editor { display: grid; gap: .65rem; padding: 1rem; }
+.kids-code-editor label { font-weight: 750; }
+.kids-code-editor code { color: #d8f1ac; font-family: var(--font-mono, monospace); }
+.kids-code-editor textarea { width: 100%; resize: vertical; padding: .8rem; border: 1px solid #809e8b; border-radius: .6rem; color: #f7fae8; background: #102e27; font: 1rem/1.5 var(--font-mono, monospace); }
+.kids-code-editor button,.kids-register-link { justify-self: start; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .55rem 1rem; border-radius: .6rem; color: #183d31; background: #dff5b3; font-weight: 750; }
+.kids-level-success { color: #def6ac; }
+.kids-projects { display: grid; list-style: none; padding: 0; gap: 1.5rem; margin: 1.6rem 0 0; }
+.kids-projects img { display: block; width: 100%; max-height: 10rem; aspect-ratio: 1.56; object-fit: cover; border-radius: .8rem; }
+.kids-projects h3, .kids-formats dt { font-size: var(--font-card); font-weight: 750; }
+.kids-projects h3 { margin-block: .85rem .4rem; }
+.kids-projects p { max-width: 37ch; }
+.kids-videos { padding-block: clamp(2.25rem, 5vw, 3.5rem); background: #213d37; color: #fbf6e9; scroll-margin-top: var(--header-height, 7rem); }
+.kids-gallery-heading, .kids-gallery-nav { display: flex; align-items: center; gap: .65rem; }
+.kids-gallery-heading { justify-content: space-between; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
+.kids-gallery-heading h2 { color: inherit; }
+.kids-video-note { margin: .35rem 0 0; max-width: 60ch; color: #d6e5d6; font-size: .8rem; line-height: 1.4; }
+.kids-gallery-nav { font-variant-numeric: tabular-nums; }
+.kids-gallery-nav button { color: inherit; border: 1px solid #a4b4a8; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; }
+.kids-gallery-nav button:hover { color: #203b33; background: #e4f3b9; }
+.kids-video-window { width: 100vw; margin-inline: calc((100% - 100vw) / 2); overflow: hidden; background: transparent; color: inherit; }
+.kids-video-track { display: flex; touch-action: pan-y pinch-zoom; gap: 0; }
+.kids-video-slide { flex: 0 0 min(76vw, 28rem); min-width: 0; align-self: start; color: #fbf6e9; }
+.kids-video-frame { position: relative; width: 98%; margin-inline: auto; aspect-ratio: 16/9; overflow: hidden; border-radius: .8rem; background: #132620; }
+.kids-video-frame :is(button, iframe, img) { display: block; width: 100%; height: 100%; border: 0; }
+.kids-video-frame button { position: relative; overflow: hidden; padding: 0; }
+.kids-video-frame img { object-fit: cover; transition: transform .4s ease; }
+.kids-video-frame button:hover img { transform: scale(1.035); }
+.kids-video-frame button:focus-visible { outline-offset: -4px; }
+.kids-video-frame button span { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #fcf7e9; color: #213d37; box-shadow: 0 2px 12px #11282250; }
+.kids-video-frame button b { position:absolute; bottom:.55rem; left:.65rem; padding:.25rem .55rem; border-radius:2rem; color:#fff; background:#142f27da; font-size:.75rem; }
+.kids-video-caption { width: 98%; margin-inline: auto; padding: .55rem .15rem .2rem; }
+.kids-video-caption h3 { color: inherit; font-size: 1rem; line-height: 1.35; }
+.kids-video-caption span { display: block; margin-top: .25rem; color: #d6e5d6; font-size: .8rem; font-weight: 700; }
+.kids-audiences { display:grid; gap:1rem; list-style:none; margin:0; padding:0; }
+.kids-audiences li { overflow:hidden; padding-bottom:1rem; border-bottom:1px solid #bfcebe; }
+.kids-audiences img { display:block; width:100%; max-width:13rem; height:auto; margin-bottom:.8rem; border-radius:.9rem; }
+.kids-audiences h3 { margin-bottom:.25rem; }
+.kids-audiences p { max-width:27ch; }
+.kids-formats { background: #edf5ed; }
+.kids-formats h2 { align-self: start; max-width: 16ch; }
+.kids-formats dl { margin: 0; }
+.kids-formats dl div + div { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #bfcebe; }
+.kids-formats dd { margin: .35rem 0 0; }
+.kids-questions details { border-bottom: 1px solid var(--color-border); }
+.kids-questions h2 { margin-bottom: 1.25rem; }
+.kids-questions summary { padding-block: 1rem; font-weight: 700; cursor: pointer; }
+.kids-questions p { max-width: 67ch; padding-bottom: 1.2rem; }
+.kids-closing { background: #183e33; color: #fff; }
+.kids-closing h2, .kids-closing p { color: inherit; }
+.kids-closing p { margin-bottom: 0; }
+.kids-closing .button.primary { justify-self: start; color: #193e31; background: #def6ac; }
+@media (min-width: 760px) {
+  .kids-video-slide { flex-basis: 26rem; }
+  .kids-audiences { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+  .kids-split { grid-template-columns: 1fr 1fr; }
+  .kids-code-section .kids-copy { order: 2; }
+  .kids-projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kids-closing .kids-split { grid-template-columns: 1fr auto; }
+}
+
+@media (max-width: 759px) {
+  .kids-projects { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:0; padding:0 0 .35rem; }
+  .kids-projects li { flex:0 0 min(65%, 13rem); scroll-snap-align:start; }
+  .kids-projects img { height:8.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kids-sparkle { animation:none; }
+  .kids-pixels span,.kids-video-frame img { transition:none; }
+}
+
+.kids-questions.section { padding-block: clamp(1.5rem, 4vw, 3rem); }
+.kids-questions h2 { margin-bottom: .75rem; }
+.kids-questions summary { padding-block: .7rem; }
+.kids-questions p { padding-bottom: .8rem; }
+
+@media (max-width: 759px) {
+  .kids-formats.section { padding-block: 2rem; }
+  .kids-audiences { gap: .6rem; }
+  .kids-audiences li { padding-bottom: .65rem; }
+}
+
+.kids-questions h2 { margin-bottom: .5rem; }
+.kids-questions summary { padding-block: .4rem; line-height: 1.35; }
+
+@media (max-width: 759px) {
+  .kids-audiences { gap: 0; }
+  .kids-audiences li {
+    display: grid;
+    grid-template-columns: minmax(0, 7.25rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: .9rem;
+    padding-block: .8rem;
+  }
+  .kids-audiences img {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 100%;
+    max-width: none;
+    height: 6rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin: 0;
+  }
+  .kids-audiences h3,
+  .kids-audiences p { grid-column: 2; }
+  .kids-audiences h3 { align-self: end; }
+  .kids-audiences p { align-self: start; font-size: var(--font-small); }
+}
+
+.kids-questions details { border-bottom: 0; }
+
+.kids-questions details { padding-block: 0; }
+
+.kids-questions summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  list-style: none;
+}
+.kids-questions summary::-webkit-details-marker { display: none; }
+.kids-questions summary::after {
+  flex: 0 0 1.25rem;
+  color: var(--color-primary);
+  content: '+';
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+}
+.kids-questions details[open] summary::after { content: '−'; }
+
+.kids-questions.section { padding-block: clamp(2rem, 5vw, 4rem); }
+.kids-faq-layout { display: grid; gap: 1.25rem 3rem; }
+.kids-faq-intro h2 { margin: 0; }
+.kids-faq-intro p { margin-top: .55rem; color: var(--color-muted); }
+.kids-faq-list { display: grid; align-content: start; gap: .5rem; }
+.kids-faq-list details {
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid #dce7dc;
+  border-radius: .75rem;
+  background: #fff;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.kids-faq-list details[open] { border-color: #b7cfbb; background: #f4f8ef; }
+.kids-faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 3rem;
+  padding: .7rem .9rem;
+  list-style: none;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.kids-faq-list summary::-webkit-details-marker { display: none; }
+.kids-faq-list summary::after {
+  flex: 0 0 1.25rem;
+  color: var(--color-primary);
+  content: '+';
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+.kids-faq-list details[open] summary::after { content: '−'; }
+.kids-faq-list p { max-width: 64ch; padding: 0 .9rem .85rem; line-height: 1.5; }
+@media (min-width: 760px) {
+  .kids-faq-layout { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kids-faq-list details { transition: none; }
+}
+.kids-faq-more {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .45rem .15rem;
+  color: var(--color-primary);
+  font-weight: 750;
+}
+.kids-faq-more:hover { text-decoration: underline; }

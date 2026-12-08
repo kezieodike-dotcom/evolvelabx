@@ -2,9 +2,10 @@ import { ArrowUpRight, Facebook, Instagram, Linkedin, Youtube } from 'lucide-rea
 import { sitemapPath } from '../../shared/sitemap.mjs';
 import type { Content } from '../content';
 import { Brand } from './Brand';
-import { siteNavigation } from './SiteHeader';
 import { SiteLink } from './SiteLink';
 import './site-footer.css';
+
+const exploreLinks = [['Programs','/services'],['Training','/solutions'],['Blog','/blog'],['Resources','/resources'],['Impact','/impact'],['About','/about']] as const;
 
 const socialProfiles = [
   { name: 'Instagram', Icon: Instagram, href: import.meta.env.VITE_SOCIAL_INSTAGRAM_URL },
@@ -35,7 +36,7 @@ export function SiteFooter({ content, policies, onConsultation, onCookieSettings
         </div>}
         <div>
           <h2>Explore</h2>
-          <ul>{siteNavigation.slice(1).map(([label, path]) => <li key={path}>
+          <ul>{exploreLinks.map(([label, path]) => <li key={path}>
             <SiteLink to={path}>{label}</SiteLink>
           </li>)}</ul>
         </div>

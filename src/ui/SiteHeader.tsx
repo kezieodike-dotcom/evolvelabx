@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, Menu, PanelsTopLeft, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronDown, Files, GraduationCap, House, Info, LayoutGrid, HeartHandshake, Menu, PanelsTopLeft, X } from 'lucide-react';
 import { SiteLink as Link } from './SiteLink';
 import { ChristmasAnnouncement } from './ChristmasOffer';
 import { Brand } from './Brand';
 import { appsPath } from '../../shared/apps.mjs';
 import { programs } from '../programs';
 
-export const siteNavigation = [['Home','/'],['Programs','/services'],['Training','/solutions'],['Blog','/blog'],['Resources','/resources'],['Impact','/impact'],['About','/about']] as const;
+const desktopNavigation = [['Home','/'],['Projects','/projects'],['Training','/solutions'],['Blog','/blog'],['About','/about']] as const;
+const featuredProjectPaths = ['/projects/hotel', '/projects/school', '/projects/supermarket', '/projects/clinics', '/projects/banking'];
 const destinationIcons = { '/': House, '/services': LayoutGrid, '/solutions': GraduationCap, '/blog': BookOpen, '/resources': Files, '/impact': HeartHandshake, '/about': Info };
 const programLinks = [
   ['All programs', '/services'],
@@ -14,7 +15,15 @@ const programLinks = [
   ...programs.map(({ path, title }) => [title, path] as const),
 ] as const;
 
-export function SiteHeader({ path, onConsultation, apps }: { path: string; onConsultation: (intent?: 'contact') => void; apps: { path: string; label: string }[] }) {
+type DrawerGroup = 'apps' | 'projects' | 'programs';
+type HeaderProps = {
+  path: string;
+  onConsultation: (intent?: 'contact') => void;
+  apps: { path: string; label: string }[];
+  projects: { path: string; title: string }[];
+};
+
+export function SiteHeader({ path, onConsultation, apps, projects }: HeaderProps) {
   const header = useRef<HTMLElement>(null);
   const [pastHero, setPastHero] = useState(false);
   useEffect(() => {
@@ -57,7 +66,7 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
     };
   }, [path]);
   const [open,setOpen]=useState(false);
-  const [expanded, setExpanded] = useState<'apps' | 'programs' | null>(null);
+  const [expanded, setExpanded] = useState<DrawerGroup | null>(null);
   const toggle=useRef<HTMLButtonElement>(null);
   const navigation=useRef<HTMLElement>(null);
   const restore=useRef(true);
@@ -89,32 +98,42 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
       if(restore.current)toggle.current?.focus({ preventScroll: true });
     };
   },[open]);
-  const appLinks = [['All apps', appsPath], ...apps.map(({ path, label }) => [label, path] as const)] as const;
-  const links = path === '/' ? siteNavigation.slice(1) : siteNavigation;
+  const appLinks = apps.slice(0, 5).map(({ path, label }) => [label, path] as const);
+  const projectLinks = featuredProjectPaths.flatMap(featuredPath => {
+    const project = projects.find(item => item.path === featuredPath);
+    return project ? [[project.title, project.path] as const] : [];
+  });
+  const links = path === '/' ? desktopNavigation.slice(1) : desktopNavigation;
   const programsActive = path === '/services' || path.startsWith('/programs/') || path.startsWith('/program-updates/');
+  const projectsActive = path === '/projects' || path.startsWith('/projects/');
   const trainingActive = path === '/solutions' || path.startsWith('/training/') || path.startsWith('/training-sessions/');
   function currentDestination(to: string) {
     if (to === '/solutions') return trainingActive;
-    if (to === '/services') return programsActive;
+    if (to === '/projects') return projectsActive;
     return path === to;
   }
-  function renderGroup(id: 'apps' | 'programs') {
-    const isApps = id === 'apps';
-    const Icon = isApps ? PanelsTopLeft : LayoutGrid;
+  const groups = {
+    apps: { title: 'Apps', Icon: PanelsTopLeft, links: appLinks, active: path === appsPath || path.startsWith(`${appsPath}/`) },
+    projects: { title: 'Projects', Icon: BriefcaseBusiness, links: projectLinks, active: projectsActive },
+    programs: { title: 'Programs', Icon: LayoutGrid, links: programLinks, active: programsActive },
+  };
+  function renderGroup(id: DrawerGroup) {
+    const { title, Icon, active: isActive, links } = groups[id];
+    const catalogPath = { apps: appsPath, projects: '/projects', programs: null }[id];
     const isExpanded = expanded === id;
-    const isActive = isApps ? path === appsPath || path.startsWith(`${appsPath}/`) : programsActive;
-
     return <>
       <button type="button" className={`nav-destination drawer-destination drawer-disclosure${isActive ? ' active' : ''}`}
         aria-expanded={isExpanded} aria-controls={`drawer-${id}`} onClick={() => setExpanded(isExpanded ? null : id)}>
         <Icon size={20} aria-hidden="true" />
-        <span>{isApps ? 'Apps' : 'Programs'}</span>
+        <span>{title}</span>
         <ChevronDown className="drawer-chevron" size={17} aria-hidden="true" />
       </button>
       <ul className="drawer-submenu" id={`drawer-${id}`} hidden={!isExpanded}>
-        {(isApps ? appLinks : programLinks).map(([label, to]) =>
+        {links.map(([label, to]) =>
           <li key={to}><Link to={to} onClick={() => close(path === to)} aria-current={path === to ? 'page' : undefined}>{label}</Link></li>
         )}
+        {catalogPath && <li><Link to={catalogPath} className="drawer-view-more" onClick={() => close(path === catalogPath)}
+          aria-current={path === catalogPath ? 'page' : undefined}>View more {id} <ArrowUpRight size={16} aria-hidden="true" /></Link></li>}
       </ul>
     </>;
   }
@@ -139,6 +158,7 @@ export function SiteHeader({ path, onConsultation, apps }: { path: string; onCon
         </div>
         {path !== '/' && renderDrawerLink('Home', '/')}
         {renderGroup('apps')}
+        {renderGroup('projects')}
         {renderGroup('programs')}
         {renderDrawerLink('Training', '/solutions')}
         {renderDrawerLink('Blog', '/blog')}

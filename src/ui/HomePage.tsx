@@ -15,6 +15,7 @@ import { HomeExplore } from './HomeExplore';
 import { HomeMobileApps } from './HomeMobileApps';
 import { useReveal } from './useReveal';
 import { CapabilityPreview, isCapabilitySlug, type CapabilitySlug } from './CapabilityPreview';
+import { KidsCodingIntro } from './KidsCoding';
 import { SoftwareSpotlight } from './SoftwareSolutions';
 
 const capabilityCopy: Record<CapabilitySlug, { label: string; title: string; summary: string }> = {
@@ -111,6 +112,8 @@ export function HomePage({ open, activity }: { open: (options?: EnquiryOptions) 
         })}
       </div>
     </section>
+
+    <KidsCodingIntro />
 
     <HomeMobileApps apps={publicApps(content)} />
 

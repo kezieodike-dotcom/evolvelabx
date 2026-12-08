@@ -14,6 +14,13 @@
   background: linear-gradient(90deg, #071f18f5, #071f18c4 42%, #071f1833 76%, #071f1814);
 }
 
+.software-spotlight .software-hero-media img { opacity: 0; }
+.software-spotlight .software-hero-media img.is-current { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .software-spotlight .software-hero-media img { transition: opacity 240ms ease-in-out; }
+}
+
 .software-spotlight-copy .eyebrow {
   color: #d1f8ae;
 }

@@ -229,10 +229,20 @@ test('mobile Apps and Programs dropdowns reach their sections and Blog opens art
   await expect(apps).toHaveAttribute('aria-expanded', 'false');
   await expect(drawer.getByRole('link', { name: 'Hotels', exact: true })).toBeHidden();
   await apps.click();
-  for (const { label } of appDetails) {
+  await expect(drawer.locator('#drawer-apps a')).toHaveCount(6);
+  await expect(drawer.getByRole('link', { name: 'View more apps' })).toHaveAttribute('href', '/apps');
+  for (const { label } of appDetails.slice(0, 5)) {
     await expect(drawer.getByRole('link', { name: label, exact: true })).toBeVisible();
   }
 
+  await drawer.getByRole('button', { name: 'Projects', exact: true }).click();
+  const projectMenu = drawer.locator('#drawer-projects');
+  await expect(projectMenu.getByRole('link')).toHaveCount(6);
+  await expect(projectMenu.getByRole('link', { name: 'Schools and colleges' })).toHaveAttribute('href', '/projects/school');
+  await projectMenu.getByRole('link', { name: 'View more projects' }).click();
+  await expect(page).toHaveURL('/projects');
+  await expect(drawer).toBeHidden();
+  await toggle.click();
   await programs.click();
   await expect(apps).toHaveAttribute('aria-expanded', 'false');
   await drawer.getByRole('link', { name: 'Applied AI Lab', exact: true }).click();

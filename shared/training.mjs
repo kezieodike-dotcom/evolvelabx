@@ -1,4 +1,5 @@
 export const trainingPath = id => `/training/${id}`;
+export const kidsCodingPath = trainingPath('coding-for-kids');
 export const trainingSessionPath = slug => `/training-sessions/${slug}`;
 
 export const trainingTracks = [

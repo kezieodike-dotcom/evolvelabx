@@ -24,6 +24,14 @@
 .project-plan-systems svg { color:var(--color-primary); }
 .project-plan-systems h3,.project-plan-pilot h3 { font-size:var(--font-card-small); text-wrap:wrap; }
 .project-plan-systems p,.project-plan-pilot p,.project-plan-screen figcaption p { font-size:var(--font-small); }
+.school-feature-photo,.school-feature-action { display:none; }
+@media (max-width:759px) {
+  .project-plan-systems > .school-feature-card { overflow:hidden; }
+  .school-feature-card > svg { display:none; }
+  .school-feature-photo { display:block; max-width:none; width:calc(100% + 2 * var(--card-padding)); margin:calc(-1 * var(--card-padding)) 0 .5rem calc(-1 * var(--card-padding)); aspect-ratio:1.95; object-fit:cover; height:auto; }
+  .school-feature-action { display:inline-flex; align-items:center; gap:.35rem; min-height:2.75rem; color:var(--color-primary); font-weight:650; }
+  .school-feature-action:hover { text-decoration:underline; }
+}
 .project-plan-workflow { display:grid; gap:var(--card-gap); align-items:stretch; }
 .project-plan-screen { margin:0; min-width:0; }
 .project-plan-screen img { display:block; aspect-ratio:12/7; }

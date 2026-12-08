@@ -3,7 +3,7 @@ import { ActivitySchedule, isPublishedActivity, type ActivityFeed } from './Acti
 import workshop from '../assets/images/programs/training.webp';
 import type { EnquiryOptions } from './Enquiry';
 
-import { trainingPath, trainingTracks } from '../../shared/training.mjs';
+import { kidsCodingPath, trainingPath, trainingTracks } from '../../shared/training.mjs';
 import { SiteLink as Link } from './SiteLink';
 
 export function TrainingCards() {
@@ -39,6 +39,9 @@ export function TrainingPage({ open, activity }: { open: (options?: EnquiryOptio
     <section className="section container training-topics" aria-labelledby="training-topics-title" id={hasSessions ? undefined : 'training-schedule-title'}>
       <div className="section-title"><h2 id="training-topics-title">Explore team training</h2></div>
       <TrainingCards />
+      <p className="kids-training-link"><Link to={kidsCodingPath} className="text-link">
+        Explore coding classes for children <ArrowUpRight size={17} aria-hidden="true" />
+      </Link></p>
     </section>
     {hasSessions && <section className="section container activity-page" aria-labelledby="training-schedule-title">
       <h2 id="training-schedule-title">Training schedule</h2>

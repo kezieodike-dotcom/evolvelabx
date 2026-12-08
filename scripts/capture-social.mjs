@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 import { appDetails } from '../shared/apps.mjs';
-import { trainingTracks } from '../shared/training.mjs';
+import { kidsCodingPath, trainingTracks } from '../shared/training.mjs';
 import { programProfiles } from '../shared/programs.mjs';
 import { blogPresentation } from '../shared/blog.mjs';
 import { resourceImage } from '../shared/resources.mjs';
@@ -46,6 +46,7 @@ const collectionLabels = {
 function artwork(route) {
   const [, collection, slug] = route.split('/');
   const label = slug && collectionLabels[collection];
+  if (route === kidsCodingPath) return { label: 'Learning for children', photo: assets + 'industries/education.webp' };
   if (collection === 'training' && slug) {
     const track = trainingTracks.find(entry => entry.id === slug);
     return { label: 'Team training', photo: 'public' + track.image };
